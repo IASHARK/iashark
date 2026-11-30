@@ -395,7 +395,7 @@
     // ou se coche, et chaque prix ecrit dans la page :
     //   1. la bulle entiere ne gene rien : elle reste entiere ;
     //   2. sinon, en rond seul (l'icone) si le rond ne gene rien ;
-    //   3. sinon elle s'efface le temps de passer, et revient des que la place est libre.
+    //   (30/11/2026 : elle ne s'efface plus jamais, elle reste en rond.)
     // Elle ne bouge jamais de son coin : rien ne saute sous le doigt.
     // [data-tg-evite] (06/11/2026) : un bloc entier a ne jamais couvrir, meme sans bouton dedans
     // (les tickets de la page Combines : cotes et paris des matchs).
@@ -486,10 +486,10 @@
       attente=false;
       var etat='entiere';
       var petit=window.matchMedia&&window.matchMedia('(max-width:520px)').matches;
-      if(petit)etat=gene(zone(true))?'cachee':'rond';
-      else if(gene(zone(false)))etat=gene(zone(true))?'cachee':'rond';
-      // Bulle atteinte au clavier : elle reste (en rond), le focus ne se perd pas.
-      if(etat==='cachee'&&document.activeElement===a)etat='rond';
+      // 30/11/2026, demande de Clement (« le truc Telegram il disparait ») : la bulle ne s'efface plus
+      // jamais. Si elle gene, elle passe en rond seul (l'icone, dans son coin) ; sur telephone elle est
+      // toujours en rond. La page garde une marge en bas, la fin du contenu reste atteignable.
+      if(petit||gene(zone(false)))etat='rond';
       a.classList.toggle('ias-tg--mini',etat!=='entiere');
       a.classList.toggle('ias-tg--cache',etat==='cachee');
     }

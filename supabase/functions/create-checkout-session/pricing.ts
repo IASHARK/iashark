@@ -3,7 +3,13 @@
 // (tests/pro-pricing.test.js) et importe par index.ts. Meme discipline
 // que consent.ts.
 //
-// Offre unique Pro, 3 durees (decision du proprietaire du 16/09/2026).
+// Offre unique Pro (decision du proprietaire du 16/09/2026). Depuis le 30/11/2026 :
+//   - la SEMAINE est un PAIEMENT UNIQUE (Checkout mode "payment", Price de type one_time, acces Pro
+//     7 jours puis arret tout seul, aucun renouvellement) ;
+//   - le MOIS est un abonnement ; l'ANNEE n'est plus vendue (gardee seulement pour qui l'a deja) ;
+//   - une duree FERMEE (config/markets.json#<marche>.checkoutOpen, recopie dans open) n'est JAMAIS
+//     vendable, meme si un secret ou un id de Price existe un jour (ancien piege : toute duree ayant
+//     un secret etait vendue, sans CGV a jour).
 // ZA : pas de duree annuelle au lancement (aucune ligne year dans la table). Regles : voir en-tete de index.ts. Jamais de repli vers un
 // autre prix, une autre duree ou une autre devise.
 //
@@ -15,14 +21,14 @@
 // Toujours pour CE marche et CETTE duree ; le Price obtenu est ensuite relu chez
 // Stripe et doit correspondre exactement au prix affiche (priceMatches).
 import { PRO_DEFAULT_INTERVAL, PRO_INTERVALS, PRO_PRICES } from "./prices.generated.ts";
-import type { IntervalKey, PriceRow } from "./prices.generated.ts";
+import type { IntervalKey, PriceMode, PriceRow } from "./prices.generated.ts";
 
 type PriceTable = Record<string, { currency: string; intervals: Partial<Record<IntervalKey, PriceRow>> }>;
 
 export type GetEnv = (name: string) => string | undefined | null;
 
 export type PriceResolution =
-  | { ok: true; priceId: string; usedMarket: string; interval: IntervalKey; currency: string; unitAmount: number }
+  | { ok: true; priceId: string; usedMarket: string; interval: IntervalKey; currency: string; unitAmount: number; mode: PriceMode }
   | { ok: false; requestedMarket: string; interval: IntervalKey | null; reason: "invalid_interval" | "market_not_configured" | "interval_not_configured" };
 
 // Marches envoyes explicitement par le front (gb/mx/za ; us = USD de /en/ une
@@ -40,6 +46,8 @@ function marketKey(market: unknown, prices: PriceTable): { raw: string; key: str
 function configuredPriceId(getEnv: GetEnv, prices: PriceTable, market: string, interval: IntervalKey): string | null {
   const row = prices[market]?.intervals[interval];
   if (!row) return null;
+  // Duree fermee a la vente : aucune resolution, quoi que contiennent les secrets.
+  if (row.open === false) return null;
   const main = getEnv(row.envKey);
   if (typeof main === "string" && main.trim()) return main.trim();
   if (row.legacyEnvKey) {
@@ -65,7 +73,7 @@ export function resolvePriceId(getEnv: GetEnv, market: unknown, interval: unknow
     return { ok: false, requestedMarket: key, interval: iv, reason: anyConfigured ? "interval_not_configured" : "market_not_configured" };
   }
   const row = prices[key].intervals[iv]!;
-  return { ok: true, priceId, usedMarket: key, interval: iv, currency: prices[key].currency, unitAmount: row.unitAmount };
+  return { ok: true, priceId, usedMarket: key, interval: iv, currency: prices[key].currency, unitAmount: row.unitAmount, mode: row.mode === "payment" ? "payment" : "subscription" };
 }
 
 // Durees ouvertes au paiement (booleens seulement, aucun id de Price expose) :
@@ -82,9 +90,12 @@ export type StripePriceLike = {
   active?: boolean; type?: string; currency?: string; unit_amount?: number | null; tax_behavior?: string | null;
   recurring?: { interval?: string; interval_count?: number } | null;
 };
-export function priceMatches(price: StripePriceLike, expected: { currency: string; unitAmount: number; interval: IntervalKey }): boolean {
-  return price.active === true && price.type === "recurring" &&
+// Paiement unique (semaine) : Price de type one_time, sans periodicite. Abonnement : periodicite x1 exacte.
+export function priceMatches(price: StripePriceLike, expected: { currency: string; unitAmount: number; interval: IntervalKey; mode?: PriceMode }): boolean {
+  const common = price.active === true &&
     String(price.currency || "").toUpperCase() === expected.currency &&
-    price.recurring?.interval === expected.interval && (price.recurring?.interval_count ?? 1) === 1 &&
     price.unit_amount === expected.unitAmount && price.tax_behavior !== "exclusive";
+  if (!common) return false;
+  if (expected.mode === "payment") return price.type === "one_time" && !price.recurring;
+  return price.type === "recurring" && price.recurring?.interval === expected.interval && (price.recurring?.interval_count ?? 1) === 1;
 }

@@ -2,7 +2,9 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
 import { validateConsent } from "./consent.ts";
 import { availability, priceMatches, resolvePriceId } from "./pricing.ts";
-import { isLiveStatus, needsPaymentFix, TRIAL_INTERVALS, trialAllowedForInterval, trialDays, trialForAccount, trialSessionParams } from "./trial.ts";
+import { isLiveStatus, needsPaymentFix, TRIAL_INTERVALS, trialDays } from "./trial.ts";
+import { buildSessionParams } from "./checkout-params.ts";
+import { PASS_DAYS } from "../_shared/pass-semaine.ts";
 import { normalizeCode } from "../_shared/affiliation.ts";
 
 // Creation de session de paiement — MASTER V2.1 §3.2/§21/§23. Meme
@@ -93,16 +95,6 @@ function pickLocale(req: Request, hint?: unknown): string {
   }
   return "fr";
 }
-// Sur la page Stripe, juste au-dessus du bouton, pendant l'essai (04/11/2026) : 12 ouvertures
-// sur 16 s'arretaient la, sans aucun rappel que rien n'est preleve aujourd'hui.
-const ESSAI_STRIPE: Record<string, Record<string, string>> = { submit: {
-  fr: "Rien n'est prélevé aujourd'hui. Annulation en ligne à tout moment depuis ton compte.",
-  en: "Nothing is charged today. Cancel online anytime from your account.",
-  es: "Hoy no se cobra nada. Cancela en línea cuando quieras desde tu cuenta.",
-  de: "Heute wird nichts abgebucht. Du kannst jederzeit online in deinem Konto kündigen.",
-  it: "Oggi non viene addebitato nulla. Puoi disdire online quando vuoi dal tuo account.",
-  pt: "Hoje não é cobrado nada. Cancela online quando quiseres a partir da tua conta.",
-} };
 function msg(table: Record<string, Record<string, string>>, key: string, locale: string): string {
   const row = table[key];
   return (row && (row[locale] || row[locale.split("-")[0]] || row.fr)) || key;
@@ -169,7 +161,7 @@ Deno.serve(async (req: Request) => {
     // consentement : la demande sera refusee plus bas (consent_required).
   }
   if (requestedMode === "availability") {
-    // trial_intervals : l'essai ne concerne que l'abonnement mensuel (trial.ts).
+    // trial_days toujours 0 et trial_intervals vide : plus d'essai (30/11/2026, trial.ts). pass : la semaine est un paiement unique.
     return new Response(JSON.stringify({ ok: true, processed: false, mode: "availability", intervals: availability(getEnv, requestedMarket), trial_days: trialDays(getEnv), trial_intervals: TRIAL_INTERVALS }), {
       status: 200,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
@@ -297,7 +289,7 @@ Deno.serve(async (req: Request) => {
     // Prix affiche == prix facture : le Price configure doit correspondre
     // exactement a config/markets.json (devise, duree x1, montant TTC).
     const price = await stripe.prices.retrieve(STRIPE_PRICE_ID_RESOLVED);
-    if (!priceMatches(price, { currency: resolution.currency, unitAmount: resolution.unitAmount, interval: usedInterval })) {
+    if (!priceMatches(price, { currency: resolution.currency, unitAmount: resolution.unitAmount, interval: usedInterval, mode: resolution.mode })) {
       console.error(`[create-checkout-session] Price Stripe incoherent pour ${usedMarket}/${usedInterval} : attendu ${resolution.unitAmount} ${resolution.currency}/${usedInterval}, recu ${price.unit_amount} ${price.currency}/${price.recurring?.interval}x${price.recurring?.interval_count} actif=${price.active} tax=${price.tax_behavior} - refus.`);
       return new Response(JSON.stringify({ ok: true, processed: false, market: usedMarket, interval: usedInterval, reason: "price_mismatch" }), {
         status: 200,
@@ -315,27 +307,11 @@ Deno.serve(async (req: Request) => {
       ? dirKey
       : (usedMarket !== "fr" && ALLOWED_DIRS.includes(usedMarket) ? usedMarket : "");
     const returnBase = SITE_URL + (returnDir ? "/" + returnDir : "");
-    const baseSession = {
-      mode: "subscription" as const,
-      line_items: [{ price: STRIPE_PRICE_ID_RESOLVED, quantity: 1 }],
-      client_reference_id: user.id,
-      // Carte seulement (Apple Pay et Google Pay restent proposes) : sans
-      // « Link », Stripe n'envoie plus de code par SMS au numero enregistre
-      // chez Link pour cette adresse e-mail (client bloque le 29/10/2026 par
-      // un code envoye a un numero qui n'etait pas le sien).
-      payment_method_types: ["card" as const],
-      ...(mapping?.stripe_customer_id ? { customer: mapping.stripe_customer_id } : { customer_email: user.email }),
-      success_url: returnBase + "/checkout-succes.html?session_id={CHECKOUT_SESSION_ID}",
-      cancel_url: returnBase + "/checkout-annule.html",
-      // Trace durable du consentement (CGV, execution immediate, version des
-      // CGV, langue, repertoire, horodatages client et serveur) sur la session
-      // ET sur l'abonnement Stripe, qui survit a la session.
-      metadata: { market: usedMarket, plan: "pro", interval: usedInterval, ...consent.metadata },
-      subscription_data: { metadata: { market: usedMarket, plan: "pro", interval: usedInterval, ...consent.metadata } },
-    };
-    // Programme de partenaires : l'affilie (trace) sur la session ET sur l'abonnement.
-    Object.assign(baseSession.metadata, affiliateMeta);
-    Object.assign(baseSession.subscription_data.metadata, affiliateMeta);
+    // Trace durable du consentement (CGV, version des CGV, langue, repertoire, horodatages client et
+    // serveur) sur la session ET sur l'abonnement / le paiement Stripe, qui survivent a la session.
+    const metadata: Record<string, string> = { market: usedMarket, plan: "pro", interval: usedInterval, ...consent.metadata, ...affiliateMeta };
+    const kind = resolution.mode === "payment" ? "payment" : "subscription";
+    if (kind === "payment") metadata.pass_days = String(PASS_DAYS);
     // Codes promo (campagne email du 25/09/2026), formule au mois uniquement :
     // les reductions en montant fixe ne doivent jamais rendre une semaine
     // gratuite. Par defaut, champ « code promo » sur la page Stripe. Si la page
@@ -353,58 +329,30 @@ Deno.serve(async (req: Request) => {
         console.error("[create-checkout-session] lecture du code promo " + promoCode + " impossible:", (e as Error).message);
       }
     }
-    // Essai : la personne a-t-elle deja eu un abonnement chez Stripe ?
-    // ATTENTION : supprimer son compte efface aussi le lien vers son client
-    // Stripe (billing_customers, suppression en cascade) et ses lignes de
-    // subscriptions. Le seul lien restant est l'adresse e-mail : on regarde
-    // donc le client relie ET tous les clients Stripe de la meme adresse.
-    // Limite connue : une autre adresse e-mail donne un nouvel essai.
-    // Erreur de lecture = on ne donne pas l'essai (jamais deux essais par erreur).
-    let stripeHasHistory: boolean | null = false;
-    if (trialDays(getEnv) > 0 && trialAllowedForInterval(usedInterval) && statuses && statuses.length === 0) {
-      try {
-        const clients = new Set<string>();
-        if (mapping?.stripe_customer_id) clients.add(mapping.stripe_customer_id);
-        if (user.email) {
-          const memeAdresse = await stripe.customers.list({ email: user.email, limit: 20 });
-          for (const c of memeAdresse.data) clients.add(c.id);
-        }
-        for (const id of clients) {
-          const past = await stripe.subscriptions.list({ customer: id, status: "all", limit: 1 });
-          if (past.data.length > 0) { stripeHasHistory = true; break; }
-        }
-      } catch (e) {
-        console.error("[create-checkout-session] lecture de l'historique Stripe impossible:", (e as Error).message);
-        stripeHasHistory = true;
-      }
-    }
-    // Essai de 7 jours : abonnement MENSUEL seulement (duree resolue ici, jamais
-    // un champ libre du navigateur), nouveau compte ou compte gratuit jamais
-    // abonne ; semaine, annee, ancien abonne / ancien essai (base OU Stripe) :
-    // paiement immediat. Carte toujours demandee (Stripe Checkout en mode
-    // abonnement la demande toujours ; en essai : payment_method_collection
-    // "always").
-    const trial = trialForAccount({ days: trialDays(getEnv), interval: usedInterval, statuses, stripeHasHistory });
-    if (trial.trial) {
-      const tp = trialSessionParams(trial.days, baseSession.subscription_data.metadata as Record<string, string>);
-      Object.assign(baseSession, {
-        payment_method_collection: tp.payment_method_collection,
-        subscription_data: tp.subscription_data,
-        custom_text: { submit: { message: msg(ESSAI_STRIPE, "submit", pickLocale(req, requestedLocale)) } },
-      });
-      (baseSession.metadata as Record<string, string>).trial_days = String(trial.days);
-    }
-    const fieldOnly = usedInterval === "month" ? { allow_promotion_codes: true } : {};
+    // Plus d'essai avec carte (30/11/2026) : le premier prelevement est immediat, la garantie de
+    // remboursement de 14 jours est annoncee sur la page Stripe (checkout-params.ts).
+    const params = buildSessionParams({
+      kind,
+      priceId: STRIPE_PRICE_ID_RESOLVED,
+      userId: user.id,
+      userEmail: user.email,
+      customerId: mapping?.stripe_customer_id || null,
+      returnBase,
+      metadata,
+      locale: pickLocale(req, requestedLocale),
+      allowPromotionCodes: kind === "subscription" && usedInterval === "month",
+    });
     let session;
-    if (promotionCodeId) {
+    if (promotionCodeId && kind === "subscription") {
       try {
-        session = await stripe.checkout.sessions.create({ ...baseSession, discounts: [{ promotion_code: promotionCodeId }] });
+        const { allow_promotion_codes: _ignore, ...sansChamp } = params as Record<string, unknown>;
+        session = await stripe.checkout.sessions.create({ ...sansChamp, discounts: [{ promotion_code: promotionCodeId }] } as unknown as Stripe.Checkout.SessionCreateParams);
       } catch (e) {
         console.log("[create-checkout-session] code " + promoCode + " refuse par Stripe (" + (e as Error).message + ") - champ code a la place.");
       }
     }
-    if (!session) session = await stripe.checkout.sessions.create({ ...baseSession, ...fieldOnly });
-    return new Response(JSON.stringify({ ok: true, processed: true, url: session.url, trial_days: trial.trial ? trial.days : 0 }), {
+    if (!session) session = await stripe.checkout.sessions.create(params as unknown as Stripe.Checkout.SessionCreateParams);
+    return new Response(JSON.stringify({ ok: true, processed: true, url: session.url, trial_days: 0, mode: kind }), {
       status: 200,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });

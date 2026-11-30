@@ -1,5 +1,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
+import { passIsRunning, passRowFromSession } from "../_shared/pass-semaine.ts";
+import type { CheckoutSessionLike } from "../_shared/pass-semaine.ts";
 
 // FILET DE SECURITE DU PASSAGE EN PRO — MASTER V2.1 §3.2.
 //
@@ -154,6 +156,25 @@ Deno.serve(async (req: Request) => {
       const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
       if (!belongsToUser) {
         console.error("[sync-subscription] session " + sessionId + " ne correspond pas a l'utilisateur authentifie - ignoree.");
+      } else if (paid && session.mode === "payment") {
+        // Pass semaine (paiement unique, 30/11/2026) : meme ligne que celle du webhook (cle = PaymentIntent),
+        // donc aucun doublon si les deux chemins passent.
+        customerId = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;
+        let priceId: string | null = null;
+        try { priceId = (await stripe.checkout.sessions.listLineItems(session.id, { limit: 1 })).data[0]?.price?.id || null; } catch (_) { /* price_id laisse vide */ }
+        const row = passRowFromSession(session as unknown as CheckoutSessionLike, user.id, priceId, Date.now());
+        if (row) {
+          // Deja ecrit par le webhook : on garde SA date de fin (jamais prolongee par un second passage).
+          const { data: deja } = await admin.from("subscriptions").select("stripe_subscription_id").eq("stripe_subscription_id", row.stripe_subscription_id).maybeSingle();
+          if (!deja) {
+            const { error: passError } = await admin.from("subscriptions").insert(row);
+            if (passError && passError.code !== "23505") throw new Error("ecriture subscriptions (pass): " + passError.message);
+          }
+          if (customerId) await admin.from("billing_customers").upsert({ user_id: user.id, stripe_customer_id: customerId }, { onConflict: "user_id" });
+          const { data: me } = await admin.from("users").select("plan").eq("id", user.id).maybeSingle();
+          if (me && me.plan === "free") await admin.from("users").update({ plan: "pro" }).eq("id", user.id);
+          return json({ ok: true, processed: true, plan: "pro", status: "active", billing_interval: "week" });
+        }
       } else if (paid) {
         customerId = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;
         const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
@@ -211,7 +232,10 @@ Deno.serve(async (req: Request) => {
     }, { onConflict: "stripe_subscription_id" });
     if (subError) throw new Error("ecriture subscriptions: " + subError.message);
 
-    const plan = grantsProAccess(status, periodEnd, billing.billing_interval) ? "pro" : "free";
+    // Un pass semaine en cours (paiement unique) garde le Pro, meme si un ancien abonnement est annule.
+    const { data: passes } = await admin.from("subscriptions").select("stripe_subscription_id,status,current_period_end").eq("user_id", user.id).eq("status", "active");
+    const passEnCours = (passes || []).some((r: { stripe_subscription_id: string; status: string; current_period_end: string | null }) => passIsRunning(r, Date.now()));
+    const plan = passEnCours || grantsProAccess(status, periodEnd, billing.billing_interval) ? "pro" : "free";
     const { data: updated, error: planError } = await admin
       .from("users")
       .update({ plan })

@@ -33,17 +33,8 @@ html{scrollbar-color:rgba(141,179,211,.32) #060b12}
 .pv-h1{font-size:clamp(28px,7.6vw,46px);font-weight:800;line-height:1.08;letter-spacing:-.03em;color:var(--pv-ink);text-wrap:balance}
 .pv-lead{margin-top:10px;font-size:16px;line-height:1.45;color:#c6d1de}
 
-/* ---------- Les deux acces au Pro ---------- */
+/* ---------- L'offre Pro (une seule, 30/11/2026) ---------- */
 .pv-acces{display:grid;gap:14px}
-/* « Pro offert 1 mois » : LA carte du cadenas de la page match. Regles recopiees telles quelles de
-   assets/match-page.css (tests/pro-vente.test.js verifie qu'elles restent identiques). */
-.po-carte{display:grid;gap:8px;padding:18px 16px 16px;border:1px solid rgba(32,213,239,.55);border-radius:16px;background:#0a1420;background-image:radial-gradient(120% 90% at 100% 0%,rgba(32,213,239,.16),transparent 60%);color:#f4f7fb}
-.po-titre{margin:0;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#fff}
-.po-txt{display:block;margin:0;font-size:15px;line-height:1.4;color:#c6d1de}
-.po-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:6px;padding:0 16px;border-radius:12px;background:#20d5ef;color:#04141b;font-size:16px;font-weight:800;text-decoration:none;transition:background-color .15s ease}
-.po-btn:hover{background:#5fe2f4}
-.po-btn:focus-visible{outline:2px solid #20d5ef;outline-offset:3px}
-.po-logo{display:inline-block;vertical-align:middle;margin:0 4px;height:12px;width:auto;padding:4px 7px;border-radius:6px;background:#060b12;box-shadow:inset 0 0 0 1px rgba(141,179,211,.18);box-sizing:content-box}
 .pv-offre{display:grid}
 #offrePro{width:100%}
 /* Une seule police sur la page : le composant de paiement prend celle de la page (Inter), comme la carte au-dessus. */
@@ -56,13 +47,12 @@ html{scrollbar-color:rgba(141,179,211,.32) #060b12}
 .pv-lien:focus-visible{outline:2px solid var(--pv-cyan);outline-offset:3px;border-radius:4px}
 @media (hover:hover) and (pointer:fine){.pv-lien:hover{color:var(--pv-cyan)}}
 
-/* ---------- Grands ecrans : le titre et le Pro offert a gauche, l'abonnement a droite ---------- */
+/* ---------- Grands ecrans : le titre a gauche, l'offre a droite ---------- */
 @media (min-width:960px){
   .pv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);column-gap:72px;align-items:start;max-width:1040px;padding-top:56px}
   .pv-acces{display:contents}
   .pv-hero{grid-column:1;grid-row:1;padding:0 0 26px}
   .pv-lead{font-size:18px}
-  .po-carte{grid-column:1;grid-row:2}
   .pv-liens{grid-column:1;grid-row:3;margin-top:26px}
   .pv .ia-contact-pay{grid-column:1;grid-row:4;margin-left:0;text-align:left}
   .pv-offre{grid-column:2;grid-row:1 / span 5}

@@ -24,10 +24,13 @@
 export type RegimeId = "eu" | "uk" | "za" | "mx";
 export type Regime = { id: RegimeId; waiverRequired: boolean; waiverType: string | null };
 
+// 30/11/2026 : plus aucune renonciation au droit de retractation n'est demandee (garantie de
+// remboursement de 14 jours, CGV art. 8, version 2026-11-30) : une seule case, les CGV. Les anciens
+// types de renonciation restent documentes dans les metadata des paiements deja faits.
 export const CONSENT_REGIMES: Record<RegimeId, Regime> = {
-  eu: { id: "eu", waiverRequired: true, waiverType: "eu_express_request_immediate_start_l221_25" },
-  uk: { id: "uk", waiverRequired: true, waiverType: "uk_ccr2013_reg36_reg37" },
-  za: { id: "za", waiverRequired: true, waiverType: "za_ect_s42_2_d" },
+  eu: { id: "eu", waiverRequired: false, waiverType: null },
+  uk: { id: "uk", waiverRequired: false, waiverType: null },
+  za: { id: "za", waiverRequired: false, waiverType: null },
   mx: { id: "mx", waiverRequired: false, waiverType: null },
 };
 

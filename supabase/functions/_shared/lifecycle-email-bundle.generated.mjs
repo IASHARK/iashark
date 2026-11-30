@@ -1823,7 +1823,7 @@ export const BUNDLE = {
             {
               "type": "list",
               "items": [
-                "Tous les matchs du jour : le pari retenu, sa chance calculée et pourquoi",
+                "Tous les matchs du jour : l'analyse, et le pari quand le modèle en retient un, avec sa chance et pourquoi",
                 "Le film du match : six quarts d'heure, et les deux équipes comparées",
                 "Les scores les plus probables, sur les championnats les mieux mesurés"
               ]
@@ -2158,7 +2158,7 @@ export const BUNDLE = {
             {
               "type": "list",
               "items": [
-                "Every match of the day: the pick, its calculated chance and why",
+                "Every match of the day: the analysis, and the pick when the model keeps one, with its chance and why",
                 "The match timeline: six 15-minute periods, and both teams compared",
                 "The most likely scorelines, in the best-measured leagues"
               ]
@@ -2493,7 +2493,7 @@ export const BUNDLE = {
             {
               "type": "list",
               "items": [
-                "Todos los partidos del día: el pronóstico elegido, su probabilidad calculada y el porqué",
+                "Todos los partidos del día: el análisis y, cuando el modelo elige una apuesta, la apuesta con su probabilidad y el porqué",
                 "La película del partido: seis cuartos de hora, y los dos equipos comparados",
                 "Los marcadores más probables, en las ligas mejor medidas"
               ]
@@ -2828,7 +2828,7 @@ export const BUNDLE = {
             {
               "type": "list",
               "items": [
-                "Todos los partidos del día: el pronóstico elegido, su probabilidad calculada y el porqué",
+                "Todos los partidos del día: el análisis y, cuando el modelo elige una apuesta, la apuesta con su probabilidad y el porqué",
                 "La película del partido: seis cuartos de hora, y los dos equipos comparados",
                 "Los marcadores más probables, en las ligas mejor medidas"
               ]
@@ -3163,7 +3163,7 @@ export const BUNDLE = {
             {
               "type": "list",
               "items": [
-                "Alle Spiele des Tages: der gewählte Tipp, seine berechnete Chance und die Begründung",
+                "Alle Spiele des Tages: die Analyse und, wenn das Modell einen Tipp wählt, der Tipp mit Chance und Begründung",
                 "Der Spielfilm: sechs Viertelstunden, und beide Mannschaften im Vergleich",
                 "Die wahrscheinlichsten Ergebnisse, in den am besten gemessenen Ligen"
               ]
@@ -3498,7 +3498,7 @@ export const BUNDLE = {
             {
               "type": "list",
               "items": [
-                "Tutte le partite del giorno: il pronostico scelto, la sua probabilità calcolata e il perché",
+                "Tutte le partite del giorno: l'analisi e, quando il modello sceglie una scommessa, la scommessa con probabilità e motivo",
                 "Il film della partita: sei quarti d'ora, e le due squadre a confronto",
                 "I risultati più probabili, nei campionati misurati meglio"
               ]
@@ -3833,7 +3833,7 @@ export const BUNDLE = {
             {
               "type": "list",
               "items": [
-                "Todos os jogos do dia: o palpite escolhido, a sua probabilidade calculada e o porquê",
+                "Todos os jogos do dia: a análise e, quando o modelo escolhe uma aposta, a aposta com a sua probabilidade e o porquê",
                 "O filme do jogo: seis quartos de hora, e as duas equipas comparadas",
                 "Os resultados mais prováveis, nos campeonatos melhor medidos"
               ]

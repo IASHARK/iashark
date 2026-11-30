@@ -90,6 +90,24 @@
 
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+  /* Message d'aide quand l'adresse est refusee (audit 30/11/2026 : 10 echecs
+     "champ_email" sur 15, un visiteur a reessaye 3 fois sans comprendre).
+     Dit CE qui manque, donne un exemple, et propose la fin courante (.com). */
+  var DOMAINES_COURANTS = ['gmail', 'hotmail', 'outlook', 'yahoo', 'icloud'];
+  function aideEmail(v) {
+    v = String(v || '');
+    if (!v) return t('auth.err_email_empty', 'Entre ton adresse email. Exemple : prenom@gmail.com');
+    var i = v.indexOf('@');
+    if (/\s/.test(v)) return t('auth.err_enter_valid_email', 'Entrez une adresse email valide.');
+    if (i < 0) return t('auth.err_email_no_at', 'Il manque le @ dans ton adresse. Exemple : prenom@gmail.com');
+    var local = v.slice(0, i), dom = v.slice(i + 1);
+    if (local && DOMAINES_COURANTS.indexOf(dom.toLowerCase().replace(/\.$/, '')) !== -1) {
+      return t('auth.err_email_suggest', 'Tu voulais écrire {x} ?').replace('{x}', local + '@' + dom.replace(/\.$/, '') + '.com');
+    }
+    if (local && (dom.indexOf('.') < 0 || /\.$/.test(dom))) return t('auth.err_email_no_domain', 'Il manque la fin de l’adresse après le @ (par exemple .com). Exemple : prenom@gmail.com');
+    return t('auth.err_enter_valid_email', 'Entrez une adresse email valide.');
+  }
+
   /* ---------- Bouton en cours ----------
      Le bouton est desactive pendant l'appel : pas de double soumission
      possible, et le libelle dit ce qui se passe. */
@@ -161,6 +179,10 @@
     if (!/\/inscription(\.html)?$/.test(location.pathname)) return;
     var next = new URLSearchParams(location.search).get('next') || '';
     if (next.charAt(0) !== '/' || next.indexOf('match.html') === -1) return;
+    // 30/11/2026 (audit parcours) : depuis une page match PAYANTE, le retour pointe vers l'abonnement
+    // (?next=/abonnement.html?...next=/match.html...). Ce n'est pas le match offert : le titre « compte
+    // gratuit, sans carte, analyse ouverte » contredisait le paiement. etapePaiement() prend la main.
+    if (/^\/(?:[a-z]{2}\/)?abonnement\.html(?:[?#]|$)/.test(next)) return;
     var poser = function (el, cle, texte) { if (!el) return; el.setAttribute('data-i18n', cle); el.textContent = t(cle, texte); };
     poser(document.querySelector('[data-i18n="auth.signup_h1"]'), 'auth.signup_h1_match', 'Ton analyse s’ouvre juste après.');
     poser(document.querySelector('[data-i18n="auth.signup_intro"]'), 'auth.signup_intro_match', 'Compte gratuit, sans carte bancaire. Email et mot de passe, puis tu reviens directement sur le match, analyse ouverte.');
@@ -288,7 +310,7 @@
     global('formMsg', '');
     var email = $('email').value.trim(), pwd = $('password').value;
     var faute = null;
-    if (!EMAIL_RE.test(email)) { champ('email', t('auth.err_enter_valid_email', 'Entrez une adresse email valide.')); faute = 'email'; }
+    if (!EMAIL_RE.test(email)) { champ('email', aideEmail(email)); faute = 'email'; }
     if (!pwd) { champ('password', t('auth.err_enter_password', 'Entrez votre mot de passe.')); faute = faute || 'password'; }
     if (faute) { $(faute).focus(); return; }
 
@@ -385,7 +407,7 @@
     global('formMsg', '');
     var email = $('email').value.trim(), pwd = $('password').value;
     var faute = null;
-    if (!EMAIL_RE.test(email)) { champ('email', t('auth.err_enter_valid_email', 'Entrez une adresse email valide.')); faute = faute || 'email'; }
+    if (!EMAIL_RE.test(email)) { champ('email', aideEmail(email)); faute = faute || 'email'; }
     if (pwd.length < MIN_PASSWORD) { champ('password', t('auth.password_hint_min_chars', MIN_PASSWORD + ' caractères minimum.')); faute = faute || 'password'; }
     if (faute) {
       suivre('signup_failed', { code: { email: 'champ_email', password: 'champ_mdp' }[faute] });
@@ -448,7 +470,7 @@
     viderChamps(['email']);
     global('formMsg', '');
     var email = $('email').value.trim();
-    if (!EMAIL_RE.test(email)) { champ('email', t('auth.err_enter_valid_email', 'Entrez une adresse email valide.')); $('email').focus(); return; }
+    if (!EMAIL_RE.test(email)) { champ('email', aideEmail(email)); $('email').focus(); return; }
 
     var relacher = occuper($('submit'), t('auth.forgot_submit_loading', 'Envoi…'));
     // Page du repertoire courant (/gb/, /mx/, /en/...) : la racine redirige

@@ -190,6 +190,17 @@ function optimizeDist(outDir, published) {
   const pub = new Set(rel);
   const sha = function (buf) { return crypto.createHash("sha256").update(buf).digest("hex").slice(0, 10); };
 
+  // LIBRAIRIE DE CONNEXION HEBERGEE SUR LE SITE (audit du 30/11/2026 : 16 visiteurs sur 30 jours
+  // sans connexion ni inscription parce que cdn.jsdelivr.net etait bloque ou filtre). Quand le
+  // fichier assets/vendor/supabase-2.116.0.min.js est dans le depot (meme version epinglee que
+  // l'adresse du CDN), toutes les pages et scripts publies le chargent depuis iashark.com.
+  // Sans le fichier : l'adresse du CDN est conservee (rien ne casse).
+  const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js";
+  const SUPABASE_LOCAL = "/assets/vendor/supabase-2.116.0.min.js";
+  const localSupabase = pub.has(SUPABASE_LOCAL.slice(1));
+  const useLocalSupabase = function (text) { return localSupabase && text.indexOf(SUPABASE_CDN) !== -1 ? text.split(SUPABASE_CDN).join(SUPABASE_LOCAL) : text; };
+  console.log("supabase-js : " + (localSupabase ? "servi depuis " + SUPABASE_LOCAL : "CDN conserve (assets/vendor/supabase-2.116.0.min.js absent)"));
+
   const unpinned = [];
   rel.filter(function (r) { return /\.(html|js)$/.test(r); }).forEach(function (r) {
     if (/@supabase\/supabase-js@(?!\d+\.\d+\.\d+\/)/.test(readText(r))) unpinned.push(r);
@@ -280,6 +291,7 @@ function optimizeDist(outDir, published) {
     return p + "?v=" + v;
   }
   function rewrite(r, text, stack) {
+    text = useLocalSupabase(text);
     const isHtml = /\.html$/.test(r), isCss = /\.css$/.test(r);
     if (!isCss) {
       // Chemins absolus entre guillemets : attributs src/href du HTML et
@@ -329,7 +341,7 @@ function optimizeDist(outDir, published) {
   let pages = 0, preloads = 0;
   rel.filter(function (r) { return /\.html$/.test(r); }).forEach(function (r) {
     let html = readText(r);
-    html = headHints(r, webpLogo(html));
+    html = headHints(r, webpLogo(useLocalSupabase(html)));
     if (/rel="preload" href="\/i18n\/dict\//.test(html)) preloads++;
     fs.writeFileSync(abs(r), rewrite(r, html));
     pages++;

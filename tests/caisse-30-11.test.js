@@ -368,3 +368,9 @@ test("CGV (9 versions + copies publiques) : plus d'exemple « du mois a l'annee 
     assert.match(h, /à la main|by hand|a mano|à mão/, f);
   }
 });
+
+test("carte « Pro offert » : le nom Lolly Bet est ecrit en lettres a cote du logo (jamais « Inscris-toi chez » + logo seul)", () => {
+  const src = read("match-page.js");
+  assert.match(src, /function carteProOffert\(\)\{[\s\S]*?<span class="po-nom">\$\{esc\(BK_NOMS\[bk\]\)\}<\/span>/);
+  assert.equal(JSON.stringify({ lolly: "Lolly Bet" }), JSON.stringify({ lolly: (src.match(/const BK_NOMS=\{[^}]*'lolly':'([^']+)'/) || [])[1] }), "le nom lisible existe");
+});

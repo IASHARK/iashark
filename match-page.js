@@ -486,7 +486,8 @@ function boutonParieurHtml(match,moment,pro){
 // s'ouvre qu'apres verification a la main (admin.html), jamais tout seul.
 function carteProOffert(){
   const bk='lolly',L=BK_LOGOS[bk];
-  const logo=`<img class="po-logo" src="/assets/bk/${L.f}" alt="${esc(BK_NOMS[bk])}" width="${L.w}" height="${L.h}">`;
+  // Le nom est ecrit en lettres a cote du logo (jamais « Inscris-toi chez » suivi d'un logo seul) : le logo est decoratif (alt vide).
+  const logo=`<img class="po-logo" src="/assets/bk/${L.f}" alt="" width="${L.w}" height="${L.h}"><span class="po-nom">${esc(BK_NOMS[bk])}</span>`;
   const txt=tf('match_page.pro_offert_text','Inscris-toi chez {book}, notre partenaire, avec notre lien',{book:'@@BK@@'});
   return `<div class="po-carte"><p class="po-titre">${esc(t('match_page.pro_offert_title','Pro offert 1 mois'))}</p><p class="po-txt"><span>${String(txt).split('@@BK@@').map(esc).join(`</span>${logo}<span>`)}</span></p><a class="po-btn" href="${esc(lien('lolly.html'))}#pro-offert"${suivi('lolly_pro_offert_match')}><span>${esc(t('match_page.pro_offert_cta','Obtenir mon mois Pro offert'))}</span><span aria-hidden="true">→</span></a></div>`;
 }

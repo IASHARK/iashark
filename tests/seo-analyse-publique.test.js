@@ -55,8 +55,39 @@ test("analyse : 3 lignes dans la langue de la page, sans cote ni pourcentage ni 
     assert.doesNotMatch(txt, /[\u{1F300}-\u{1FAFF}☀-➿]/u, d + " : emoji");
     assert.doesNotMatch(txt, /—/, d + " : tiret long");
   }
-  assert.match(SEO.matchAnalysisLines(MATCH, "fr")[2], /Notre lecture : léger avantage pour Arsenal\. Dernière confrontation : Chelsea 1-2 Arsenal/);
+  assert.match(SEO.matchAnalysisLines(MATCH, "fr")[2], /L'avis IASHARK : léger avantage pour Arsenal\. Dernière confrontation : Chelsea 1-2 Arsenal/);
   assert.match(SEO.matchAnalysisLines(MATCH, "en")[0], /1st/);
+});
+
+test("analyse : libelle L'avis IASHARK (jamais « Notre lecture », nom d'un contenu Pro), pluriels et orthographe", () => {
+  for (const d of ["fr", "en", "es", "pt", "gb", "za", "mx"]) {
+    assert.doesNotMatch(SEO.matchAnalysisLines(MATCH, d).join(" "), /Notre lecture|Our read|Nuestra lectura|nossa leitura/i, d);
+  }
+  assert.match(SEO.matchAnalysisLines(MATCH, "en")[2], /IASHARK's view: a slight edge for Arsenal/);
+  assert.match(SEO.matchAnalysisLines(MATCH, "es")[2], /La opinión de IASHARK/);
+  assert.match(SEO.matchAnalysisLines(MATCH, "pt")[2], /A opinião do IASHARK/);
+  // Anglais américain pour /en/, britannique pour gb et za.
+  const away = Object.assign({}, MATCH, { lecture_publique: "away_clear" });
+  assert.match(SEO.matchAnalysisLines(away, "en")[2], /favorites/);
+  assert.match(SEO.matchAnalysisLines(away, "gb")[2], /favourites/);
+  // Francais : « 0,9 but » (singulier sous 2), « 1,8 but » aussi, « 2,1 buts » au pluriel.
+  const buts = Object.assign({}, MATCH, { events_home: { goals_avg: "0.90", conceded_avg: "1.50" }, events_away: { goals_avg: "2.10", conceded_avg: "1.00" } });
+  assert.match(SEO.matchAnalysisLines(buts, "fr")[1] + SEO.matchAnalysisLines(Object.assign({}, buts, { id: 424244 }), "fr")[1], /Arsenal marque 0,9 but et en encaisse 1,5 par match ; Chelsea marque 2,1 buts/);
+  // 0 match a 3 buts ou plus : pluriel partout sauf en francais.
+  const zero = Object.assign({}, MATCH, { id: 424244, tendances: { over25_home: 0, over25_home_n: 10, over25_away: 0, over25_away_n: 10 } });
+  assert.match(SEO.matchAnalysisLines(zero, "en")[1], /have played 0 games/);
+  assert.match(SEO.matchAnalysisLines(zero, "es")[1], /0 partidos/);
+  assert.match(SEO.matchAnalysisLines(zero, "pt")[1], /0 jogos/);
+  assert.match(SEO.matchAnalysisLines(zero, "mx")[1], /0 partidos/);
+  assert.match(SEO.matchAnalysisLines(zero, "fr")[1], /0 match à 3 buts/);
+});
+
+test("analyse : une donnee abimee ne fait jamais planter la page (bloc absent, ancienne phrase)", () => {
+  const casse = { id: 1, home: { n: "A" }, away: { n: "B" }, date: "2026-12-05 21:00", classement: { standings: 5 }, form_home: 7, h2h: "x", events_home: null, tendances: 3 };
+  assert.deepEqual(SEO.matchAnalysisLines(casse, "fr"), []);
+  const piege = { id: 1, home: { n: "A" }, away: { n: "B" }, get classement() { throw new Error("boum"); } };
+  assert.doesNotThrow(() => SEO.matchAnalysisHtml(piege, "fr"));
+  assert.equal(SEO.matchAnalysisHtml(piege, "fr"), "");
 });
 
 test("analyse : ligne sans donnees omise, moins de 2 lignes = pas de bloc", () => {

@@ -244,6 +244,11 @@ function formText(entries, fmt) {
   return C.fill(fmt, { w: c.W, d: c.D, l: c.L });
 }
 function matchAnalysisLines(m, dir) {
+  // Une erreur d'analyse ne doit jamais arreter la generation des pages : sans
+  // bloc, la page garde l'ancienne phrase d'attente.
+  try { return matchAnalysisLinesRaw(m, dir); } catch (e) { return []; }
+}
+function matchAnalysisLinesRaw(m, dir) {
   var A = C.seoConf(dir).match.analysis;
   if (!A || !m || !m.home || !m.away) return [];
   var v = Number(m.id) % 2;
@@ -265,12 +270,15 @@ function matchAnalysisLines(m, dir) {
   var eh = m.events_home || {}, ea = m.events_away || {}, l2 = [];
   var gH = numOrNull(eh.goals_avg), cH = numOrNull(eh.conceded_avg), gA = numOrNull(ea.goals_avg), cA = numOrNull(ea.conceded_avg);
   if (gH != null && cH != null && gA != null && cA != null) {
-    l2.push(C.fill(A.goals[v], Object.assign({}, vars, { gH: nf.format(gH), cH: nf.format(cH), gA: nf.format(gA), cA: nf.format(cA) })));
+    // Francais : « 0,9 but » (singulier sous 2), « 1,5 buts » ; les autres langues n'utilisent pas uH / uA.
+    var unit = function (g) { return A.ord === "fr" ? (g < 2 ? "but" : "buts") : ""; };
+    l2.push(C.fill(A.goals[v], Object.assign({}, vars, { gH: nf.format(gH), cH: nf.format(cH), gA: nf.format(gA), cA: nf.format(cA), uH: unit(gH), uA: unit(gA) })));
   }
   var t = m.tendances || {};
   var side = v === 0 ? { T: m.home.n, k: t.over25_home, n: t.over25_home_n } : { T: m.away.n, k: t.over25_away, n: t.over25_away_n };
   if (numOrNull(side.k) != null && numOrNull(side.n) != null && side.n >= 5 && side.k <= side.n) {
-    l2.push(C.fill(side.k <= 1 ? A.over_one : A.over, side));
+    // 0 : pluriel partout sauf en francais (« 0 match »).
+    l2.push(C.fill(side.k === 1 || (side.k === 0 && A.ord === "fr") ? A.over_one : A.over, side));
   }
   if (l2.length) lines.push(l2.join(" "));
   // Ligne 3 : lecture IASHARK (un mot) et derniere confrontation.

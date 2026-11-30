@@ -156,8 +156,8 @@ test("lib/offre-pro.js : durees payables seulement, ordre de deploiement, aucune
   const plansG = [{ interval: "week", amount: 4.99, text: "4,99 €", open: true }, { interval: "month", amount: 14.99, text: "14,99 €", open: true }];
   for (const iv of ["week", "month"]) {
     const g = OP.html({ mode: "vitrine", contexte: "general", plans: plansG, choisi: iv, jours: 0, connecte: false, uid: "g" + iv });
-    assert.match(g, /<p class="op-garantie" data-op-garantie>Remboursé sur simple demande pendant 14 jours\.<\/p>/, iv + " : garantie sous le bouton");
-    assert.ok(g.indexOf('class="mu-shimmer op-cta"') < g.indexOf("op-garantie"), iv + " : garantie APRES le bouton");
+    assert.match(g, /<p class="op-remboursement" data-op-remboursement>Remboursé sur simple demande pendant 14 jours\.<\/p>/, iv + " : garantie sous le bouton");
+    assert.ok(g.indexOf('class="mu-shimmer op-cta"') < g.indexOf("op-remboursement"), iv + " : garantie APRES le bouton");
     assert.doesNotMatch(g, /jours d’essai|j offerts|gratuits|Essayer/, iv + " : plus aucune phrase d'essai");
   }
   const sem = OP.html({ mode: "vitrine", contexte: "general", plans: plansG, choisi: "week", jours: 0, connecte: false, uid: "gw" });

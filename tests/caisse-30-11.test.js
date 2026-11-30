@@ -262,7 +262,7 @@ test("page Pro et caisse : une seule offre, garantie sous le bouton, plus d'essa
   const plans = [{ interval: "week", amount: 4.99, text: "4,99 €", open: true }, { interval: "month", amount: 14.99, text: "14,99 €", open: true }];
   for (const [mode, iv] of [["vitrine", "week"], ["vitrine", "month"], ["paiement", "week"], ["paiement", "month"]]) {
     const h = OP.html({ mode, contexte: "general", plans, choisi: iv, jours: 0, connecte: true, uid: "t" + mode + iv });
-    assert.match(h, /data-op-garantie>Remboursé sur simple demande pendant 14 jours\.<\/p>/, mode + "/" + iv);
+    assert.match(h, /data-op-remboursement>Remboursé sur simple demande pendant 14 jours\.<\/p>/, mode + "/" + iv);
     assert.doesNotMatch(h, /d’essai|jours gratuits|Essayer|offerts/, mode + "/" + iv + " : plus d'essai");
   }
   // Le prix de la semaine dit « pour 7 jours », jamais « / semaine » (ce n'est plus un abonnement).

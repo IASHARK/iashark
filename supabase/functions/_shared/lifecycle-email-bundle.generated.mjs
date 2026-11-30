@@ -4145,8 +4145,7 @@ export const BUNDLE = {
       },
       "checkoutOpen": [
         "week",
-        "month",
-        "year"
+        "month"
       ]
     },
     "gb": {
@@ -4252,8 +4251,7 @@ export const BUNDLE = {
       },
       "checkoutOpen": [
         "week",
-        "month",
-        "year"
+        "month"
       ]
     }
   }

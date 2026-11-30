@@ -270,7 +270,34 @@
     "h2h_title": "Enfrentamientos directos",
     "h2h_row": "{date}: {home} {score} {away}",
     "lineups_title": "Alineaciones iniciales",
-    "lineup_row": "{team} ({formation}): {players}"
+    "lineup_row": "{team} ({formation}): {players}",
+    "analysis": {
+      "title": "La lectura de IASHARK del partido",
+      "ord": "es",
+      "form_fmt": "{w} G, {d} E, {l} P",
+      "rank": [
+        "{H} ({rH}, {pH} pts en {jH} partidos) se enfrenta a {A} ({rA}, {pA} pts en {jA} partidos).",
+        "En la tabla, {H} ocupa el puesto {nrH} con {pH} puntos y {A} el {nrA} con {pA}."
+      ],
+      "form": [
+        "Últimos {nF} partidos: {H} {fH}; {A} {fA}.",
+        "Forma reciente ({nF} partidos): {fH} para {H}; {fA} para {A}."
+      ],
+      "goals": [
+        "{H} marca {gH} goles por partido y recibe {cH}; {A} marca {gA} y recibe {cA}.",
+        "En goles, {H} promedia {gH} a favor y {cH} en contra por partido, {A} {gA} y {cA}."
+      ],
+      "over": "{T} ha jugado {k} partidos con 3 goles o más en sus últimos {n}.",
+      "over_one": "{T} ha jugado {k} partido con 3 goles o más en sus últimos {n}.",
+      "lecture": {
+        "home_clear": "Nuestra lectura: {H} parte como claro favorito.",
+        "home_slight": "Nuestra lectura: ligera ventaja para {H}.",
+        "balanced": "Nuestra lectura: partido igualado, ningún equipo destaca.",
+        "away_slight": "Nuestra lectura: ligera ventaja para {A}.",
+        "away_clear": "Nuestra lectura: {A} parte como claro favorito."
+      },
+      "h2h": "Último enfrentamiento: {home} {score} {away} ({date})."
+    }
   },
   "nav": {
     "aria": "Navegación del sitio",

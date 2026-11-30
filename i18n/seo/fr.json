@@ -269,7 +269,34 @@
     "h2h_title": "Confrontations directes",
     "h2h_row": "{date} : {home} {score} {away}",
     "lineups_title": "Compositions de départ",
-    "lineup_row": "{team} ({formation}) : {players}"
+    "lineup_row": "{team} ({formation}) : {players}",
+    "analysis": {
+      "title": "L'analyse IASHARK du match",
+      "ord": "fr",
+      "form_fmt": "{w} V, {d} N, {l} D",
+      "rank": [
+        "{H} ({rH}, {pH} pts en {jH} matchs) affronte {A} ({rA}, {pA} pts en {jA} matchs).",
+        "Au classement, {H} est {rH} avec {pH} points et {A} est {rA} avec {pA} points."
+      ],
+      "form": [
+        "Sur les {nF} derniers matchs : {H}, {fH} ; {A}, {fA}.",
+        "Forme récente ({nF} matchs) : {fH} pour {H} ; {fA} pour {A}."
+      ],
+      "goals": [
+        "{H} marque {gH} buts par match et en encaisse {cH} ; {A} en marque {gA} et en encaisse {cA}.",
+        "Côté buts, {H} tourne à {gH} marqués et {cH} encaissés par match, {A} à {gA} et {cA}."
+      ],
+      "over": "{T} a joué {k} matchs à 3 buts ou plus sur ses {n} derniers.",
+      "over_one": "{T} a joué {k} match à 3 buts ou plus sur ses {n} derniers.",
+      "lecture": {
+        "home_clear": "Notre lecture : {H} part nettement favori.",
+        "home_slight": "Notre lecture : léger avantage pour {H}.",
+        "balanced": "Notre lecture : match équilibré, aucune équipe ne se détache.",
+        "away_slight": "Notre lecture : léger avantage pour {A}.",
+        "away_clear": "Notre lecture : {A} part nettement favori."
+      },
+      "h2h": "Dernière confrontation : {home} {score} {away} ({date})."
+    }
   },
   "nav": {
     "aria": "Navigation du site",

@@ -206,7 +206,7 @@ test("derby : { key, name } depuis data/derby-index.json, ajoute a la liste seul
 test("pipeline : prob_band pose avant le retrait des champs premium, statut API public", () => {
   const wf = read(".github/workflows/update-data.yml");
   const bloc = wf.slice(wf.indexOf("var matchsPublics=allMatchsData.map(function(m){"), wf.indexOf("var retires=allMatchsData.length"));
-  assert.match(bloc, /if\(!m\)return m;[\s\S]{0,600}?if\(!PEUT_PROTEGER\)return PREMIUM_FIELDS_LIB\.sansChampsReserves\(m\);[\s\S]{0,600}?if\(m\.is_free\)return PREMIUM_FIELDS_LIB\.stripPremium\(m\);\s*m=PUBLIC_SPLIT\.withProbBand\(m\);\s*var copie=\{\};/);
+  assert.match(bloc, /if\(!m\)return m;[\s\S]{0,600}?if\(!PEUT_PROTEGER\)return PREMIUM_FIELDS_LIB\.sansChampsReserves\(m\);[\s\S]{0,600}?if\(m\.is_free\)return PREMIUM_FIELDS_LIB\.stripPremium\(PUBLIC_SPLIT\.withLecture\(m\)\);\s*m=PUBLIC_SPLIT\.withProbBand\(m\);\s*var copie=\{\};/);
   assert.match(wf, /status:\(f\.status&&f\.status\.short\)\|\|null,/);
   assert.match(read("scripts/split-public-data.js"), /m && m\.is_free !== true \? split\.withProbBand\(m\) : m; \}\)\.map\(PREMIUM\.stripPremium\)/);
 });

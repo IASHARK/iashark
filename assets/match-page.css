@@ -806,3 +806,79 @@ a{color:inherit}
 .bk-cta--mur{margin:4px 0 14px}
 .bk-cta--mur .bk-cta-btn{background:transparent;color:#f4f7fb;border:1px solid rgba(141,179,211,.28);box-shadow:none;font-weight:600;font-size:14px}
 .bk-cta--mur .bk-cta-btn:hover,.bk-cta--mur .bk-cta-btn:focus-visible{background:rgba(32,213,239,.08);border-color:#20d5ef}
+
+/* ===== Haut de page, proposition B (30/11/2026, choix de Clement) =====
+   Noms en grand (Anton), equipe exterieure en cyan, anneau de chance (composant 21st.dev Radial Progress),
+   bouton du visiteur, ligne Pro, duel en chiffres. Une seule chance en % dans le haut de page. */
+.card.hero-b{position:relative;overflow:hidden;display:grid;gap:14px;padding:16px 16px 18px;background:radial-gradient(80% 90% at 85% 0%,rgba(32,213,239,.20),transparent 62%),linear-gradient(115deg,transparent 58%,rgba(32,213,239,.05) 58%,rgba(32,213,239,.05) 60%,transparent 60%),var(--card)}
+.hero-b .hero-top{justify-content:flex-start;gap:6px 12px}
+.hero-b .hero-teams{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:0}
+.hero-b .hero-team{flex-direction:row;align-items:center;gap:12px;text-align:left}
+.hero-b .hero-team img{width:44px;height:44px;flex:none}
+.hero-b .hero-name{font:400 clamp(40px,12.5vw,64px)/.98 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#f4f7fb}
+.hero-b .hero-team--away .hero-name{color:var(--cyan)}
+.hero-b .hero-vs{margin:3px 0 3px 56px;font:600 12px var(--body);letter-spacing:.1em;color:var(--muted)}
+.hero-b .hero-meta{margin-top:0}
+.hero-b .hero-meta>div{align-items:flex-start}
+.hero-b .hero-venue{justify-content:flex-start;margin-top:0;padding-top:10px;font-size:13px}
+.pick-b{display:grid;gap:10px}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px;border:1px solid rgba(32,213,239,.35);border-radius:20px;background:linear-gradient(180deg,rgba(13,25,38,.92),rgba(10,20,32,.92));box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.pick--sans-anneau{grid-template-columns:minmax(0,1fr)}
+.rp{position:relative;width:132px;height:132px;color:var(--cyan)}
+.rp svg{display:block;width:100%;height:100%;overflow:visible}
+.rp-piste{stroke:var(--cyan);stroke-opacity:.12}
+.rp-arc{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--v,0));transition:stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1)}
+.rp.is-pre .rp-arc{stroke-dashoffset:1;transition:none}
+.rp.is-locked .rp-arc{stroke-dashoffset:1}
+.rp-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.rp-n{font:800 36px/1 var(--body);letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:#f4f7fb}
+.rp-n b{font-weight:800}.rp-n i{font-style:normal;font-size:20px;letter-spacing:0}
+.rp-l{margin-top:3px;font-size:11px;color:var(--muted)}
+.rp-c .pick-lock-ico,.rp-c .card-icon{width:30px;height:30px;color:var(--cyan)}
+.pick-txt{min-width:0}
+.pick-k{margin:0;font-size:12.5px;color:var(--muted)}
+.pick-big{margin:3px 0 8px;font:800 20px/1.18 var(--body);color:#f4f7fb;overflow-wrap:anywhere}
+.pick-verrou{display:flex;align-items:center;gap:8px;margin:5px 0 0;font:800 17px/1.2 var(--body);color:#f4f7fb}
+.pick-verrou .pick-lock-ico,.pick-verrou .card-icon{width:18px;height:18px;flex:none;color:var(--cyan)}
+.pick-cote{display:inline-block;padding:2px 9px;border-radius:8px;background:var(--cyan);color:#060b12;font:800 14px var(--body)}
+.btn-b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 16px;border-radius:12px;background:var(--cyan);color:#060b12;font:800 17px var(--body);text-decoration:none;text-align:center;box-shadow:0 10px 34px rgba(32,213,239,.35);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btn-b:after{content:"\2192";font-weight:800}
+.btn-b:active{transform:scale(.98)}
+.btn-b:focus-visible,.pro-b:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pro-b{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;color:#f4f7fb;font-size:14px;text-decoration:none;touch-action:manipulation}
+.pro-b b{font-weight:800}
+.pro-b-prix{color:var(--cyan);font-weight:600;white-space:nowrap}
+.pro-b i{font-style:normal}
+.hero-b .ir{margin:0}
+@media (hover:hover) and (pointer:fine){.btn-b:hover{filter:brightness(1.06)}.pro-b:hover{border-color:var(--cyan)}}
+.duel-b{display:grid;gap:22px;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.duel-b h2,.duel-forme h3{margin:0 0 10px;font:600 13px var(--body);color:var(--muted)}
+.duel-eq{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px;font:600 12px var(--body);color:var(--muted)}
+.duel-eq span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duel-eq span:last-child{color:var(--cyan);text-align:right}
+.dr{margin-bottom:14px}.dr:last-child{margin-bottom:0}
+.dr .top{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;margin-bottom:5px;font-size:14px}
+.dr .top span{text-align:center;color:var(--soft)}
+.dr .top b{font:800 16px var(--body);font-variant-numeric:tabular-nums}
+.dr .tr{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:8px}
+.dr .tr i{display:block;position:relative;overflow:hidden;border-radius:4px;background:#1a2a3b}
+.dr .tr u{position:absolute;top:0;bottom:0;border-radius:4px;background:#7f93a8;text-decoration:none}
+.dr .tr i:first-child u{right:0}
+.dr .tr i:last-child u{left:0;background:var(--cyan)}
+.duel-forme .df{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
+.duel-forme .df span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Une seule chance en haut de page : le badge de fiabilite de l'Avis (compte connecte) s'efface, la ligne de fiabilite reste dans l'Avis. */
+.signal-card.avis .sig-head .sig-rel{display:none}
+@media (min-width:900px){
+  .card.hero-b{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px 36px;padding:24px 24px 28px;align-items:center}
+  .hero-b .hero-top{grid-column:1/-1}
+  .hero-b .hero-teams,.hero-b .hero-meta,.hero-b .hero-venue{grid-column:1}
+  .hero-b .hero-teams{grid-row:2}
+  .hero-b .pick-b{grid-column:2;grid-row:2/5}
+  .hero-b .hero-team img{width:60px;height:60px}
+  .hero-b .hero-vs{margin-left:72px}
+  .hero-b .hero-name{font-size:clamp(44px,5.4vw,60px)}
+  .rp{width:160px;height:160px}.rp-n{font-size:44px}
+  .duel-b--2{grid-template-columns:1fr 1fr;gap:40px}
+}
+@media (prefers-reduced-motion:reduce){.rp-arc{transition:none}}

@@ -28,7 +28,7 @@ export const PRO_PRICES: Record<string, { currency: string; intervals: Partial<R
         "unitAmount": 9900,
         "envKey": "STRIPE_PRICE_ID_FR_YEAR",
         "legacyEnvKey": null,
-        "priceId": "price_1UUSruCz0CerLuxwdaafXZTc",
+        "priceId": null,
         "open": false,
         "mode": "subscription"
       }
@@ -86,7 +86,7 @@ export const PRO_PRICES: Record<string, { currency: string; intervals: Partial<R
         "unitAmount": 199000,
         "envKey": "STRIPE_PRICE_ID_MX_YEAR",
         "legacyEnvKey": null,
-        "priceId": "price_1UHPKvCz0CerLuxwMfX8KdmC",
+        "priceId": null,
         "open": false,
         "mode": "subscription"
       }

@@ -1,0 +1,290 @@
+"use strict";
+// CAISSE du 30/11/2026 (decision du fondateur) :
+//  - semaine = PASS en paiement unique (Checkout mode payment), acces Pro 7 jours, aucun renouvellement ;
+//  - mois = abonnement ; annuel retire de la vente ; aucun essai avec carte ;
+//  - garantie de remboursement de 14 jours annoncee sous le bouton et sur la page Stripe ;
+//  - resiliation en un clic (fonction cancel-subscription rapatriee dans le depot) ;
+//  - un pass rembourse ou echu coupe l'acces, un rejeu du meme evenement ne double rien.
+// Tout est teste SANS appel reseau et sans cle : les modules .ts purs sont importes tels quels, la base est une Map.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const { pathToFileURL } = require("node:url");
+
+const ROOT = path.join(__dirname, "..");
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+const imp = (f) => import(pathToFileURL(path.join(ROOT, f)).href);
+const LOCALES = ["fr", "en", "es", "es-mx", "de", "it", "pt"];
+const FN = "supabase/functions/";
+
+// ------------------------------------------------------------------ session Stripe
+
+test("session Stripe : la semaine part en PAIEMENT UNIQUE, le mois en abonnement, jamais d'essai, garantie sur la page", async () => {
+  const { buildSessionParams, garantieMessage, GUARANTEE_DAYS } = await imp(FN + "create-checkout-session/checkout-params.ts");
+  assert.equal(GUARANTEE_DAYS, 14);
+  const base = { priceId: "price_x", userId: "u1", userEmail: "a@b.fr", customerId: null, returnBase: "https://iashark.com/fr", metadata: { plan: "pro", interval: "week" }, locale: "fr" };
+  const week = buildSessionParams({ ...base, kind: "payment" });
+  assert.equal(week.mode, "payment");
+  assert.deepEqual(week.line_items, [{ price: "price_x", quantity: 1 }]);
+  assert.equal(week.client_reference_id, "u1");
+  assert.equal(week.customer_creation, "always", "un client Stripe est cree : recu et remboursement retrouvables");
+  assert.deepEqual(week.invoice_creation, { enabled: true });
+  assert.deepEqual(week.payment_intent_data, { metadata: base.metadata }, "metadata aussi sur le paiement (le remboursement les retrouve)");
+  assert.ok(!("subscription_data" in week) && !("allow_promotion_codes" in week), "aucun reglage d'abonnement sur un paiement unique");
+  assert.deepEqual(week.payment_method_types, ["card"], "carte (Apple Pay et Google Pay en font partie) : jamais Klarna, Pix, BLIK...");
+  assert.match(week.success_url, /\/fr\/checkout-succes\.html\?session_id=\{CHECKOUT_SESSION_ID\}$/);
+  assert.equal(week.cancel_url, "https://iashark.com/fr/checkout-annule.html");
+
+  const month = buildSessionParams({ ...base, kind: "subscription", metadata: { plan: "pro", interval: "month" }, allowPromotionCodes: true });
+  assert.equal(month.mode, "subscription");
+  assert.deepEqual(month.subscription_data, { metadata: { plan: "pro", interval: "month" } });
+  assert.equal(month.allow_promotion_codes, true);
+  for (const p of [week, month]) {
+    const txt = JSON.stringify(p);
+    assert.doesNotMatch(txt, /trial/i, "aucun essai gratuit");
+    assert.doesNotMatch(txt, /payment_method_collection/, "plus d'essai : aucune collecte de carte sans paiement");
+    assert.match(p.custom_text.submit.message, /14 jours/, "garantie annoncee juste au-dessus du bouton Stripe");
+  }
+  // Client Stripe deja connu : reutilise, jamais un second client ni un e-mail libre.
+  const known = buildSessionParams({ ...base, kind: "payment", customerId: "cus_1" });
+  assert.equal(known.customer, "cus_1");
+  assert.ok(!("customer_email" in known) && !("customer_creation" in known));
+  // Garantie : texte dans chaque langue, sans promesse de gain.
+  for (const l of LOCALES) {
+    const m = garantieMessage(l);
+    assert.match(m, /14/, l);
+    assert.match(m, /contact@iashark\.com/, l + " : comment demander le remboursement");
+    assert.doesNotMatch(m, /gain|win|ganar|Gewinn|vincit|ganh/i, l);
+  }
+  assert.equal(garantieMessage("xx"), garantieMessage("fr"), "langue inconnue = francais");
+});
+
+test("essai supprime : trialDays vaut toujours 0, meme avec le secret TRIAL_DAYS ; plus aucun parametre d'essai dans la fonction", async () => {
+  const t = await imp(FN + "create-checkout-session/trial.ts");
+  assert.equal(t.trialDays(() => undefined), 0);
+  assert.equal(t.trialDays((k) => (k === "TRIAL_DAYS" ? "7" : undefined)), 0, "le secret ne rouvre plus l'essai");
+  assert.equal(t.trialDays((k) => (k === "TRIAL_DAYS" ? "30" : undefined)), 0);
+  assert.deepEqual(t.TRIAL_INTERVALS, []);
+  assert.equal(t.trialAllowedForInterval("month"), false);
+  assert.deepEqual({ ...t.trialDecision({ days: 7, interval: "month", priorSubscriptionCount: 0, stripeHasHistory: false }) }, { trial: false, reason: "interval_not_eligible" });
+  const idx = read(FN + "create-checkout-session/index.ts");
+  assert.doesNotMatch(idx.replace(/\/\/.*$/gm, ""), /trial_period_days|trialSessionParams|trialForAccount|ESSAI_STRIPE|payment_method_collection/);
+  assert.match(idx, /trial_days: trialDays\(getEnv\), trial_intervals: TRIAL_INTERVALS/, "la reponse de disponibilite dit 0 jour d'essai (trialDays vaut 0, TRIAL_INTERVALS vide)");
+});
+
+test("une duree fermee n'est jamais vendable meme avec un secret ; la semaine exige son Price one_time (secret _WEEK_ONCE)", async () => {
+  const pricing = await imp(FN + "create-checkout-session/pricing.ts");
+  const env = (o) => (k) => o[k];
+  // Ancien piege : un secret pour une duree fermee la rendait vendable.
+  assert.equal(pricing.resolvePriceId(env({ STRIPE_PRICE_ID_FR_YEAR: "price_old_year" }), undefined, "year").ok, false);
+  assert.equal(pricing.resolvePriceId(env({ STRIPE_PRICE_ID_GB_WEEK_ONCE: "price_gb_week" }), "gb", "week").ok, false, "GB : semaine fermee");
+  // L'ancien secret recurrent de la semaine n'ouvre plus rien : seul ..._WEEK_ONCE compte.
+  assert.equal(pricing.resolvePriceId(env({ STRIPE_PRICE_ID_FR_WEEK: "price_recurring_week" }), undefined, "week").ok, false);
+  const r = pricing.resolvePriceId(env({ STRIPE_PRICE_ID_FR_WEEK_ONCE: "price_once" }), undefined, "week");
+  assert.deepEqual([r.ok, r.priceId, r.mode, r.unitAmount, r.currency], [true, "price_once", "payment", 499, "EUR"]);
+  assert.equal(pricing.availability(env({ STRIPE_PRICE_ID_FR_WEEK_ONCE: "p" }), undefined).week, true);
+  assert.equal(pricing.availability(env({}), undefined).week, false, "tant que le Price n'existe pas, la semaine reste masquee (le mois marche)");
+  // Le Price relu chez Stripe : one_time exige pour la semaine, recurrent refuse.
+  const exp = { currency: "EUR", unitAmount: 499, interval: "week", mode: "payment" };
+  assert.equal(pricing.priceMatches({ active: true, type: "one_time", currency: "eur", unit_amount: 499, tax_behavior: "inclusive", recurring: null }, exp), true);
+  assert.equal(pricing.priceMatches({ active: true, type: "recurring", currency: "eur", unit_amount: 499, tax_behavior: "inclusive", recurring: { interval: "week", interval_count: 1 } }, exp), false);
+});
+
+// ------------------------------------------------------------------ pass semaine : ouverture, rejeu, remboursement, fin
+
+const NOW = Date.UTC(2026, 11, 1, 10, 0, 0);
+const session = (over = {}) => ({ id: "cs_1", mode: "payment", payment_status: "paid", payment_intent: "pi_1", client_reference_id: "u1", metadata: { plan: "pro", interval: "week", market: "fr" }, ...over });
+
+test("pass semaine : une session PAYEE de l'offre Pro semaine donne 7 jours, rien d'autre", async () => {
+  const P = await imp(FN + "_shared/pass-semaine.ts");
+  const row = P.passRowFromSession(session(), "u1", "price_once", NOW);
+  assert.deepEqual({ ...row }, {
+    stripe_subscription_id: "pi_1", user_id: "u1", status: "active", price_id: "price_once",
+    current_period_end: new Date(NOW + 7 * 86400000).toISOString(), cancel_at_period_end: true,
+    billing_interval: "week", billing_interval_count: 1, market: "fr"
+  });
+  assert.equal(P.PASS_DAYS, 7);
+  // Jamais : paiement non regle, mode abonnement, autre duree, autre offre, sans PaymentIntent, sans compte.
+  assert.equal(P.passRowFromSession(session({ payment_status: "unpaid" }), "u1", null, NOW), null);
+  assert.equal(P.passRowFromSession(session({ mode: "subscription" }), "u1", null, NOW), null);
+  assert.equal(P.passRowFromSession(session({ metadata: { plan: "pro", interval: "month" } }), "u1", null, NOW), null);
+  assert.equal(P.passRowFromSession(session({ metadata: { plan: "autre", interval: "week" } }), "u1", null, NOW), null);
+  assert.equal(P.passRowFromSession(session({ payment_intent: null }), "u1", null, NOW), null);
+  assert.equal(P.passRowFromSession(session(), "", null, NOW), null);
+  // PaymentIntent developpe (objet) accepte ; marche inconnu = NULL (la colonne a une contrainte).
+  assert.equal(P.passRowFromSession(session({ payment_intent: { id: "pi_obj" }, metadata: { plan: "pro", interval: "week", market: "zz" } }), "u1", null, NOW).stripe_subscription_id, "pi_obj");
+  assert.equal(P.passRowFromSession(session({ metadata: { plan: "pro", interval: "week", market: "zz" } }), "u1", null, NOW).market, null);
+});
+
+test("pass semaine : jamais confondu avec un abonnement, en cours seulement tant que la fin n'est pas passee", async () => {
+  const P = await imp(FN + "_shared/pass-semaine.ts");
+  assert.equal(P.isPassId("pi_123"), true);
+  assert.equal(P.isPassId("sub_123"), false, "un vrai abonnement n'est pas un pass");
+  assert.equal(P.isPassId(""), false);
+  const run = (over) => P.passIsRunning({ stripe_subscription_id: "pi_1", status: "active", current_period_end: new Date(NOW + 3600000).toISOString(), ...over }, NOW);
+  assert.equal(run({}), true);
+  assert.equal(run({ current_period_end: new Date(NOW - 1).toISOString() }), false, "fin passee");
+  assert.equal(run({ status: "canceled" }), false, "rembourse ou echu");
+  assert.equal(run({ stripe_subscription_id: "sub_1" }), false, "un abonnement n'est pas un pass");
+  assert.equal(run({ current_period_end: null }), false);
+});
+
+// Mini base : la meme logique que le webhook (upsert par PaymentIntent) et que sync-subscription (insert si absent).
+function makeDb() {
+  const subs = new Map();
+  return {
+    subs,
+    upsert(row) { subs.set(row.stripe_subscription_id, { ...(subs.get(row.stripe_subscription_id) || {}), ...row }); },
+    insertIfAbsent(row) { if (!subs.has(row.stripe_subscription_id)) subs.set(row.stripe_subscription_id, { ...row }); }
+  };
+}
+
+test("pass semaine : le meme paiement recu deux fois (webhook rejoue, puis retour de paiement) ecrit UNE ligne et ne prolonge pas l'acces", async () => {
+  const P = await imp(FN + "_shared/pass-semaine.ts");
+  const db = makeDb();
+  const premier = P.passRowFromSession(session(), "u1", "price_once", NOW);
+  db.upsert(premier);
+  // Rejeu du webhook 2 h plus tard : meme PaymentIntent, meme ligne (la cle d'idempotence de billing_events fait deja le tri en amont).
+  db.upsert({ ...P.passRowFromSession(session(), "u1", "price_once", NOW + 2 * 3600000), current_period_end: premier.current_period_end });
+  // sync-subscription (retour de paiement) : insere seulement si la ligne n'existe pas.
+  db.insertIfAbsent(P.passRowFromSession(session(), "u1", "price_once", NOW + 5 * 3600000));
+  assert.equal(db.subs.size, 1, "une seule ligne pour un seul paiement");
+  assert.equal(db.subs.get("pi_1").current_period_end, new Date(NOW + 7 * 86400000).toISOString(), "date de fin posee une fois, jamais prolongee");
+  // Deux paiements distincts = deux lignes (jamais confondus).
+  db.upsert(P.passRowFromSession(session({ id: "cs_2", payment_intent: "pi_2" }), "u1", "price_once", NOW + 8 * 86400000));
+  assert.equal(db.subs.size, 2);
+});
+
+test("webhook : ouvre le pass sur un paiement unique, ferme l'acces au remboursement total, ne coupe jamais un pass en cours", () => {
+  const src = read(FN + "stripe-webhook/index.ts");
+  assert.match(src, /case "checkout\.session\.completed":\s*case "checkout\.session\.async_payment_succeeded":/);
+  assert.match(src, /if \(session\.mode === "payment"\) \{[\s\S]*?await applyPass\(session, userId\);[\s\S]*?break;/);
+  // Idempotence : upsert par PaymentIntent ; plan seulement s'il etait « free » (jamais un administrateur ni un proche « famille »).
+  assert.match(src, /\.upsert\(row, \{ onConflict: "stripe_subscription_id" \}\)/);
+  assert.match(src, /else if \(me\.plan === "free"\)/);
+  // Remboursement total : fin du pass ; remboursement partiel : acces garde.
+  assert.match(src, /if \(piId && \(isDispute \|\| charge\.refunded === true\)\) await endPassOnRefund\(piId\);/);
+  assert.match(src, /\.update\(\{ plan: "free" \}\)\.eq\("id", uid\)\.eq\("plan", "pro"\)\.neq\("role", "admin"\)/);
+  // Un ancien abonnement qui s'arrete ne retire pas le Pro d'un pass en cours.
+  assert.match(src, /passEnCours \|\| \(!unpaidAfterTrial\(sub, status\) && grantsProAccess\(status, periodEnd, billing\.billing_interval\)\)/);
+  // La signature reste verifiee avant tout (rien de ce lot ne la contourne) et le doublon d'evenement reste ecarte.
+  assert.match(src, /constructEventAsync\(rawBody, signature, STRIPE_WEBHOOK_SECRET\)/);
+  assert.match(src, /dedupeError\.code === "23505"/);
+  const sync = read(FN + "sync-subscription/index.ts");
+  assert.match(sync, /session\.mode === "payment"/);
+  assert.match(sync, /passEnCours \|\| grantsProAccess\(status, periodEnd, billing\.billing_interval\)/);
+  assert.match(sync, /if \(!deja\)/, "sync-subscription ne reecrit pas un pass deja ouvert par le webhook");
+});
+
+test("migration 0079 : le pass echu est clos par une tache planifiee, sans toucher aux vrais abonnements ni aux Pro accordes a la main", () => {
+  const sql = read("supabase/migrations/0079_pass_semaine.sql");
+  assert.match(sql, /create or replace function public\.expire_week_passes\(\)/);
+  assert.match(sql, /security definer\s+set search_path = public/);
+  assert.match(sql, /not like 'sub\\_%' escape '\\'/, "seulement les lignes pi_... (jamais sub_...)");
+  assert.match(sql, /billing_interval = 'week'/);
+  assert.match(sql, /s\.current_period_end < now\(\)/);
+  assert.match(sql, /where u\.id in \(select user_id from fini\)/, "seuls les comptes dont un pass vient de finir peuvent repasser en free");
+  assert.match(sql, /u\.role is distinct from 'admin'/);
+  assert.match(sql, /s2\.status in \('active', 'trialing', 'past_due'\)/, "jamais coupe avec un abonnement vivant");
+  assert.match(sql, /revoke all on function public\.expire_week_passes\(\) from public, anon, authenticated;/);
+  assert.match(sql, /cron\.schedule\(\s*'expire-week-passes',\s*'\*\/10 \* \* \* \*'/);
+  assert.doesNotMatch(sql, /drop table|delete from|truncate/i, "aucune suppression de donnees");
+});
+
+// ------------------------------------------------------------------ resiliation en un clic
+
+test("cancel-subscription rapatrie dans le depot : un seul abonnement vivant, jamais un pass, identite par le jeton, confirmation par e-mail", () => {
+  const src = read(FN + "cancel-subscription/index.ts");
+  assert.match(src, /import \{ sendCancellation \} from "\.\/confirmation\.ts";/);
+  assert.match(src, /const \{ data: userData, error: userError \} = await sb\.auth\.getUser\(\);/, "identite verifiee cote serveur");
+  assert.match(src, /\.eq\("user_id", userData\.user\.id\)/, "on ne resilie que SON abonnement");
+  assert.match(src, /\.like\("stripe_subscription_id", "sub_%"\)/, "un pass (pi_...) n'est jamais envoye a Stripe comme abonnement");
+  assert.match(src, /code: "one_time_pass"/);
+  assert.match(src, /cancel_at_period_end: !undo/, "fin a l'echeance, jamais de remboursement ni de coupure immediate");
+  assert.match(src, /PAYMENT_PROVIDER !== "stripe"/);
+  assert.doesNotMatch(src, /sk_(live|test)_[A-Za-z0-9]+/, "aucune cle dans le code");
+  // Le bouton de Mon compte appelle la fonction : un clic + une confirmation, plus de portail.
+  const acc = read("account-page.js");
+  assert.match(acc, /\/functions\/v1\/cancel-subscription/);
+  assert.match(acc, /window\.confirm\(tr\('compte_page\.cancel_confirm'/);
+  assert.match(acc, /\$\('resilier'\)\.addEventListener\('click', function \(\) \{ resilier\(\$\('resilier'\)\); \}\)/);
+  assert.match(acc, /if \(j\.email_sent\) m \+= /, "l'e-mail n'est annonce que s'il est vraiment parti");
+  for (const l of LOCALES) {
+    const d = JSON.parse(read("i18n/dict/" + l + ".json")).compte_page;
+    for (const k of ["cancel_confirm", "cancel_working", "cancel_done", "cancel_done_nodate", "cancel_mail_sent", "cancel_pass", "cancel_error"]) assert.ok(typeof d[k] === "string" && d[k].trim(), l + " compte_page." + k);
+    assert.match(d.cancel_done, /\{date\}/, l);
+  }
+});
+
+test("cancel-subscription : e-mail de confirmation (L215-1-1) fidele a la version deployee, jamais de date inventee", async () => {
+  const C = await imp(FN + "cancel-subscription/confirmation.ts");
+  const req = "2026-12-01T10:00:00.000Z", ends = "2026-12-29T10:00:00.000Z";
+  assert.equal(C.renderCancellation({ email: "a@b.fr", market: "fr", locale: "fr", requestedAt: req, endsAt: null, trial: false }, "https://iashark.com"), null, "sans date de fin : rien n'est envoye");
+  const mail = C.renderCancellation({ email: "a@b.fr", market: "fr", locale: "fr", requestedAt: req, endsAt: ends, trial: false }, "https://iashark.com");
+  assert.equal(mail.locale, "fr");
+  assert.match(mail.text, /Aucun nouveau prélèvement ne sera fait/);
+  assert.match(mail.text, /mardi 29 décembre 2026/);
+  assert.match(mail.text, /L215-1-1/, "mention du droit francais pour le marche francais");
+  assert.match(mail.link, /^https:\/\/iashark\.com\/fr\/compte\.html#abonnement$/);
+  const us = C.renderCancellation({ email: "a@b.com", market: "us", locale: "en", requestedAt: req, endsAt: ends, trial: false }, "https://iashark.com");
+  assert.doesNotMatch(us.text, /L215-1-1/, "pas de texte de loi francaise hors marche francais");
+  assert.equal(C.localeFor({ locale: "es", market: "mx" }), "es-mx");
+  assert.equal(C.idempotencyKey("sub_1", "2026-12-01T10:00:59Z"), C.idempotencyKey("sub_1", "2026-12-01T10:00:01Z"), "un double clic = un seul e-mail");
+  // Envoi : Resend absent = pas d'e-mail et la reponse le dit ; envoi reussi = une requete avec cle d'idempotence.
+  const log = { info() {}, warn() {}, error() {} };
+  const input = { subscriptionId: "sub_1", email: "a@b.fr", market: "fr", locale: "fr", requestedAt: req, endsAt: ends, trial: false };
+  const none = await C.sendCancellation({ env: () => undefined, fetch: async () => { throw new Error("pas de reseau"); }, log }, input);
+  assert.deepEqual({ ...none }, { sent: false, reason: "email_not_configured" });
+  const calls = [];
+  const ok = await C.sendCancellation({ env: (k) => ({ RESEND_API_KEY: "re_test", EMAIL_FROM: "IASHARK <x@iashark.com>" }[k]), fetch: async (u, init) => { calls.push([u, init]); return { ok: true }; }, log }, input);
+  assert.equal(ok.sent, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][1].headers["Idempotency-Key"], C.idempotencyKey("sub_1", req));
+  const ko = await C.sendCancellation({ env: (k) => ({ RESEND_API_KEY: "re_test", EMAIL_FROM: "x" }[k]), fetch: async () => ({ ok: false, status: 500 }), log }, input);
+  assert.deepEqual({ ...ko }, { sent: false, reason: "send_failed" });
+});
+
+// ------------------------------------------------------------------ page Pro, caisse, Lolly
+
+test("page Pro et caisse : une seule offre, garantie sous le bouton, plus d'essai, annuel absent", () => {
+  const pro = read("pro.html");
+  assert.doesNotMatch(pro.replace(/<!--[\s\S]*?-->/g, ""), /lolly|po-carte|Pro offert/i, "l'offre Lolly n'est plus sur la page Pro");
+  assert.match(read("lolly.html"), /id="pro-offert"/, "...elle vit sur la page Lolly");
+  const OP = require("../lib/offre-pro.js");
+  assert.equal(OP.OUVERT.essai, false);
+  const MC = (() => { const w = {}; new Function("window", read("lib/market-config.js"))(w); return w.IasharkMarketConfig; })();
+  for (const dir of ["fr", "mx"]) {
+    const m = MC.build(dir);
+    const ivs = OP.plans(m, { intervals: { week: true, month: true, year: true } }).map((p) => p.interval);
+    assert.deepEqual(ivs, ["week", "month"], dir + " : plus d'annuel meme si le serveur l'annoncait");
+  }
+  const plans = [{ interval: "week", amount: 4.99, text: "4,99 €", open: true }, { interval: "month", amount: 14.99, text: "14,99 €", open: true }];
+  for (const [mode, iv] of [["vitrine", "week"], ["vitrine", "month"], ["paiement", "week"], ["paiement", "month"]]) {
+    const h = OP.html({ mode, contexte: "general", plans, choisi: iv, jours: 0, connecte: true, uid: "t" + mode + iv });
+    assert.match(h, /data-op-garantie>Remboursé sur simple demande pendant 14 jours\.<\/p>/, mode + "/" + iv);
+    assert.doesNotMatch(h, /d’essai|jours gratuits|Essayer|offerts/, mode + "/" + iv + " : plus d'essai");
+  }
+  // Le prix de la semaine dit « pour 7 jours », jamais « / semaine » (ce n'est plus un abonnement).
+  const w = OP.html({ mode: "vitrine", contexte: "general", plans, choisi: "week", jours: 0, connecte: false, uid: "w" });
+  assert.match(w, /<b>4,99 €<\/b><span>pour 7 jours<\/span>/);
+  // Apple Pay et Google Pay : la page de paiement est hebergee par Stripe (aucun domaine a declarer) ; carte seulement cote serveur.
+  assert.match(read(FN + "create-checkout-session/checkout-params.ts"), /payment_method_types: \["card" as const\]/);
+});
+
+test("page Lolly : plus d'appel anonyme a pro_offert_clic_preparer (401 de l'audit), le parcours connecte reste identique", () => {
+  const js = read("lib/lolly-page.js");
+  const relire = js.slice(js.indexOf("function relireClic()"), js.indexOf("function brancherClic()"));
+  assert.match(relire, /if \(!connecte \|\| !app \|\| !app\.supabase \|\| clicFait\(clic\)\) return Promise\.resolve\(\);/, "aucun appel sans compte connecte");
+  assert.match(js, /connecte = !!\(ctx && ctx\.session\);/);
+  // Les deux autres appels sont deja derriere une session (charger() sort avant si pas de compte ; « J'ai deja clique » n'existe que connecte).
+  const charger = js.slice(js.indexOf("function charger()"), js.indexOf("function init()"));
+  assert.ok(charger.indexOf("if (!ctx || !ctx.session)") < charger.indexOf('rpc("pro_offert_clic_preparer")'));
+});
+
+test("secrets : aucune cle Stripe, aucun secret ecrit dans les fichiers de ce lot", () => {
+  const files = [FN + "create-checkout-session/index.ts", FN + "create-checkout-session/checkout-params.ts", FN + "create-checkout-session/pricing.ts", FN + "stripe-webhook/index.ts",
+    FN + "sync-subscription/index.ts", FN + "cancel-subscription/index.ts", FN + "cancel-subscription/confirmation.ts", FN + "_shared/pass-semaine.ts",
+    "supabase/migrations/0079_pass_semaine.sql", "lib/offre-pro.js", "account-page.js", "config/markets.json"];
+  for (const f of files) assert.doesNotMatch(read(f), /\b(sk|rk|pk|whsec)_(live|test)_[A-Za-z0-9]{8,}|re_[A-Za-z0-9]{20,}/, f);
+});

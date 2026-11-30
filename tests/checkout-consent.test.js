@@ -27,8 +27,8 @@ test("regime par marche : EU/UK/ZA exigent la 2e case, MX non", () => {
   assert.equal(lib.regimeFor("gb").id, "uk");
   assert.equal(lib.regimeFor("za").id, "za");
   assert.equal(lib.regimeFor("mx").id, "mx");
-  for (const m of ["fr", "gb", "za"]) assert.equal(lib.regimeFor(m).waiverRequired, true, m);
-  assert.equal(lib.regimeFor("mx").waiverRequired, false);
+  // 30/11/2026 : plus aucune renonciation demandee nulle part (garantie de remboursement de 14 jours).
+  for (const m of ["fr", "gb", "za", "mx"]) assert.equal(lib.regimeFor(m).waiverRequired, false, m);
 });
 
 test("le navigateur et le serveur appliquent les memes regimes", async () => {
@@ -55,12 +55,12 @@ test("le bloc rend les cases obligatoires, jamais pre-cochees, avec liens CGV et
     assert.ok(!html.includes("{terms}") && !html.includes("{privacy}"), market + " : placeholder non remplace");
   }
   assert.ok(lib.buildHtml(lib.regimeFor("mx"), t, hrefs).includes('class="iash-consent-info"'), "mx : ligne d'information");
-  assert.ok(lib.buildHtml(lib.regimeFor("gb"), t, hrefs).includes(dict.waiver_uk));
-  assert.ok(lib.buildHtml(lib.regimeFor("za"), t, hrefs).includes(dict.waiver_za));
-  assert.ok(lib.buildHtml(lib.regimeFor("fr"), t, hrefs).includes(dict.waiver_eu));
-  // La case unique porte les deux accords (eu/uk/za), jamais pour mx.
-  for (const market of ["fr", "gb", "za"]) assert.match(lib.buildHtml(lib.regimeFor(market), t, hrefs), /data-consent="terms" data-consent-with="waiver"/, market);
-  assert.doesNotMatch(lib.buildHtml(lib.regimeFor("mx"), t, hrefs), /data-consent-with/);
+  // 30/11/2026 : la case unique ne porte plus que les CGV : aucune renonciation (waiver_*) n'est affichee.
+  for (const market of ["fr", "gb", "za", "mx"]) {
+    const html = lib.buildHtml(lib.regimeFor(market), t, hrefs);
+    assert.doesNotMatch(html, /data-consent-with/, market);
+    for (const k of ["waiver_eu", "waiver_uk", "waiver_za"]) assert.ok(!html.includes(dict[k]), market + " : " + k + " affiche");
+  }
 });
 
 test("les textes du dictionnaire sont echappes (aucune injection HTML)", () => {
@@ -70,13 +70,13 @@ test("les textes du dictionnaire sont echappes (aucune injection HTML)", () => {
 
 test("sans les cases, le paiement est bloque ; le payload suit le regime", () => {
   const eu = lib.regimeFor("fr"), mx = lib.regimeFor("mx");
-  assert.deepEqual([...lib.missing({ terms: false, waiver: false }, eu)], ["terms", "waiver"]);
-  assert.deepEqual([...lib.missing({ terms: true, waiver: false }, eu)], ["waiver"]);
-  assert.deepEqual([...lib.missing({ terms: true, waiver: true }, eu)], []);
+  assert.deepEqual([...lib.missing({ terms: false, waiver: false }, eu)], ["terms"]);
+  assert.deepEqual([...lib.missing({ terms: true, waiver: false }, eu)], [], "plus de 2e case (30/11/2026)");
+  assert.deepEqual([...lib.missing({ terms: true }, eu)], []);
   assert.deepEqual([...lib.missing({ terms: false }, mx)], ["terms"]);
   assert.deepEqual([...lib.missing({ terms: true }, mx)], []);
   const p = lib.buildPayload({ terms: true, waiver: true }, eu, { locale: "en", dir: "", ts: "2026-09-13T00:00:00.000Z" });
-  assert.deepEqual({ ...p }, { terms: true, waiver: true, terms_version: lib.termsVersionFor(""), locale: "en", dir: "", ts: "2026-09-13T00:00:00.000Z" });
+  assert.deepEqual({ ...p }, { terms: true, waiver: null, terms_version: lib.termsVersionFor(""), locale: "en", dir: "", ts: "2026-09-13T00:00:00.000Z" });
   // 19/09/2026 : les CGV des 9 versions (et des pages racine, francaises) changent
   // ensemble -> une seule version, sans surcharge par repertoire.
   // 21/09/2026 : /en/ change seul (ouverture de l'hebdomadaire a 4,99 USD) ->
@@ -85,12 +85,12 @@ test("sans les cases, le paiement est bloque ; le payload suit le regime", () =>
   // Clement) -> de nouveau une seule version, sans surcharge par repertoire.
   // 25/10/2026 : baisse des prix en euros -> CGV des versions en euros (racine, fr, es, de,
   // it, pt) au 25/10 ; /en/ (USD), /gb/, /za/, /mx/ gardent celles du 04/10.
-  assert.equal(lib.TERMS_VERSION, "2026-10-25");
-  assert.deepEqual({ ...lib.TERMS_VERSIONS }, { en: "2026-10-04", gb: "2026-10-04", za: "2026-10-04", mx: "2026-10-04" });
-  for (const d of ["", "fr", "es", "de", "it", "pt"]) assert.equal(lib.termsVersionFor(d), "2026-10-25", d || "racine");
-  for (const d of ["gb", "za", "mx", "en"]) assert.equal(lib.termsVersionFor(d), "2026-10-04", d);
-  assert.equal(lib.buildPayload({ terms: true, waiver: true }, eu, { dir: "fr" }).terms_version, "2026-10-25");
-  assert.equal(lib.buildPayload({ terms: true, waiver: true }, lib.regimeFor("us"), { dir: "en" }).terms_version, "2026-10-04", "/en/ (marche us)");
+  // 30/11/2026 : les 9 versions changent ensemble (plus d'essai, pass semaine, garantie de 14 jours sans renonciation).
+  assert.equal(lib.TERMS_VERSION, "2026-11-30");
+  assert.deepEqual({ ...lib.TERMS_VERSIONS }, {});
+  for (const d of ["", "fr", "es", "de", "it", "pt", "gb", "za", "mx", "en"]) assert.equal(lib.termsVersionFor(d), "2026-11-30", d || "racine");
+  assert.equal(lib.buildPayload({ terms: true }, eu, { dir: "fr" }).terms_version, "2026-11-30");
+  assert.equal(lib.buildPayload({ terms: true }, lib.regimeFor("us"), { dir: "en" }).terms_version, "2026-11-30", "/en/ (marche us)");
   assert.equal(lib.buildPayload({ terms: true, waiver: true }, mx, {}).waiver, null, "mx : aucune renonciation envoyee");
   assert.match(lib.TERMS_VERSION, /^\d{4}-\d{2}-\d{2}$/);
 });
@@ -98,6 +98,7 @@ test("sans les cases, le paiement est bloque ; le payload suit le regime", () =>
 test("les 7 dictionnaires portent tous les textes du consentement", () => {
   const keys = new Set(["title", "terms_link", "privacy_link", "error_required", "error_load", "required"]);
   for (const r of Object.values(lib.REGIMES)) for (const k of [r.termsKey, r.waiverKey, r.infoKey]) if (k) keys.add(k);
+  keys.add("waiver_eu"); keys.add("waiver_uk"); keys.add("waiver_za"); // anciens textes gardes dans les dictionnaires (aucune case ne les affiche plus)
   for (const loc of LOCALES) {
     const part = JSON.parse(read("i18n/parts/checkout." + loc + ".json")).checkout_consent;
     const dict = JSON.parse(read("i18n/dict/" + loc + ".json")).checkout_consent;
@@ -179,7 +180,7 @@ test("abonnement : bouton verrouille des le rendu (compte connecte), jamais gris
   assert.match(read("auth-header.js"), /I\.loadDict\(locale\)/, "auth-header.js retelecharge le dictionnaire");
 });
 
-test("serveur : refuse sans CGV, refuse sans 2e case hors MX, accepte MX sans renonciation", async () => {
+test("serveur : refuse sans CGV ; plus de renonciation exigee nulle part (30/11/2026)", async () => {
   const srv = await serverConsent();
   const ts = "2026-09-13T12:00:00.000Z";
   for (const m of ["fr", "gb", "za", "mx", undefined]) {
@@ -188,10 +189,10 @@ test("serveur : refuse sans CGV, refuse sans 2e case hors MX, accepte MX sans re
     assert.equal(srv.validateConsent({ terms: false, waiver: true }, m, ts).code, "consent_required");
   }
   for (const m of ["fr", "gb", "za", undefined]) {
-    const r = srv.validateConsent({ terms: true, waiver: false }, m, ts);
-    assert.equal(r.ok, false, m);
-    assert.deepEqual(r.missing, ["waiver"]);
-    assert.equal(srv.validateConsent({ terms: true, waiver: null }, m, ts).ok, false, m);
+    // Les CGV seules suffisent : la 2e case (renonciation) n'existe plus, la garantie de 14 jours la remplace.
+    assert.equal(srv.validateConsent({ terms: true, waiver: false }, m, ts).ok, true, m);
+    assert.equal(srv.validateConsent({ terms: true, waiver: null }, m, ts).ok, true, m);
+    assert.equal(srv.validateConsent({ terms: true }, m, ts).ok, true, m);
   }
   const mx = srv.validateConsent({ terms: true, waiver: null, terms_version: "2026-09-13", locale: "es-mx", dir: "mx", ts }, "mx", ts);
   assert.equal(mx.ok, true);
@@ -199,7 +200,8 @@ test("serveur : refuse sans CGV, refuse sans 2e case hors MX, accepte MX sans re
   const gb = srv.validateConsent({ terms: true, waiver: true, terms_version: "<script>2026-09-13", locale: "en", dir: "gb", ts }, "gb", ts);
   assert.equal(gb.ok, true);
   assert.equal(gb.metadata.consent_terms, "true");
-  assert.equal(gb.metadata.consent_waiver, "true");
+  assert.equal(gb.metadata.consent_waiver, "true", "plus exigee, mais la valeur envoyee est tracee telle quelle");
+  assert.equal(srv.validateConsent({ terms: true, waiver: true }, "fr", ts).metadata.consent_waiver_type, "none");
   assert.equal(gb.metadata.consent_regime, "uk");
   assert.equal(gb.metadata.consent_terms_version, "script2026-09-13", "valeur nettoyee");
   assert.equal(gb.metadata.consent_server_ts, ts);
@@ -209,7 +211,7 @@ test("serveur : refuse sans CGV, refuse sans 2e case hors MX, accepte MX sans re
   // courante, case unique) est accepte tel quel pour chaque marche payable, la
   // version est tracee sans modification (consent.ts ne filtre aucune version).
   for (const [market, dir] of [[undefined, ""], [undefined, "fr"], ["us", "en"], ["gb", "gb"], ["za", "za"], ["mx", "mx"]]) {
-    const payload = lib.buildPayload({ terms: true, waiver: true }, lib.regimeFor(market || "fr"), { dir, locale: "fr", ts });
+    const payload = lib.buildPayload({ terms: true }, lib.regimeFor(market || "fr"), { dir, locale: "fr", ts });
     const r = srv.validateConsent(JSON.parse(JSON.stringify(payload)), market, ts);
     const attendue = lib.termsVersionFor(dir);
     assert.equal(r.ok, true, (market || "defaut") + " : consentement de la version " + attendue + " refuse");
@@ -230,9 +232,9 @@ test("create-checkout-session : 400 consent_required traduit, consentement stock
   assert.match(refus, /status: 400/);
   assert.match(refus, /code: consent\.code/);
   assert.match(refus, /msg\(MESSAGES, "consent_required", pickLocale\(req, requestedLocale\)\)/);
-  const bloc = src.slice(src.indexOf("const baseSession"), sessionAt);
-  assert.match(bloc, /metadata: \{ market: usedMarket, plan: "pro", interval: usedInterval, \.\.\.consent\.metadata \}/);
-  assert.match(bloc, /subscription_data: \{ metadata: \{ market: usedMarket, plan: "pro", interval: usedInterval, \.\.\.consent\.metadata \} \}/);
+  const bloc = src.slice(src.indexOf("const metadata: Record<string, string>"), sessionAt);
+  assert.match(bloc, /const metadata: Record<string, string> = \{ market: usedMarket, plan: "pro", interval: usedInterval, \.\.\.consent\.metadata/);
+  assert.match(read("supabase/functions/create-checkout-session/checkout-params.ts"), /subscription_data: \{ metadata: i\.metadata \}/);
   const table = src.slice(src.indexOf("consent_required: {"), src.indexOf("consent_required: {") + 1500);
   for (const loc of LOCALES) assert.match(table, new RegExp('(^|\\s|")' + loc.replace("-", "\\-") + '"?: "'), "message consent_required manquant en " + loc);
 });

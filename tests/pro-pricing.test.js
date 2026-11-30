@@ -53,7 +53,12 @@ test("config : une seule offre payante (pro), prix valides par marche et par dur
     }
     // Un secret Stripe par duree VENDUE, jamais pour une duree non vendue.
     assert.deepEqual(Object.keys(m.stripeEnvKeys).sort(), sold.slice().sort(), k + " : secrets Stripe");
-    for (const iv of sold) assert.equal(m.stripeEnvKeys[iv], "STRIPE_PRICE_ID_" + k.toUpperCase() + "_" + iv.toUpperCase());
+    // 30/11/2026 : la SEMAINE est un paiement unique : son Price est un nouveau Price one_time, d'ou un
+    // secret a part (..._WEEK_ONCE) qui ne peut jamais retomber sur l'ancien Price recurrent.
+    for (const iv of sold) assert.equal(m.stripeEnvKeys[iv], "STRIPE_PRICE_ID_" + k.toUpperCase() + "_" + iv.toUpperCase() + (iv === "week" ? "_ONCE" : ""));
+    // L'annuel n'est plus vendu (30/11/2026) : jamais ouvert au paiement, ni id de Price de la semaine (ancien Price recurrent).
+    assert.ok(!(m.checkoutOpen || []).includes("year"), k + " : annuel ferme a la vente");
+    assert.ok(!("week" in (m.stripePriceIds || {})), k + " : aucun ancien Price recurrent pour la semaine");
     assert.ok(!("stripeEnvKey" in m), k + " : ancien secret unique retire");
     // Ids de Price Stripe de la configuration (facultatifs, dernier recours de
     // create-checkout-session) : jamais pour une duree non vendue.
@@ -185,9 +190,15 @@ test("create-checkout-session (pricing.ts) : duree validee, secret absent = bien
   const T0 = builder.checkoutPriceTable(noIds);
   const R = (e, m, iv) => pricing.resolvePriceId(env(e), m, iv, T0);
 
-  assert.deepEqual({ ...R(all, undefined, undefined) }, { ok: true, priceId: "price_fr_month", usedMarket: "fr", interval: "month", currency: "EUR", unitAmount: 1499 }, "defaut = mensuel FR");
-  assert.equal(R(all, "gb", "year").priceId, "price_gb_year");
+  assert.deepEqual({ ...R(all, undefined, undefined) }, { ok: true, priceId: "price_fr_month", usedMarket: "fr", interval: "month", currency: "EUR", unitAmount: 1499, mode: "subscription" }, "defaut = mensuel FR");
+  // Annuel FERME a la vente (30/11/2026) : jamais resolu, meme si un secret existe (ancien piege : toute duree ayant un secret etait vendue).
+  for (const k of MARKET_KEYS) assert.equal(R(all, k === "fr" ? undefined : k, "year").ok, false, k + " : annuel ferme meme avec un secret");
+  assert.equal(R(all, "gb", "year").reason, "interval_not_configured");
   assert.equal(R(all, "mx", "WEEK").unitAmount, 6900);
+  assert.equal(R(all, "mx", "WEEK").mode, "payment", "semaine = paiement unique");
+  assert.equal(R(all, "mx", "month").mode, "subscription");
+  // GB : semaine fermee (checkoutOpen = mois seul), meme avec un secret.
+  assert.equal(R({ STRIPE_PRICE_ID_GB_WEEK_ONCE: "price_x" }, "gb", "week").ok, false, "GB semaine fermee meme avec un secret");
   assert.equal(R(all, undefined, "quarter").reason, "invalid_interval");
   assert.equal(R(all, "gb", 12).reason, "invalid_interval");
   assert.equal(R(all, "fr", "month").reason, "market_not_configured", "fr explicite : comportement historique");
@@ -208,18 +219,28 @@ test("create-checkout-session (pricing.ts) : duree validee, secret absent = bien
   assert.equal(R({ STRIPE_PRICE_ID: "price_legacy" }, undefined, "year").reason, "interval_not_configured");
   assert.equal(R({ STRIPE_PRICE_ID_GB: "old" }, "gb", "month").reason, "market_not_configured", "anciens secrets marche uniques ignores");
 
-  assert.deepEqual({ ...pricing.availability(env({ STRIPE_PRICE_ID_MX_YEAR: "p" }), "mx", T0) }, { week: false, month: false, year: true });
+  assert.deepEqual({ ...pricing.availability(env({ STRIPE_PRICE_ID_MX_YEAR: "p" }), "mx", T0) }, { week: false, month: false, year: false }, "annuel ferme : secret sans effet");
+  assert.deepEqual({ ...pricing.availability(env({ STRIPE_PRICE_ID_MX_WEEK_ONCE: "p" }), "mx", T0) }, { week: true, month: false, year: false });
   assert.deepEqual({ ...pricing.availability(env(all), "za") }, { week: true, month: true, year: false });
   assert.deepEqual({ ...pricing.availability(env(all), "ca") }, { week: false, month: false, year: false });
   assert.deepEqual({ ...pricing.availability(env(all), "us") }, { week: true, month: true, year: false });
 
   const good = { active: true, type: "recurring", currency: "gbp", unit_amount: 14900, tax_behavior: "inclusive", recurring: { interval: "year", interval_count: 1 } };
-  const exp = { currency: "GBP", unitAmount: 14900, interval: "year" };
+  const exp = { currency: "GBP", unitAmount: 14900, interval: "year", mode: "subscription" };
   assert.equal(pricing.priceMatches(good, exp), true);
   assert.equal(pricing.priceMatches({ ...good, tax_behavior: "unspecified" }, exp), true);
   for (const bad of [{ currency: "eur" }, { unit_amount: 14999 }, { recurring: { interval: "month", interval_count: 1 } }, { recurring: { interval: "year", interval_count: 2 } }, { active: false }, { tax_behavior: "exclusive" }, { type: "one_time" }]) {
     assert.equal(pricing.priceMatches({ ...good, ...bad }, exp), false, JSON.stringify(bad));
   }
+  // Pass semaine (paiement unique) : Price one_time sans periodicite, au bon montant et a la bonne devise.
+  const once = { active: true, type: "one_time", currency: "eur", unit_amount: 499, tax_behavior: "inclusive", recurring: null };
+  const expOnce = { currency: "EUR", unitAmount: 499, interval: "week", mode: "payment" };
+  assert.equal(pricing.priceMatches(once, expOnce), true);
+  for (const bad of [{ type: "recurring", recurring: { interval: "week", interval_count: 1 } }, { unit_amount: 500 }, { currency: "usd" }, { active: false }, { tax_behavior: "exclusive" }]) {
+    assert.equal(pricing.priceMatches({ ...once, ...bad }, expOnce), false, "one_time " + JSON.stringify(bad));
+  }
+  // L'ancien Price RECURRENT de la semaine n'est plus accepte pour la semaine.
+  assert.equal(pricing.priceMatches({ ...once, type: "recurring", recurring: { interval: "week", interval_count: 1 } }, expOnce), false);
 });
 
 test("create-checkout-session : id de Price de la configuration en dernier recours (secret, ancien secret, puis configuration), jamais d'un autre marche ou d'une autre duree", async () => {
@@ -230,21 +251,25 @@ test("create-checkout-session : id de Price de la configuration en dernier recou
   // 19,95 EUR (garde pour les abonnes deja souscrits) ; depuis la baisse du 25/10/2026,
   // STRIPE_PRICE_ID_FR_MONTH (nouveau Price a 14,99 EUR) passe toujours avant lui.
   const today = pricing.resolvePriceId(env({ STRIPE_PRICE_ID: "price_1UB7tpCz0CerLuxwNxsTsMRM", STRIPE_PRICE_ID_FR_MONTH: "price_1UUSrtCz0CerLuxwBRfjYjZB" }), undefined, "month");
-  assert.deepEqual({ ...today }, { ok: true, priceId: "price_1UUSrtCz0CerLuxwBRfjYjZB", usedMarket: "fr", interval: "month", currency: "EUR", unitAmount: 1499 });
+  assert.deepEqual({ ...today }, { ok: true, priceId: "price_1UUSrtCz0CerLuxwBRfjYjZB", usedMarket: "fr", interval: "month", currency: "EUR", unitAmount: 1499, mode: "subscription" });
   // Configuration reelle du 19/09/2026 (decisions du proprietaire) : un id de
   // Price par duree PAYABLE, jamais pour une duree fermee ; sans aucun secret,
   // les durees payables de chaque marche sont resolues par ces ids.
   const PAYABLE_IDS = {
     // fr : nouveaux Price de la baisse du 25/10/2026 (4,99 / 14,99 / 99 EUR, meme produit).
-    fr: { week: "price_1UUSrtCz0CerLuxwQrsfqMCT", month: "price_1UUSrtCz0CerLuxwBRfjYjZB", year: "price_1UUSruCz0CerLuxwdaafXZTc" },
+    // 30/11/2026 : la semaine est un PAIEMENT UNIQUE (nouveau Price one_time a creer par le fondateur, secret
+    // STRIPE_PRICE_ID_<MARCHE>_WEEK_ONCE) ; les anciens Price recurrents de la semaine ne sont plus references.
+    // L'annuel n'est plus vendu : plus d'id non plus.
+    fr: { month: "price_1UUSrtCz0CerLuxwBRfjYjZB" },
     gb: { month: "price_1UHPIRCz0CerLuxwwMv0zpmY" },
-    mx: { week: "price_1UHPKuCz0CerLuxwIFBrhhxf", month: "price_1UHPKtCz0CerLuxwQHegdC33", year: "price_1UHPKvCz0CerLuxwMfX8KdmC" },
-    za: { week: "price_1UHPKyCz0CerLuxwOHUtjn4i", month: "price_1UHPKxCz0CerLuxw9cieICvO" },
-    us: { week: "price_1UHvRtCz0CerLuxwTshGPr8P", month: "price_1UHPIGCz0CerLuxwjBlGekGk" }
+    mx: { month: "price_1UHPKtCz0CerLuxwQHegdC33" },
+    za: { month: "price_1UHPKxCz0CerLuxw9cieICvO" },
+    us: { month: "price_1UHPIGCz0CerLuxwjBlGekGk" }
   };
   for (const k of MARKET_KEYS) {
     assert.deepEqual(MARKETS[k].stripePriceIds, PAYABLE_IDS[k], k + " : ids de Price");
-    assert.deepEqual(MARKETS[k].checkoutOpen, Object.keys(PAYABLE_IDS[k]), k + " : durees payables = durees avec un Price");
+    // Durees ouvertes = durees avec un id de Price + la semaine (son Price one_time arrive par secret, voir plus haut).
+    assert.deepEqual(MARKETS[k].checkoutOpen.filter((iv) => iv !== "week"), Object.keys(PAYABLE_IDS[k]), k + " : durees payables = durees avec un Price");
     const avail = { ...pricing.availability(env({}), k === "fr" ? undefined : k) };
     assert.deepEqual(avail, Object.fromEntries(INTERVALS.map((iv) => [iv, iv in PAYABLE_IDS[k]])), k + " : disponibilites sans secret");
     for (const iv of Object.keys(PAYABLE_IDS[k])) {
@@ -259,6 +284,7 @@ test("create-checkout-session : id de Price de la configuration en dernier recou
   const cfg = JSON.parse(JSON.stringify(MARKETS));
   for (const k of MARKET_KEYS) delete cfg[k].stripePriceIds;
   cfg.fr.stripePriceIds = { week: "price_cfgFrWeek", month: "price_cfgFrMonth", year: "price_cfgFrYear" };
+  cfg.fr.checkoutOpen = ["week", "month", "year"]; // test synthetique de l'ordre de resolution seulement
   cfg.gb.stripePriceIds = { month: "price_cfgGbMonth" };
   cfg.us.stripePriceIds = { month: "price_cfgUsMonth" };
   cfg.za.stripePriceIds = { year: "price_cfgZaYear" };
@@ -273,6 +299,9 @@ test("create-checkout-session : id de Price de la configuration en dernier recou
   assert.equal(R({}, undefined, "month").priceId, "price_cfgFrMonth");
   assert.equal(R({}, undefined, "week").priceId, "price_cfgFrWeek");
   assert.equal(R({ STRIPE_PRICE_ID: "price_legacy" }, undefined, "year").priceId, "price_cfgFrYear", "ancien secret : mensuel seulement");
+  // Avec la VRAIE configuration, l'annuel (ferme) n'est jamais resolu, meme avec un id dans la configuration.
+  const closed = JSON.parse(JSON.stringify(MARKETS)); closed.fr.stripePriceIds = { year: "price_cfgFrYear" };
+  assert.equal(pricing.resolvePriceId(env({}), undefined, "year", builder.checkoutPriceTable(closed)).ok, false, "annuel ferme : id de configuration ignore");
   const gb = R({}, "gb", "month");
   assert.deepEqual([gb.ok, gb.priceId, gb.currency, gb.unitAmount], [true, "price_cfgGbMonth", "GBP", 1499]);
   assert.equal(R({ STRIPE_PRICE_ID_GB_MONTH: "price_envGb" }, "gb", "month").priceId, "price_envGb", "secret prioritaire");
@@ -306,8 +335,12 @@ test("create-checkout-session (source) : disponibilites sans auth, controles ava
   assert.ok(at("priceMatches(") > 0 && at("priceMatches(") < sessionAt);
   assert.match(src, /reason: "price_mismatch"/);
   assert.match(src, /code: "invalid_interval"/);
-  assert.match(src, /metadata: \{ market: usedMarket, plan: "pro", interval: usedInterval, \.\.\.consent\.metadata \}/);
-  assert.match(src, /subscription_data: \{ metadata: \{ market: usedMarket, plan: "pro", interval: usedInterval, \.\.\.consent\.metadata \} \}/);
+  // 30/11/2026 : metadonnees uniques (consentement compris), posees sur la session ET sur l'abonnement / le
+  // paiement Stripe (checkout-params.ts), et la semaine part en mode paiement unique.
+  assert.match(src, /const metadata: Record<string, string> = \{ market: usedMarket, plan: "pro", interval: usedInterval, \.\.\.consent\.metadata, \.\.\.affiliateMeta \}/);
+  assert.match(read("supabase/functions/create-checkout-session/checkout-params.ts"), /subscription_data: \{ metadata: i\.metadata \}/);
+  assert.match(read("supabase/functions/create-checkout-session/checkout-params.ts"), /payment_intent_data: \{ metadata: i\.metadata \}/);
+  assert.match(src, /const kind = resolution\.mode === "payment" \? "payment" : "subscription"/);
   assert.doesNotMatch(src, /edge_price|annual_edge|STRIPE_PRICE_ID_(GB|MX|ZA)"/);
 });
 
@@ -388,7 +421,8 @@ test("checkoutOpen : seules les durees payables en ligne sont affichees, les aut
   // affichee (« Bientot disponible » faisait hesiter) ; durees payables le
   // 19/09/2026 : FR et MX semaine / mois / annee, ZA semaine / mois, GB et US
   // (offre USD de /en/) mois seul. Une seule duree : son prix seul, rien a choisir.
-  const OPEN = { fr: ["week", "month", "year"], gb: ["month"], mx: ["week", "month", "year"], za: ["week", "month"], us: ["week", "month"] };
+  // 30/11/2026 : l'annuel n'est plus vendu (fr et mx) ; la semaine est un paiement unique.
+  const OPEN = { fr: ["week", "month"], gb: ["month"], mx: ["week", "month"], za: ["week", "month"], us: ["week", "month"] };
   const P = loadPicker();
   const t = (k) => P.textFor(k, null, {});
   for (const k of MARKET_KEYS) {
@@ -552,7 +586,9 @@ test("compte : duree, prochaine echeance, changement de duree par le portail, se
   assert.match(js, /function plusieursDureesOuvertes\(\)/);
   assert.match(js, /!abo.cancel_at_period_end && plusieursDureesOuvertes\(\) \? boutonSecondaire\('changerDuree'/);
   assert.match(js, /boutonSecondaire\('resilier', tr\('compte_page.cancel_subscription_cta'/);
-  assert.match(js, /\$\('resilier'\).addEventListener\('click', function \(\) \{ facturation\('create-portal-session', \$\('resilier'\)\); \}\)/);
+  // 30/11/2026 : resiliation en UN clic (fonction cancel-subscription), plus de detour par le portail.
+  assert.match(js, /\$\('resilier'\).addEventListener\('click', function \(\) \{ resilier\(\$\('resilier'\)\); \}\)/);
+  assert.match(js, /\/functions\/v1\/cancel-subscription/);
   assert.doesNotMatch(js, /compte_page.interval_unknown/, "plus d'etat « en cours de synchronisation » permanent");
   for (const l of LOCALES) assert.equal(typeof JSON.parse(read("i18n/dict/" + l + ".json")).compte_page.cancel_subscription_cta, "string", l);
   assert.match(js, /if \(options && options\.flow === 'change_interval'\) corps\.flow = 'change_interval';/);

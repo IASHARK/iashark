@@ -39,7 +39,8 @@ test("stripe-webhook et sync-subscription : memes billingFields et meme toleranc
     assert.match(src, new RegExp("const billing = billingFields\\(" + v + "\\);"), name);
     assert.match(src, /\.\.\.billing,\n\s*\}, \{ onConflict: "stripe_subscription_id" \}\)/, name + " : colonnes de duree dans l'upsert");
     // Le plan ne depend que du statut et de la tolerance ; aucun autre droit par duree.
-    assert.match(src, /grantsProAccess\(status, periodEnd, billing\.billing_interval\) \? "pro" : "free"/, name);
+    // 30/11/2026 : un pass semaine en cours (paiement unique) garde le Pro meme si un ancien abonnement s'arrete.
+    assert.match(src, /passEnCours( \|\| |\s*\|\|\s*\(?!?)[^;]*grantsProAccess\(status, periodEnd, billing\.billing_interval\)[^;]*\? "pro" : "free"/, name);
   }
   assert.match(SYNC, /billing_interval: billing\.billing_interval \}\);/, "sync-subscription renvoie la duree");
 });

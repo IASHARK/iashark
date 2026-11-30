@@ -2,10 +2,11 @@
 // Page Pro qui VEND (21/10/2026), raccourcie le 12/11/2026 (Clement : « la raccourcir encore » ;
 // avis ChatGPT, section 3). Constat du 12/11 : au telephone la page faisait 6 ecrans et le prix
 // arrivait au 4e. Ce que ces tests gardent :
-//   - un visiteur non abonne voit, dans l'ordre : le titre et une ligne ; « Pro offert 1 mois »
-//     (Lolly Bet, notre partenaire : la meme carte que le cadenas de la page match) ; le Pro par
-//     abonnement (LE composant de paiement unique, jamais un prix ecrit dans la page) ; deux liens
+//   - un visiteur non abonne voit, dans l'ordre : le titre et une ligne ; la preuve de la veille ;
+//     l'offre Pro (LE composant de paiement unique, jamais un prix ecrit dans la page) ; deux liens
 //     (un exemple d'analyse, l'analyse gratuite du jour) ;
+//   - 30/11/2026 : UNE SEULE offre. « Pro offert 1 mois » (Lolly Bet) n'est plus sur cette page, elle
+//     vit sur /lolly.html ;
 //   - le comparatif, le catalogue, « Comment ca marche », le bouton intermediaire et les questions
 //     ne reviennent pas ;
 //   - textes dans les 7 langues, sans promesse de gain, sans mise, capital ni esperance,
@@ -27,11 +28,11 @@ const PV = require("../lib/pro-vente.js");
 const html = read("pro.html");
 const vente = html.slice(html.indexOf('<div id="proVente"'), html.indexOf('<div id="proOutils"'));
 
-test("page de vente courte : titre, Pro offert, Pro par abonnement, deux liens, dans cet ordre", () => {
+test("page de vente courte : titre, preuve, offre Pro, deux liens, dans cet ordre", () => {
   const reperes = [
     'data-i18n="pro_vente.short_title"',
     'data-i18n="pro_vente.short_sub"',
-    'class="po-carte" data-pv-offert',
+    'data-preuve-hier',
     '<div id="offrePro">',
     'href="/exemple-analyse.html"',
     'id="pvGratuit" href="/inscription.html"'
@@ -49,24 +50,19 @@ test("page de vente courte : titre, Pro offert, Pro par abonnement, deux liens, 
   assert.ok(vente.length < 4500, "la page de vente reste courte (" + vente.length + " caracteres)");
 });
 
-test("Pro offert 1 mois : la carte du cadenas, Lolly Bet nomme comme partenaire, vers la page Lolly", () => {
-  const carte = vente.slice(vente.indexOf('class="po-carte"'), vente.indexOf('<section class="pv-offre"'));
-  for (const k of ["pro_offert_title", "pro_offert_cta"]) assert.match(carte, new RegExp('data-i18n="match_page\\.' + k + '"'), k);
-  assert.match(carte, /Lolly Bet, notre partenaire/, "repli sans JS : le partenaire est nomme");
-  assert.match(carte, /<a class="po-btn" href="\/lolly\.html#pro-offert" data-track="lolly_pro_offert_pro"/);
-  // Avec JS : le meme texte que le cadenas (match_page.pro_offert_text), le logo a la place du nom.
-  const ligne = PV.ligneOffert();
-  assert.match(ligne, /^<span>Inscris-toi chez <\/span><img class="po-logo" src="\/assets\/bk\/lolly\.svg" alt="Lolly Bet" width="62" height="14"><span>, notre partenaire, avec notre lien<\/span>$/);
-  assert.ok(fs.existsSync(path.join(ROOT, "assets/bk/lolly.svg")));
-  const mp = read("match-page.js");
-  assert.match(mp, /'lolly':\{f:'lolly\.svg',w:62,h:14\}/, "meme logo que match-page.js");
-  assert.match(mp, /tf\('match_page\.pro_offert_text'/);
-  for (const l of LOCALES) assert.match(DICTS[l].match_page.pro_offert_text, /\{book\}/, l);
-  // Une seule carte, deux feuilles : les regles .po-* sont recopiees telles quelles de match-page.css.
-  const regles = (css) => css.split("\n").filter((x) => /^\.po-/.test(x));
-  const ref = regles(read("assets/match-page.css"));
-  assert.ok(ref.length >= 6);
-  assert.deepEqual(regles(read("assets/pro-vente.css")), ref, "carte « Pro offert » : memes regles que le cadenas");
+test("une seule offre : « Pro offert 1 mois » (Lolly Bet) n'est plus sur la page Pro, la preuve est juste au-dessus du bouton", () => {
+  assert.doesNotMatch(vente, /po-carte|po-btn|data-pv-offert|lolly|Lolly|partenaire/i, "plus aucune offre Lolly sur la page Pro");
+  assert.doesNotMatch(read("lib/pro-vente.js").replace(/\/\*[\s\S]*?\*\//g, ""), /PARTENAIRE|ligneOffert|carteOffert|lolly/i);
+  assert.equal(typeof PV.ligneOffert, "undefined");
+  assert.doesNotMatch(read("assets/pro-vente.css"), /\.po-/, "regles de la carte Lolly retirees de la feuille de la page Pro");
+  // La preuve de la veille est DANS la section de l'offre, avant le composant de paiement.
+  const offre = vente.slice(vente.indexOf('<section class="pv-offre"'), vente.indexOf("</section>", vente.indexOf('<section class="pv-offre"')));
+  assert.ok(offre.indexOf("data-preuve-hier") > 0 && offre.indexOf("data-preuve-hier") < offre.indexOf('<div id="offrePro">'), "preuve juste avant le composant");
+  // Le parcours Lolly existe toujours, sur sa propre page.
+  assert.ok(fs.existsSync(path.join(ROOT, "lolly.html")));
+  assert.match(read("lolly.html"), /id="pro-offert"/);
+  // Le match garde sa propre carte (match-page.js) : non touche ici.
+  assert.match(read("match-page.js"), /pro_offert_text/);
 });
 
 test("prix et bouton : LE composant de paiement, aucun prix ecrit dans la page", () => {
@@ -74,9 +70,10 @@ test("prix et bouton : LE composant de paiement, aucun prix ecrit dans la page",
   const js = read("lib/pro-vente.js");
   assert.match(js, /OP\.mount\(boite, \{ mode: "vitrine", contexte: "abonnement"/);
   assert.doesNotMatch(js, /\d+[,.]\d{2}\s?(€|£)|19,95|14\.99|MX\$|R199/);
-  // Titre du composant sur cette page : « Pro par abonnement » ; memes avantages que le contexte general.
+  // Titre du composant sur cette page : « Choisis ton accès Pro » (semaine en paiement unique ou mois) ; memes avantages que le contexte general.
   const op = read("lib/offre-pro.js");
-  assert.match(op, /abonnement: \["offre_pro\.title_sub", "Pro par abonnement"\]/);
+  assert.match(op, /abonnement: \["offre_pro\.title_sub", "Choisis ton accès Pro"\]/);
+  assert.match(html, /data-i18n="offre_pro\.title_sub">Choisis ton accès Pro</);
   for (const l of LOCALES) {
     assert.ok(String(DICTS[l].offre_pro.title_sub || "").trim(), l + " offre_pro.title_sub");
     assert.equal(JSON.parse(read("i18n/parts/vente." + l + ".json")).offre_pro.title_sub, DICTS[l].offre_pro.title_sub, l);
@@ -132,12 +129,12 @@ test("pages generees : la page de vente traduite dans chaque version publique", 
   for (const dir of DIRS) {
     const page = read(dir + "/pro.html");
     const loc = MARKETS._dirs[dir].locale;
-    for (const k of ["pro_vente.short_title", "pro_vente.short_sub", "pro_vente.free_link", "match_page.pro_offert_title", "match_page.pro_offert_cta"]) {
+    for (const k of ["pro_vente.short_title", "pro_vente.short_sub", "pro_vente.free_link", "offre_pro.title_sub"]) {
       const v = get(DICTS[loc], k);
       assert.ok(page.includes('data-i18n="' + k + '">' + esc(v) + "<"), dir + " : " + k + " non traduit");
     }
     assert.match(page, new RegExp('href="/' + dir + '/exemple-analyse\\.html"'), dir + " : lien vers l'exemple de la version");
-    assert.match(page, new RegExp('href="/' + dir + '/lolly\\.html#pro-offert"'), dir + " : lien vers la page Lolly de la version");
+    assert.doesNotMatch(page.replace(/<!--[\s\S]*?-->/g, ""), /lolly|po-carte/i, dir + " : plus d'offre Lolly sur la page Pro");
     assert.match(page, new RegExp('id="pvGratuit" href="/' + dir + '/inscription\\.html"'), dir + " : lien vers l'inscription de la version");
     assert.doesNotMatch(page, /Calculateur de mise|Simulateur de capital|data-tool="(stake|bankroll)"/, dir);
     assert.doesNotMatch(page, /pv-cmp|pv-faq|pv-etapes/, dir + " : ancienne page longue");

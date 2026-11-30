@@ -126,7 +126,8 @@ test("pages generees : textes du composant traduits dans les versions publiques,
 
 test("lib/offre-pro.js : durees payables seulement, ordre de deploiement, aucune = ni bouton ni consentement", () => {
   const ALL = { intervals: { week: true, month: true, year: true } };
-  const EXPECT = { fr: ["week", "month", "year"], mx: ["week", "month", "year"], za: ["week", "month"], gb: ["month"], en: ["week", "month"] };
+  // 30/11/2026 : l'annuel n'est plus vendu (fr, mx) ; la semaine est un paiement unique.
+  const EXPECT = { fr: ["week", "month"], mx: ["week", "month"], za: ["week", "month"], gb: ["month"], en: ["week", "month"] };
   for (const [dir, ivs] of Object.entries(EXPECT)) {
     const m = marche(dir);
     assert.deepEqual(ids(OP.plans(m, ALL)), ivs, dir);
@@ -146,16 +147,23 @@ test("lib/offre-pro.js : durees payables seulement, ordre de deploiement, aucune
   const none = OP.html({ mode: "paiement", contexte: "general", plans: [], choisi: null, jours: 0, connecte: true, uid: "z" });
   assert.match(none, /class="op-closed"/);
   assert.doesNotMatch(none, /subscribeButton|checkoutConsent|op-cta|data-op-pay|€|£|MX\$/);
-  // Essai : OUVERT depuis le 04/10/2026, 16 h (decision de Clement, CGV du 04/10 a l'appui),
-  // seulement si le serveur l'accorde sur le mois ; ferme, jamais ecrit.
-  assert.equal(OP.OUVERT.essai, true);
-  assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 7);
+  // Essai : SUPPRIME le 30/11/2026 (decision du fondateur). L'interrupteur est ferme : meme si un serveur
+  // repondait encore trial_days 7, aucune phrase d'essai n'est ecrite. Garantie de 14 jours a la place.
+  assert.equal(OP.OUVERT.essai, false);
+  assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 0);
   assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["year"] }), 0);
   assert.equal(OP.essaiOuvert(OP.dispoHistorique(marche("fr"))), 0);
-  OP.OUVERT.essai = false;
-  try {
-    assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 0);
-  } finally { OP.OUVERT.essai = true; }
+  const plansG = [{ interval: "week", amount: 4.99, text: "4,99 €", open: true }, { interval: "month", amount: 14.99, text: "14,99 €", open: true }];
+  for (const iv of ["week", "month"]) {
+    const g = OP.html({ mode: "vitrine", contexte: "general", plans: plansG, choisi: iv, jours: 0, connecte: false, uid: "g" + iv });
+    assert.match(g, /<p class="op-garantie" data-op-garantie>Remboursé sur simple demande pendant 14 jours\.<\/p>/, iv + " : garantie sous le bouton");
+    assert.ok(g.indexOf('class="mu-shimmer op-cta"') < g.indexOf("op-garantie"), iv + " : garantie APRES le bouton");
+    assert.doesNotMatch(g, /jours d’essai|j offerts|gratuits|Essayer/, iv + " : plus aucune phrase d'essai");
+  }
+  const sem = OP.html({ mode: "vitrine", contexte: "general", plans: plansG, choisi: "week", jours: 0, connecte: false, uid: "gw" });
+  assert.match(sem, /Paiement unique, sans renouvellement/, "semaine : paiement unique dit");
+  assert.match(sem, /Paiement unique : l’accès s’arrête seul après 7 jours, rien n’est renouvelé/);
+  assert.doesNotMatch(sem, /chaque semaine|Prélevé chaque semaine/);
   // ?duree= en liste blanche.
   assert.equal(OP.dureeValide("year"), "year");
   assert.equal(OP.dureeValide("<script>"), null);

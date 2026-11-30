@@ -1,16 +1,28 @@
 {
  "version": 1,
- "genere_le": "2026-11-29T09:17:40.464Z",
- "jour": "2026-11-29",
+ "genere_le": "2026-11-30T09:37:09.680Z",
+ "jour": "2026-11-30",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-11-29. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-11-30. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
-   "paliers": [],
-   "gagnes": 0,
-   "cote": null,
+   "paliers": [
+    {
+     "j": "2026-11-29",
+     "f": 1560285,
+     "h": "Ferencvarosi TC",
+     "a": "Zalaegerszegi TE",
+     "m": "under-35",
+     "p": "Moins de 3,5 buts",
+     "c": 1.73,
+     "r": "gagne",
+     "cc": 1.73
+    }
+   ],
+   "gagnes": 1,
+   "cote": 1.73,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -459,10 +471,21 @@
      "c": 1.7,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2026-11-29",
+     "f": 1560285,
+     "h": "Ferencvarosi TC",
+     "a": "Zalaegerszegi TE",
+     "m": "under-35",
+     "p": "Moins de 3,5 buts",
+     "c": 1.73,
+     "r": "gagne",
+     "cc": 1.73
     }
    ],
    "bilan": {
-    "gagnes": 27,
+    "gagnes": 28,
     "perdus": 11,
     "annules": 1,
     "non_regles": 0,
@@ -471,31 +494,19 @@
   },
   {
    "rang": 2,
-   "paliers": [
-    {
-     "j": "2026-11-28",
-     "f": 1552831,
-     "h": "Le Havre",
-     "a": "Strasbourg",
-     "m": "total-shots-over-26_5",
-     "p": "Plus de 26,5 tirs",
-     "c": 1.83,
-     "r": "gagne",
-     "cc": 1.83
-    }
-   ],
-   "gagnes": 1,
-   "cote": 1.83,
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-11-27",
+    "j": "2026-11-29",
     "n": 1,
-    "h": "CF Pachuca",
-    "a": "Guadalajara Chivas",
-    "p": "Plus de 8,5 tirs cadrés",
-    "k": 1.83
+    "h": "St. Truiden",
+    "a": "Genk",
+    "p": "Genk : moins de 1,5 but",
+    "k": 1.8
    },
    "objectifs": [
     {
@@ -923,11 +934,22 @@
      "c": 1.83,
      "r": "gagne",
      "cc": 1.83
+    },
+    {
+     "j": "2026-11-29",
+     "f": 1558696,
+     "h": "St. Truiden",
+     "a": "Genk",
+     "m": "away-team-under-15",
+     "p": "Genk : moins de 1,5 but",
+     "c": 1.8,
+     "r": "perdu",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 22,
-    "perdus": 16,
+    "perdus": 17,
     "annules": 0,
     "non_regles": 0,
     "objectifs": 1
@@ -935,59 +957,27 @@
   },
   {
    "rang": 3,
-   "paliers": [
-    {
-     "j": "2026-11-26",
-     "f": 1636334,
-     "h": "Red Bull Salzburg",
-     "a": "Ararat-Armenia",
-     "m": "under-35",
-     "p": "Moins de 3,5 buts",
-     "c": 2,
-     "r": "gagne",
-     "cc": 2
-    },
-    {
-     "j": "2026-11-27",
-     "f": 1597971,
-     "h": "Lusail City",
-     "a": "Al-Arabi SC",
-     "m": "away-team-under-15",
-     "p": "Al-Arabi SC : moins de 1,5 but",
-     "c": 2,
-     "r": "gagne",
-     "cc": 4
-    },
-    {
-     "j": "2026-11-28",
-     "f": 1575235,
-     "h": "Hamburger SV",
-     "a": "Bayern München",
-     "m": "under-35",
-     "p": "Moins de 3,5 buts",
-     "c": 2.1,
-     "r": "gagne",
-     "cc": 8.4
-    }
-   ],
-   "gagnes": 3,
-   "cote": 8.4,
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
-    "t": "perdu",
-    "j": "2026-11-24",
-    "n": 0,
-    "h": "Oxford United",
-    "a": "Tottenham Hotspur U21",
-    "p": "Oxford United : plus de 2,5 buts",
-    "k": 2
+    "t": "objectif",
+    "j": "2026-11-29",
+    "n": 4,
+    "c": 16.8
    },
    "objectifs": [
     {
      "j": "2026-11-22",
      "n": 4,
      "c": 16.4
+    },
+    {
+     "j": "2026-11-29",
+     "n": 4,
+     "c": 16.8
     }
    ],
    "historique": [
@@ -1310,14 +1300,26 @@
      "c": 2.1,
      "r": "gagne",
      "cc": 8.4
+    },
+    {
+     "j": "2026-11-29",
+     "f": 1551152,
+     "h": "Arda Kardzhali",
+     "a": "CSKA 1948",
+     "m": "over-25",
+     "p": "Plus de 2,5 buts",
+     "c": 2,
+     "r": "gagne",
+     "cc": 16.8,
+     "o": 1
     }
    ],
    "bilan": {
-    "gagnes": 19,
+    "gagnes": 20,
     "perdus": 9,
     "annules": 1,
     "non_regles": 0,
-    "objectifs": 1
+    "objectifs": 2
    }
   }
  ]

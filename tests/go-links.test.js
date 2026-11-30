@@ -189,6 +189,170 @@ test("go : chaque clic est compte, par origine, robots marques (17/11)", async (
     assert.strictEqual(evenementClic("/go/lolly/x", ua).metadata.bot, true, String(ua));
   }
   const src = require("fs").readFileSync(require("path").join(__dirname, "..", "netlify", "edge-functions", "go.ts"), "utf8");
-  assert.match(src, /evenementClic\(u\.pathname, request\.headers\.get\("user-agent"\)\)/);
+  assert.match(src, /evenementClic\(u\.pathname, h\.get\("user-agent"\), \{/);
   assert.match(src, /context\.waitUntil\(p\)/);
+});
+
+// ---------- Comptage propre des clics Lolly (30/11/2026) ----------
+const CHROME_IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+const NAV = { method: "GET", accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" };
+
+test("go : filtre robots, un apercu Twitterbot est un robot, un vrai navigateur est un humain", async () => {
+  const { raisonRobot, evenementClic } = await import("../netlify/edge-functions/lib/go-links.mjs");
+  // Vrai navigateur qui ouvre la page : humain, aucune marque.
+  assert.strictEqual(raisonRobot(CHROME_IPHONE, NAV), null);
+  const humain = evenementClic("/go/lolly/x", CHROME_IPHONE, NAV);
+  assert.strictEqual(humain.metadata.bot, undefined);
+  assert.strictEqual(humain.metadata.bot_raison, undefined);
+  // Apercu de lien Twitterbot : robot, meme avec un Accept de navigateur.
+  const tw = evenementClic("/go/lolly/x", "Twitterbot/1.0", NAV);
+  assert.strictEqual(tw.metadata.bot, true);
+  assert.strictEqual(tw.metadata.bot_raison, "ua");
+  // Les autres apercus et robots de la mission.
+  for (const ua of [
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    "TelegramBot (like TwitterBot)",
+    "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+    "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+    "WhatsApp/2.23.20.0 A",
+    "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+    "Google-InspectionTool/1.0",
+    "Mozilla/5.0 (compatible; AhrefsBot/7.0)",
+  ]) assert.strictEqual(raisonRobot(ua, NAV), "ua", ua);
+  assert.strictEqual(raisonRobot("", NAV), "ua_vide");
+  // Requete HEAD : robot, meme avec un user-agent de navigateur.
+  assert.strictEqual(raisonRobot(CHROME_IPHONE, { method: "HEAD", accept: "text/html" }), "head");
+  assert.strictEqual(evenementClic("/go/lolly/site", CHROME_IPHONE, { method: "HEAD", accept: "text/html" }).metadata.bot_raison, "head");
+  // Sans Accept HTML (absent, */*, json) : robot.
+  for (const accept of [null, "", "*/*", "application/json"]) {
+    assert.strictEqual(raisonRobot(CHROME_IPHONE, { method: "GET", accept }), "accept", String(accept));
+  }
+  // Appel sans options (ancien appelant) : seul le user-agent compte.
+  assert.strictEqual(raisonRobot(CHROME_IPHONE), null);
+  // Le navigateur integre d'une appli (LinkedIn, Instagram, X) n'est PAS un robot.
+  assert.strictEqual(raisonRobot("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 [LinkedInApp]/9.30", NAV), null);
+  assert.strictEqual(raisonRobot("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 Instagram 300.0", NAV), null);
+});
+
+test("go : clic rattache a la visite et a l'emplacement, sans changer le lien envoye a Lolly", async () => {
+  const { evenementClic, resolveGo } = await import("../netlify/edge-functions/lib/go-links.mjs");
+  const e = evenementClic("/go/lolly/site", CHROME_IPHONE, {
+    ...NAV, e: "match_banniere", v: "v_mi3k2l_ab12cd34", referer: "https://iashark.com/fr/match?id=7",
+    acceptLanguage: "fr-FR,fr;q=0.9,en;q=0.8", secFetchMode: "navigate", secFetchDest: "document",
+  });
+  assert.strictEqual(e.session_id, "v_mi3k2l_ab12cd34");
+  assert.strictEqual(e.page, "/go/lolly/site");
+  assert.deepStrictEqual(e.metadata, {
+    kind: "go_lolly", label: "go_lolly", source: "site", emplacement: "match_banniere",
+    lang: "fr-fr", ref: "iashark.com", sec_fetch: "navigate/document",
+  });
+  // Visite invalide ou injectee : ignoree. Emplacement inconnu : « autre ».
+  assert.strictEqual(evenementClic("/go/lolly/site", CHROME_IPHONE, { ...NAV, v: "'; drop table" }).session_id, undefined);
+  assert.strictEqual(evenementClic("/go/lolly/site", CHROME_IPHONE, { ...NAV, e: "<script>" }).metadata.emplacement, "autre");
+  // Sans ?e= : la source sert d'emplacement (X, Telegram, e-mail) ; une source inconnue retombe sur site.
+  for (const s of ["x", "telegram", "email", "site"]) assert.strictEqual(evenementClic("/go/lolly/" + s, CHROME_IPHONE, NAV).metadata.emplacement, s);
+  assert.strictEqual(evenementClic("/go/lolly/telegram", CHROME_IPHONE, { ...NAV, e: "telegram_soir" }).metadata.emplacement, "telegram_soir");
+  // Les 3 campagnes Lolly existantes ne bougent pas, e et v sont ignores par la redirection.
+  for (const s of ["site", "x", "telegram"]) assert.strictEqual(resolveGo("/go/lolly/" + s).location, "https://www.lolly-bet888.com?faff=1258&sub=" + s);
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "netlify", "edge-functions", "go.ts"), "utf8");
+  assert.match(src, /method: request\.method/);
+  assert.match(src, /u\.searchParams\.get\("e"\)/);
+  assert.match(src, /u\.searchParams\.get\("v"\)/);
+});
+
+test("funnel-track : le clic vers /go/ recoit l'emplacement et la visite, au moment du clic", () => {
+  const vm = require("node:vm"), fs = require("fs"), path = require("path");
+  const code = fs.readFileSync(path.join(__dirname, "..", "funnel-track.js"), "utf8");
+  const mk = (hostname) => {
+    const st = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+    const listeners = {};
+    const ctx = {
+      location: { hostname, pathname: "/fr/match", search: "", origin: "https://" + hostname, href: "https://" + hostname + "/fr/match" },
+      navigator: { userAgent: CHROME_IPHONE, language: "fr-FR", maxTouchPoints: 5 }, screen: { width: 390 }, innerHeight: 800,
+      document: { referrer: "", visibilityState: "visible", documentElement: { scrollHeight: 2000, clientHeight: 800 }, body: { scrollHeight: 2000 },
+        addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); } },
+      sessionStorage: st(), localStorage: st(), URL, URLSearchParams, Intl, setTimeout: () => 0, clearTimeout() {}, Date, Math, JSON, String, parseInt,
+      fetch: () => Promise.resolve({ ok: true, json: () => ({}) }), addEventListener() {},
+    };
+    ctx.window = ctx;
+    vm.runInNewContext(code, ctx);
+    return { ctx, listeners };
+  };
+  const lien = (href, attrs) => ({ getAttribute: (n) => (n === "href" ? href : attrs[n] == null ? null : attrs[n]), setAttribute(n, v) { if (n === "href") href = v; }, closest: (s) => (s === "a[href]" ? this_ : null), get href() { return href; } });
+  let this_;
+  const clic = (l, listeners) => { this_ = l; for (const f of listeners.click) f({ target: { closest: (s) => (s === "a[href]" ? l : null) } }); return l.getAttribute("href"); };
+  // Site de production : emplacement + visite.
+  const prod = mk("iashark.com");
+  assert.strictEqual(typeof prod.ctx.IasharkGoSuivi.lien, "function");
+  const a = lien("/go/lolly/site", { "data-track-kind": "bookmaker_lolly_banniere" });
+  const h = clic(a, prod.listeners);
+  assert.match(h, /^\/go\/lolly\/site\?e=match_banniere&v=v_[a-z0-9_]+$/);
+  assert.strictEqual(clic(a, prod.listeners), h, "deuxieme clic : rien n'est ajoute une deuxieme fois");
+  // Panneau, chat, page Lolly, visiteur sans compte.
+  assert.match(clic(lien("/go/lolly/site", { "data-lp-clic": "lolly" }), prod.listeners), /e=panneau/);
+  assert.match(clic(lien("/go/lolly/site", { "data-track": "assistant_lolly" }), prod.listeners), /e=chat/);
+  assert.match(clic(lien("/go/lolly/site", { "data-track": "lolly_page_inscription" }), prod.listeners), /e=page_lolly/);
+  assert.match(clic(lien("/go/lolly/site", { "data-go-e": "match_visiteur" }), prod.listeners), /e=match_visiteur/);
+  // Le jeton « Pro offert » est conserve.
+  const J = "0a1b2c3d-0a1b-0a1b-0a1b-0a1b2c3d4e5f";
+  const jt = clic(lien("/go/lolly/site?c=" + J, { "data-track": "lolly_page_inscription" }), prod.listeners);
+  assert.match(jt, new RegExp("c=" + J));
+  assert.match(jt, /e=page_lolly/);
+  // Les autres liens ne sont pas touches.
+  assert.strictEqual(clic(lien("/fr/lolly.html", {}), prod.listeners), "/fr/lolly.html");
+  // Hors production (tests locaux) : emplacement oui, visite non (aucun identifiant n'est cree).
+  const local = mk("localhost");
+  const hl = clic(lien("/go/lolly/site", { "data-track-kind": "bookmaker_lolly" }), local.listeners);
+  assert.strictEqual(hl, "/go/lolly/site?e=match_bouton");
+});
+
+test("page match : ligne partenaire pour les visiteurs sans compte (30/11/2026)", () => {
+  const fs = require("fs"), path = require("path");
+  const src = fs.readFileSync(path.join(__dirname, "..", "match-page.js"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "..", "assets", "match-page.css"), "utf8");
+  const fn = src.slice(src.indexOf("function ajouterLigneLollyVisiteur"), src.indexOf("// « Pro offert 1 mois » (11/11/2026, decision de Clement)"));
+  // « notre partenaire Lolly Bet » ecrit en entier, 18+, lien /go/lolly/site mesure, emplacement dedie.
+  assert.match(fn, /t\('match_page\.bk_partner','notre partenaire'\)\+' '\+nom/);
+  assert.match(fn, /href="\/go\/\$\{BK_ACTIF\}\/site"/);
+  assert.match(fn, /rel="sponsored noopener"/);
+  assert.match(fn, /data-go-e="match_visiteur"/);
+  assert.match(fn, /bookmaker_'\+BK_ACTIF\+'_mur'/);
+  assert.match(fn, />18\+</);
+  // Pas de doublon avec le bloc complet, rien sur un match fini.
+  assert.match(fn, /querySelector\('\.bk-cta,\.bk-ligne'\)/);
+  assert.match(fn, /momentParieur\(raw\)==='fini'/);
+  // Posee APRES le cadenas : appelee apres paint() dans les deux murs, sans toucher a leur contenu.
+  const auth = src.slice(src.indexOf("function renderAuthWall"), src.indexOf("function renderApercu"));
+  assert.ok(auth.indexOf("paint(vm,secs") < auth.indexOf("ajouterLigneLollyVisiteur(raw,'offre')"));
+  assert.match(auth, /match_avis_unlock/);
+  // Mur Pro : aucun lien bookmaker (decision du 12/11/2026), la ligne n'y est PAS appelee.
+  const pro = src.slice(src.indexOf("function renderProWall"), src.indexOf("function renderAuthWall"));
+  assert.doesNotMatch(pro, /ajouterLigneLollyVisiteur/);
+  assert.ok(pro.indexOf("['offre',") < pro.indexOf("['prooffert',"));
+  // Aucun texte d'offre ni promesse dans la ligne ; style discret (une ligne, cible tactile 44 px).
+  assert.doesNotMatch(fn, /rembours|offert|bonus|gagn|100 €|meilleure cote/i);
+  assert.match(css, /\.bk-ligne a\{[^}]*min-height:44px/);
+  // Le ticket du pari passe aussi par le suivi de visite.
+  assert.match(src, /window\.IasharkGoSuivi\?window\.IasharkGoSuivi\.lien\(url,slip\):url/);
+});
+
+test("go : vrais navigateurs integres d'applis et telephone CUBOT = humains (30/11)", async () => {
+  const { raisonRobot } = await import("../netlify/edge-functions/lib/go-links.mjs");
+  const UAS = {
+    telegram_android: "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 Telegram-Android/10.6.0",
+    tiktok: "Mozilla/5.0 (Linux; Android 12; SM-A525F Build/SP1A.210812.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 musical_ly_30.5.0 JsSdk/2.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/30.5.0 BytedanceWebview/d8a21c6",
+    twitter_android: "Mozilla/5.0 (Linux; Android 13; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 TwitterAndroid",
+    facebook_ios: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/440.0.0.0.0;FBBV/1;FBDV/iPhone14,2;FBMD/iPhone;FBSN/iOS;FBSV/17.1;FBSS/3;FBID/phone;FBLC/fr_FR;FBOP/5]",
+    instagram: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 320.0.0.12.108 (iPhone14,2; iOS 17_1; fr_FR; fr; scale=3.00; 1170x2532; 123456789)",
+    duckduckgo: "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 DuckDuckGo/5",
+    cubot: "Mozilla/5.0 (Linux; Android 12; CUBOT P50 Build/SP1A.210812.016) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    cubot_x: "Mozilla/5.0 (Linux; Android 11; CUBOT_X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36",
+  };
+  for (const [nom, ua] of Object.entries(UAS)) assert.strictEqual(raisonRobot(ua, NAV), null, nom);
+  // Leurs robots restent attrapes.
+  for (const ua of ["Mozilla/5.0 (compatible; YandexBot/3.0)", "Baiduspider/2.0", "DuckDuckBot/1.1", "Mozilla/5.0 (Linux; Android 6.0.1; CUBOT P50) Googlebot/2.1"]) {
+    assert.strictEqual(raisonRobot(ua, NAV), "ua", ua);
+  }
 });

@@ -272,7 +272,34 @@
     "h2h_title": "Head to head",
     "h2h_row": "{date}: {home} {score} {away}",
     "lineups_title": "Starting line-ups",
-    "lineup_row": "{team} ({formation}): {players}"
+    "lineup_row": "{team} ({formation}): {players}",
+    "analysis": {
+      "title": "IASHARK's read of the match",
+      "ord": "en",
+      "form_fmt": "{w}W {d}D {l}L",
+      "rank": [
+        "{H} ({rH}, {pH} pts from {jH} games) face {A} ({rA}, {pA} pts from {jA} games).",
+        "{H} sit {rH} on {pH} points and {A} are {rA} on {pA}."
+      ],
+      "form": [
+        "Last {nF} games: {H} {fH}; {A} {fA}.",
+        "Recent form over {nF} games: {fH} for {H}; {fA} for {A}."
+      ],
+      "goals": [
+        "{H} score {gH} goals per game and concede {cH}; {A} score {gA} and concede {cA}.",
+        "On goals, {H} average {gH} scored and {cH} conceded per game, {A} {gA} and {cA}."
+      ],
+      "over": "{T} have played {k} games with 3 or more goals in their last {n}.",
+      "over_one": "{T} have played {k} game with 3 or more goals in their last {n}.",
+      "lecture": {
+        "home_clear": "IASHARK's view: {H} are clear favorites.",
+        "home_slight": "IASHARK's view: a slight edge for {H}.",
+        "balanced": "IASHARK's view: an even match, neither side stands out.",
+        "away_slight": "IASHARK's view: a slight edge for {A}.",
+        "away_clear": "IASHARK's view: {A} are clear favorites."
+      },
+      "h2h": "Last meeting: {home} {score} {away} ({date})."
+    }
   },
   "nav": {
     "aria": "Site navigation",

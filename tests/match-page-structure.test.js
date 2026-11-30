@@ -215,7 +215,7 @@ test("vue visiteur : blocs fermes sans aucune donnee du modele, copie publique a
   const MS=require("../lib/match-sections.js");
   // Un seul drapeau (match offert : titre adapte), jamais une donnee du match.
   assert.equal(MS.apercuFlou.length,1);
-  assert.equal(MS.apercuFlou({offert:true,nb_marches:77,chance:63}).replace("l’analyse offerte de ce match","la page Pro de ce match"),MS.apercuFlou(),"l'apercu ne prend aucune donnee");
+  assert.equal(MS.apercuFlou({offert:true,nb_marches:77,chance:63}).replace("l’analyse offerte de ce match","la page Pro de ce match").replace("Visible avec un compte","Visible avec Pro"),MS.apercuFlou(),"l'apercu ne prend aucune donnee");
   assert.equal(MS.panneauFlou(46,"").replace(/46/g,""),MS.panneauFlou(12,"").replace(/12/g,""),"panneau flou : seul le nombre public change");
   const hero=js.slice(js.indexOf("function hero(vm,o)"),js.indexOf("const REL_NIVEAUX"));
   assert.ok(!/probabilities|probBar|recommendation/.test(hero),"l'en-tete ne doit montrer aucune probabilite du modele");
@@ -426,8 +426,11 @@ test("mur Pro : un seul panneau, apercu factice sans aucune donnee, bouton ambre
   assert.doesNotMatch(js+read("assets/offre-pro.css"),/mgate-cta|#fbbf24|--amber\)/,"bouton ambre retire");
   const MS=require("../lib/match-sections.js");
   const ap=MS.apercuFlou();
-  assert.match(ap,/aria-hidden="true" inert/);
-  assert.match(ap,/Xxxx xxxxxxxxx/);
+  // 30/11 : plus de faux ticket « ?,?? » ; un cadenas clair dit ce qui est ferme.
+  assert.match(ap,/class="ap-verrou"/);
+  assert.match(ap,/Visible avec Pro/);
+  assert.match(MS.apercuFlou({offert:true}),/Visible avec un compte/);
+  assert.doesNotMatch(ap,/\?,\?\?|Xxxx xxxxxxxxx/);
   assert.doesNotMatch(ap,/pari conseillé|Pari recommandé/);
 });
 

@@ -206,7 +206,7 @@ test("derby : { key, name } depuis data/derby-index.json, ajoute a la liste seul
 test("pipeline : prob_band pose avant le retrait des champs premium, statut API public", () => {
   const wf = read(".github/workflows/update-data.yml");
   const bloc = wf.slice(wf.indexOf("var matchsPublics=allMatchsData.map(function(m){"), wf.indexOf("var retires=allMatchsData.length"));
-  assert.match(bloc, /if\(!m\)return m;[\s\S]{0,600}?if\(!PEUT_PROTEGER\)return PREMIUM_FIELDS_LIB\.sansChampsReserves\(m\);[\s\S]{0,600}?if\(m\.is_free\)return PREMIUM_FIELDS_LIB\.stripPremium\(m\);\s*m=PUBLIC_SPLIT\.withProbBand\(m\);\s*var copie=\{\};/);
+  assert.match(bloc, /if\(!m\)return m;[\s\S]{0,600}?if\(!PEUT_PROTEGER\)return PREMIUM_FIELDS_LIB\.sansChampsReserves\(m\);[\s\S]{0,600}?if\(m\.is_free\)return PREMIUM_FIELDS_LIB\.stripPremium\(PUBLIC_SPLIT\.withLecture\(m\)\);\s*m=PUBLIC_SPLIT\.withProbBand\(m\);\s*var copie=\{\};/);
   assert.match(wf, /status:\(f\.status&&f\.status\.short\)\|\|null,/);
   assert.match(read("scripts/split-public-data.js"), /m && m\.is_free !== true \? split\.withProbBand\(m\) : m; \}\)\.map\(PREMIUM\.stripPremium\)/);
 });
@@ -215,4 +215,16 @@ test("pipeline : prob_band pose avant le retrait des champs premium, statut API 
 test("match-data : aucun match payant n'est ouvert a un non-abonne, meme termine", () => {
   const fn = read("supabase/functions/match-data/index.ts");
   assert.match(fn, /const ouvert = false && /, "l'ouverture des matchs termines est coupee");
+});
+
+// 30/11/2026, avis du trader de cotes : le mot public vient de 80 % de la cote sans marge et
+// 20 % du moteur ; sur le match offert, il ne contredit jamais une double chance affichee.
+test("lecture publique : cote sans marge 80 %, moteur 20 %, match offert sans contradiction", () => {
+  const P = require("../lib/public-data-split.js");
+  assert.equal(P.lecturePublique({ p1: 60, p2: 20, pn: 20 }), "home_clear");
+  assert.equal(P.lecturePublique({ p1: 60, p2: 20, pn: 20, c1: 3.5, cn: 3.4, c2: 2.1 }), "balanced");
+  const ext = { p1: 20, p2: 60, pn: 20, c1: 4, cn: 3.6, c2: 1.8 };
+  assert.equal(P.lecturePublique(Object.assign({}, ext, { is_free: true, pari_rec: "home/draw" })), "balanced");
+  assert.equal(P.lecturePublique(Object.assign({}, ext, { is_free: true, pari_rec: "draw/away" })), "away_clear");
+  assert.equal(P.lecturePublique(Object.assign({}, ext, { pari_rec: "home/draw" })), "away_clear");
 });

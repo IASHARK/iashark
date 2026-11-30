@@ -438,6 +438,67 @@
     }, token);
   };
 
+  // ---------- Liens /go/<site>/... : emplacement et visite (30/11/2026) ----------
+  // Chaque lien vers un site de paris passe par /go/<site>/<source> (netlify/edge-functions/go.ts), qui compte
+  // le clic dans funnel_events. Ici, AU MOMENT DU CLIC, on ajoute a l'adresse :
+  //   e = l'emplacement precis du lien (match_banniere, match_bouton, match_ticket, match_visiteur, panneau,
+  //       page_lolly, chat) ; sans lui, le serveur retient la source (x, telegram, email, site) ;
+  //   v = l'identifiant de visite (celui des page_view, sessionStorage, effacé a la fermeture de l'onglet),
+  //       seulement sur le site de production : le clic se rattache alors a sa visite (et, via elle, au
+  //       compte quand la personne est connectee). Aucune donnee personnelle.
+  // L'adresse envoyee a Lolly ne change pas : le serveur ignore e et v (resolveGo). Jamais bloquant.
+  var GO_EMPLACEMENT_PAR_KIND = {
+    bookmaker_lolly_banniere: "match_banniere", bookmaker_lolly: "match_bouton", bookmaker_lolly_direct: "match_bouton",
+    bookmaker_lolly_ticket: "match_ticket", bookmaker_lolly_mur: "match_visiteur", bookmaker_lolly_visiteur: "match_visiteur",
+    assistant_lolly: "chat",
+  };
+  function goEmplacement(link) {
+    try {
+      var explicite = link.getAttribute("data-go-e");
+      if (explicite) return String(explicite).slice(0, 30);
+      if (link.getAttribute("data-lp-clic")) return "panneau";
+      var kind = link.getAttribute("data-track-kind") || link.getAttribute("data-track") || "";
+      if (GO_EMPLACEMENT_PAR_KIND[kind]) return GO_EMPLACEMENT_PAR_KIND[kind];
+      if (/^lolly_(page|pro)_/.test(kind)) return "page_lolly";
+      if (/\/lolly(\.html)?\/?$/.test(loc.pathname)) return "page_lolly";
+    } catch (e) {}
+    return "";
+  }
+  // href : "/go/lolly/site" ou "/go/lolly/site?c=<jeton>" ; renvoie l'adresse complete, ou href tel quel.
+  function goLienSuivi(href, link) {
+    try {
+      var h = String(href || "");
+      if (h.indexOf("/go/") !== 0) return h;
+      var qi = h.indexOf("?"), path = qi === -1 ? h : h.slice(0, qi);
+      var q;
+      try { q = new URLSearchParams(qi === -1 ? "" : h.slice(qi + 1)); } catch (e) { return h; }
+      var e = q.get("e") || (link ? goEmplacement(link) : "");
+      if (e) q.set("e", e);
+      var v = enabled ? q.get("v") || getSessionId() : null;
+      if (v) q.set("v", v);
+      var qs = q.toString();
+      return path + (qs ? "?" + qs : "");
+    } catch (err) {
+      return href;
+    }
+  }
+  try {
+    window.IasharkGoSuivi = { lien: goLienSuivi, emplacement: goEmplacement };
+    var goMarquer = function (ev) {
+      try {
+        var t = ev && ev.target;
+        var a = t && typeof t.closest === "function" ? t.closest("a[href]") : null;
+        if (!a) return;
+        var h = a.getAttribute("href") || "";
+        if (h.indexOf("/go/") !== 0) return;
+        var n = goLienSuivi(h, a);
+        if (n !== h) a.setAttribute("href", n);
+      } catch (e) {}
+    };
+    var types = ["pointerdown", "touchstart", "mousedown", "click", "auxclick", "contextmenu", "keydown"];
+    for (var gi = 0; gi < types.length; gi++) document.addEventListener(types[gi], goMarquer, true);
+  } catch (e) {}
+
   if (!autoTrack) return;
 
   captureFirstTouch();

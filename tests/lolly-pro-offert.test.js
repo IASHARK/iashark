@@ -276,7 +276,8 @@ test("clic obligatoire (17/11/2026) : 3 etapes, jeton dans le lien, formulaire f
   assert.match(G.CLE_PUBLIQUE, /^eyJ/);
   assert.ok(read("app-client.js").includes(G.CLE_PUBLIQUE), "la meme cle publique que app-client.js, jamais une cle de service");
   const go = read("netlify/edge-functions/go.ts");
-  assert.match(go, /if \(jeton\) await noterClic\(jeton\);\s+r = goResponse\(u\.pathname\);/);
+  // 30/11 : la redirection est calculee d'abord, mais le clic est toujours note (await) avant de renvoyer la reponse.
+  assert.match(go, /r = goResponse\(u\.pathname\);[\s\S]*if \(jeton\) await noterClic\(jeton\);[\s\S]*return new Response/);
   assert.match(go, /AbortSignal\.timeout\(1500\)/);
   // Page : le formulaire n'est rendu que si l'etape 3 est en cours ; l'etat du clic vient de la base.
   const js = read("lib/lolly-page.js"), html = read("lolly.html");

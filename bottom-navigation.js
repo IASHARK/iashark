@@ -112,10 +112,11 @@
     var b=document.createElement('div');b.id='ias-chat-bulle';b.setAttribute('role','status');
     b.innerHTML='<button type="button" class="icb-t" data-track="assistant_bulle_'+type+'">'+esc(tx[type==='gratuit'?1:0])+'</button><button type="button" class="icb-x" aria-label="'+esc(tx[2])+'">×</button>';
     document.body.appendChild(b);
-    var tg=document.getElementById('ias-tg');if(tg)tg.style.visibility='hidden';
+    // 30/11/2026 : la bulle du chat ne cache plus le bouton Telegram ; elle se pose au-dessus de lui.
+    var tg=document.getElementById('ias-tg');if(tg)b.style.bottom='calc(146px + env(safe-area-inset-bottom))';
     var r=chatLien.getBoundingClientRect(),w=b.offsetWidth,x=Math.max(12,Math.min(window.innerWidth-w-12,r.left+r.width/2-w/2));
     b.style.left=x+'px';b.style.setProperty('--fl',(r.left+r.width/2-x)+'px');
-    var fin=function(){if(b.parentNode)b.parentNode.removeChild(b);if(tg)tg.style.visibility='';};
+    var fin=function(){if(b.parentNode)b.parentNode.removeChild(b);};
     b.querySelector('.icb-t').addEventListener('click',function(){fin();window.__iasAsEntree=type;ouvrirAssistant();});
     b.querySelector('.icb-x').addEventListener('click',fin);
     setTimeout(fin,type==='gratuit'?25000:15000);
@@ -395,12 +396,19 @@
     // ou se coche, et chaque prix ecrit dans la page :
     //   1. la bulle entiere ne gene rien : elle reste entiere ;
     //   2. sinon, en rond seul (l'icone) si le rond ne gene rien ;
-    //   3. sinon elle s'efface le temps de passer, et revient des que la place est libre.
+    //   (30/11/2026 : elle ne s'efface plus jamais, elle reste en rond.)
     // Elle ne bouge jamais de son coin : rien ne saute sous le doigt.
     // [data-tg-evite] (06/11/2026) : un bloc entier a ne jamais couvrir, meme sans bouton dedans
     // (les tickets de la page Combines : cotes et paris des matchs).
     var st2=document.createElement('style');
+    // Telephone (audit du 30/11/2026 : la bulle et la barre du bas cachaient le 3e avantage de la page Pro,
+    // la liste des marches, l'apercu « Pourquoi ce pari ») : en rond seul des 520 px de large (l'icone ;
+    // le nom reste lu par le lecteur d'ecran via aria-label), un peu plus bas, et la page garde une marge
+    // en bas egale a la barre PLUS la bulle, pour que la fin du contenu ne passe jamais dessous.
+    document.documentElement.classList.add('ias-has-tg');
     st2.textContent='#ias-tg.ias-tg--mini{padding:7px}#ias-tg.ias-tg--mini>span:last-child{display:none}'
+      +'html.ias-has-tg body{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}'
+      +'@media(max-width:520px){#ias-tg{padding:7px;bottom:calc(84px + env(safe-area-inset-bottom))}#ias-tg>span:last-child{display:none}}'
       +'#ias-tg{transition:transform .12s ease,border-color .18s ease,opacity .16s ease,visibility 0s}'
       +'#ias-tg.ias-tg--cache{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility 0s linear .16s}'
       +'@media (prefers-reduced-motion:reduce){#ias-tg,#ias-tg.ias-tg--cache{transition:none}}';
@@ -478,9 +486,11 @@
     function eviter(){
       attente=false;
       var etat='entiere';
-      if(gene(zone(false)))etat=gene(zone(true))?'cachee':'rond';
-      // Bulle atteinte au clavier : elle reste (en rond), le focus ne se perd pas.
-      if(etat==='cachee'&&document.activeElement===a)etat='rond';
+      var petit=window.matchMedia&&window.matchMedia('(max-width:520px)').matches;
+      // 30/11/2026, demande de Clement (« le truc Telegram il disparait ») : la bulle ne s'efface plus
+      // jamais. Si elle gene, elle passe en rond seul (l'icone, dans son coin) ; sur telephone elle est
+      // toujours en rond. La page garde une marge en bas, la fin du contenu reste atteignable.
+      if(petit||gene(zone(false)))etat='rond';
       a.classList.toggle('ias-tg--mini',etat!=='entiere');
       a.classList.toggle('ias-tg--cache',etat==='cachee');
     }

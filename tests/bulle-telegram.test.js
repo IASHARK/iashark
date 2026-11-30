@@ -35,11 +35,15 @@ test("bulle Telegram : surveille aussi chaque prix ecrit dans la page", () => {
   }
 });
 
-test("bulle Telegram : entiere, puis en rond, puis effacee ; elle ne se deplace jamais", () => {
+test("bulle Telegram : entiere, sinon en rond ; jamais effacee (30/11) ; elle ne se deplace jamais", () => {
   assert.match(bulle, /ias-tg--mini/);
-  assert.match(bulle, /ias-tg--cache\{opacity:0;visibility:hidden;pointer-events:none/);
-  assert.match(bulle, /gene\(zone\(false\)\)\)etat=gene\(zone\(true\)\)\?'cachee':'rond'/);
+  assert.match(bulle, /if\(petit\|\|gene\(zone\(false\)\)\)etat='rond';/);
+  assert.doesNotMatch(bulle, /etat='cachee'|\?'cachee'/, "la bulle Telegram ne doit plus disparaitre");
   assert.doesNotMatch(bulle, /a\.style\.bottom\s*=/, "la bulle ne doit plus sauter au-dessus du bouton");
   // Toujours absente des pages ou l'on paie.
   assert.match(bulle, /pro\|abonnement\|checkout-\[a-z\]\+/);
+});
+
+test("bulle du chat : ne cache plus le bouton Telegram (30/11)", () => {
+  assert.doesNotMatch(src, /tg\.style\.visibility='hidden'/);
 });

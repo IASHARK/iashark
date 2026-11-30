@@ -217,6 +217,9 @@
 .ap-slip small{color:var(--muted)}
 .ap-slip b{font:700 17px var(--body)}
 .ap-odds{color:var(--accent)}
+.ap-verrou{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--text);font:700 15px var(--body)}
+.ap-verrou svg{width:18px;height:18px;color:var(--accent);flex:none}
+.ap-verrou small{flex-basis:100%;color:var(--muted);font:500 13px var(--body)}
 .ap-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
 /* Un seul visuel (l'autre n'existe pas pour ce match : apercu honnete, controle UX du 04/10, tour 2). */
 .ap-row-1{grid-template-columns:minmax(0,1fr)}

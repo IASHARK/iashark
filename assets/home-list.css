@@ -94,7 +94,7 @@
 .hl-logo-ph{display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.07);font-size:7.5px;font-weight:700;color:var(--soft,#a6b4c6);}
 
 /* Etoile du match : bouton frere du lien, pose sous l'heure (cible tactile 44x34). */
-.hl-mstar{position:absolute;left:2px;bottom:2px;z-index:1;width:44px;height:34px;display:grid;place-items:center;padding:0;background:none;border:0;border-radius:8px;color:rgba(166,180,198,.75);cursor:pointer;transition:color .15s;}
+.hl-mstar{position:absolute;left:2px;bottom:0;z-index:1;width:44px;height:44px;display:grid;place-items:center;padding:0;background:none;border:0;border-radius:8px;color:rgba(166,180,198,.75);cursor:pointer;transition:color .15s;}
 .hl-mstar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;}
 .hl-mstar:hover{color:var(--text,#f4f7fb);}
 .hl-mstar.is-on{color:var(--cyan,#20d5ef);}
@@ -187,7 +187,7 @@
   .hl-title{font-size:27px;}
   .hl-grid{grid-template-columns:58px minmax(0,1fr) 250px;column-gap:16px;}
   .hl-row{grid-template-areas:"time teams zone" "time meta zone";min-height:74px;padding:10px 16px;}
-  .hl-mstar{left:8px;bottom:5px;width:48px;height:36px;}
+  .hl-mstar{left:8px;bottom:0;width:48px;height:44px;}
   .hl-mstar svg{width:17px;height:17px;}
   .hl-time{font-size:13px;}
   .hl-team{font-size:14px;line-height:18px;}

@@ -172,7 +172,24 @@ function matchAlternates(m) {
 function matchHeadExtras(m, dir) {
   return C.hreflangLinks(matchAlternates(m)) +
     '<meta property="og:site_name" content="IASHARK"><meta property="og:locale" content="' + C.ogLocale(dir) + '">' +
-    C.ldScript(C.breadcrumbLd(matchCrumbs(m, dir)));
+    C.ldScript(C.breadcrumbLd(matchCrumbs(m, dir))) +
+    C.ldScript(matchWebPage(m, dir));
+}
+// WebPage qui entoure le SportsEvent (30/11/2026) : la page est le contenu, le
+// match en est le sujet (mainEntity renvoie vers l'@id de matchEvent). Pas de
+// FAQPage, pas de note ni d'avis : rien qui ne soit sur la page.
+function matchWebPage(m, dir) {
+  var url = SITE_URL + C.matchPath(dir, m.id);
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": url + "#webpage",
+    url: url,
+    name: matchTitle(m, dir),
+    inLanguage: DIRS[dir].htmlLang,
+    isPartOf: { "@id": SITE_URL + "/#website" },
+    mainEntity: { "@id": url + "#event" }
+  };
 }
 
 // Bloc meta complet (meme composition que generateMatchPages du pipeline).
@@ -193,18 +210,111 @@ function matchMetaBlock(m, dir, opts) {
     matchHeadExtras(m, dir);
 }
 
-// Resume statique (h1 + competition + date + annonce publique). Page match V8
+// ---------------------------------------------------------------------------
+// Analyse publique de 3 lignes (decision de Clement du 30/11/2026). Texte
+// statique, lisible sans JavaScript par Google et les assistants IA. Faits
+// publics seulement (classement, forme, buts, confrontation) plus le mot
+// lecture_publique (5 valeurs, jamais un chiffre). Aucune cote, aucun pari,
+// aucun pourcentage. Une ligne sans donnees suffisantes n'est pas ecrite ;
+// moins de 2 lignes : pas de bloc. Gabarits : i18n/seo/<dir>.json, match.analysis.
+function ordinal(n, style) {
+  if (style === "fr") return n === 1 ? "1er" : n + "e";
+  if (style === "en") {
+    var r = n % 100, u = n % 10;
+    return n + (r >= 11 && r <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th");
+  }
+  return n + ".º";
+}
+function numOrNull(x) { var n = Number(x); return x != null && x !== "" && isFinite(n) ? n : null; }
+function standingOf(m, team) {
+  var rows = m.classement && Array.isArray(m.classement.standings) ? m.classement.standings : [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r && ((team.id != null && r.team_id != null && Number(r.team_id) === Number(team.id)) || r.name === team.n) &&
+      typeof r.rank === "number" && typeof r.pts === "number" && typeof r.played === "number") return r;
+  }
+  return null;
+}
+function formOf(list) {
+  return (Array.isArray(list) ? list : []).filter(function (e) { return e && (e.result === "W" || e.result === "D" || e.result === "L"); }).slice(0, 5);
+}
+function formText(entries, fmt) {
+  var c = { W: 0, D: 0, L: 0 };
+  entries.forEach(function (e) { c[e.result]++; });
+  return C.fill(fmt, { w: c.W, d: c.D, l: c.L });
+}
+function matchAnalysisLines(m, dir) {
+  // Une erreur d'analyse ne doit jamais arreter la generation des pages : sans
+  // bloc, la page garde l'ancienne phrase d'attente.
+  try { return matchAnalysisLinesRaw(m, dir); } catch (e) { return []; }
+}
+function matchAnalysisLinesRaw(m, dir) {
+  var A = C.seoConf(dir).match.analysis;
+  if (!A || !m || !m.home || !m.away) return [];
+  var v = Number(m.id) % 2;
+  var nf = new Intl.NumberFormat(DIRS[dir].intlLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var vars = { H: m.home.n, A: m.away.n };
+  var lines = [];
+  // Ligne 1 : classement et forme (chacun seulement si les deux equipes ont la donnee).
+  var sh = standingOf(m, m.home), sa = standingOf(m, m.away), l1 = [];
+  if (sh && sa) {
+    l1.push(C.fill(A.rank[v], Object.assign({}, vars, { rH: ordinal(sh.rank, A.ord), rA: ordinal(sa.rank, A.ord), nrH: sh.rank, nrA: sa.rank, pH: sh.pts, pA: sa.pts, jH: sh.played, jA: sa.played })));
+  }
+  var fh = formOf(m.form_home), fa = formOf(m.form_away), nF = Math.min(fh.length, fa.length);
+  if (nF >= 3) {
+    fh = fh.slice(0, nF); fa = fa.slice(0, nF);
+    l1.push(C.fill(A.form[v], Object.assign({}, vars, { nF: nF, fH: formText(fh, A.form_fmt), fA: formText(fa, A.form_fmt) })));
+  }
+  if (l1.length) lines.push(l1.join(" "));
+  // Ligne 2 : buts marques et encaisses par match, puis matchs a 3 buts ou plus.
+  var eh = m.events_home || {}, ea = m.events_away || {}, l2 = [];
+  var gH = numOrNull(eh.goals_avg), cH = numOrNull(eh.conceded_avg), gA = numOrNull(ea.goals_avg), cA = numOrNull(ea.conceded_avg);
+  if (gH != null && cH != null && gA != null && cA != null) {
+    // Francais : « 0,9 but » (singulier sous 2), « 1,5 buts » ; les autres langues n'utilisent pas uH / uA.
+    var unit = function (g) { return A.ord === "fr" ? (g < 2 ? "but" : "buts") : ""; };
+    l2.push(C.fill(A.goals[v], Object.assign({}, vars, { gH: nf.format(gH), cH: nf.format(cH), gA: nf.format(gA), cA: nf.format(cA), uH: unit(gH), uA: unit(gA) })));
+  }
+  var t = m.tendances || {};
+  var side = v === 0 ? { T: m.home.n, k: t.over25_home, n: t.over25_home_n } : { T: m.away.n, k: t.over25_away, n: t.over25_away_n };
+  if (numOrNull(side.k) != null && numOrNull(side.n) != null && side.n >= 5 && side.k <= side.n) {
+    // 0 : pluriel partout sauf en francais (« 0 match »).
+    l2.push(C.fill(side.k === 1 || (side.k === 0 && A.ord === "fr") ? A.over_one : A.over, side));
+  }
+  if (l2.length) lines.push(l2.join(" "));
+  // Ligne 3 : lecture IASHARK (un mot) et derniere confrontation.
+  var l3 = [];
+  if (A.lecture[m.lecture_publique]) l3.push(C.fill(A.lecture[m.lecture_publique], vars));
+  var h = Array.isArray(m.h2h) ? m.h2h[0] : null;
+  if (h && h.home && h.away && /^\d{1,2}-\d{1,2}$/.test(String(h.s))) {
+    l3.push(cleanTpl(C.fill(A.h2h, { home: h.home, away: h.away, score: h.s, date: dayLabel(h.d, dir) })));
+  }
+  if (l3.length) lines.push(l3.join(" "));
+  return lines.length >= 2 ? lines : [];
+}
+function matchAnalysisHtml(m, dir) {
+  var lines = matchAnalysisLines(m, dir);
+  if (!lines.length) return "";
+  return '<section class="analyse-publique" aria-labelledby="ap-t" style="margin:12px 0 0;color:#c3ccd8;font-size:14px;line-height:1.6">' +
+    '<h2 id="ap-t" style="font-size:17px;font-weight:700;color:#f4f7fb;margin:0 0 8px">' + esc(C.seoConf(dir).match.analysis.title) + "</h2>" +
+    lines.map(function (l) { return '<p style="margin:0 0 8px">' + esc(l) + "</p>"; }).join("") +
+    "</section>";
+}
+
+// Resume statique (h1 + competition + date + analyse publique). Page match V8
 // (16/09/2026) : le HTML statique ne contient que des parties publiques - le
 // pari n'y est plus nomme, meme pour le match offert (un visiteur sans compte y
-// voit l'avis ferme).
+// voit l'avis ferme). 30/11/2026 : analyse de 3 lignes a la place de la phrase
+// d'attente ; la date suit la langue de la page (elle etait ecrite en francais
+// pour toutes les versions).
 function matchSummaryHtml(m, dir) {
   var day = (m.date || "").split(" ")[0];
   var modelAvailable = m.model_output_available !== false && Number(m.data_quality_score || 0) > 0;
-  var dateLabel = day ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(day + "T12:00:00Z")) : "";
+  var t = day ? Date.parse(day + "T12:00:00Z") : NaN;
+  var dateLabel = isFinite(t) ? fmt(new Date(t), dir, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
   return '<div style="padding:24px 16px;font-family:\'DM Sans\',sans-serif;color:#94a3b8;font-size:13px;line-height:1.6">' +
     '<h1 style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;letter-spacing:.5px;color:#e2e8f0;margin-bottom:8px">' + esc(m.home.n) + " vs " + esc(m.away.n) + "</h1>" +
     "<p>" + (leagueName(m) ? esc(leagueName(m)) + " — " : "") + (day ? '<time data-seo-date datetime="' + esc(day) + '">' + esc(dateLabel) + "</time>" : "") + "</p>" +
-    (modelAvailable ? '<p data-i18n="match_page.seo_analysis_available">Analyse statistique IASHARK disponible pour ce match.</p>' : '<p data-i18n="match_page.model_unavailable_reason">Les données disponibles ne permettent pas encore une analyse chiffrée fiable.</p>') +
+    (matchAnalysisHtml(m, dir) || (modelAvailable ? '<p data-i18n="match_page.seo_analysis_available">Analyse statistique IASHARK disponible pour ce match.</p>' : '<p data-i18n="match_page.model_unavailable_reason">Les données disponibles ne permettent pas encore une analyse chiffrée fiable.</p>')) +
     "</div>";
 }
 
@@ -287,7 +397,7 @@ function countWords(html) {
   return String(html).replace(/<[^>]+>/g, " ").replace(/&[#a-z0-9]+;/gi, " ").split(/\s+/).filter(function (w) { return /[\p{L}\p{N}]/u.test(w); }).length;
 }
 function matchContentWords(m, dir) {
-  return countWords(esc(teams(m)) + " " + factRowsHtml(m, dir) + " " + matchFactSections(snapshotOf(m), dir));
+  return countWords(esc(teams(m)) + " " + factRowsHtml(m, dir) + " " + matchFactSections(snapshotOf(m), dir) + " " + matchAnalysisHtml(m, dir));
 }
 // Mesure sur la version x-default (fr) : toutes les versions d un meme match
 // partagent la meme decision (jamais un groupe hreflang mi-indexable, mi-noindex).
@@ -777,7 +887,7 @@ function writeFrMatchSitemap(root, today, now) {
 module.exports = {
   MIN_HUB_FIXTURES: MIN_HUB_FIXTURES, MIN_HUB_STANDING_ROWS: MIN_HUB_STANDING_ROWS, MIN_INDEXABLE_WORDS: MIN_INDEXABLE_WORDS,
   matchTitle: matchTitle, matchDescription: matchDescription, matchJsonLd: matchJsonLd, matchEvent: matchEvent,
-  matchHeadExtras: matchHeadExtras, matchFactsHtml: matchFactsHtml, matchSummaryHtml: matchSummaryHtml, matchMetaBlock: matchMetaBlock,
+  matchHeadExtras: matchHeadExtras, matchAnalysisHtml: matchAnalysisHtml, matchAnalysisLines: matchAnalysisLines, matchWebPage: matchWebPage, matchFactsHtml: matchFactsHtml, matchSummaryHtml: matchSummaryHtml, matchMetaBlock: matchMetaBlock,
   matchAlternates: matchAlternates, matchDirs: matchDirs, hasMatchVersion: hasMatchVersion,
   matchContentWords: matchContentWords, isThinMatch: isThinMatch, matchRobotsMeta: matchRobotsMeta,
   renderMatchPage: renderMatchPage, renderArchivedPage: renderArchivedPage, renderLeagueHub: renderLeagueHub,

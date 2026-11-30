@@ -5,7 +5,7 @@ import Stripe from "npm:stripe@17";
 // sur remboursement ou contestation. Jamais bloquant pour l'abonnement.
 import { recordCardAndGuardTrial, recordCommission, reverseCommission } from "./affiliation-hooks.ts";
 // Pass semaine (30/11/2026) : paiement unique, acces Pro 7 jours (voir _shared/pass-semaine.ts).
-import { passIsRunning, passRowFromSession } from "../_shared/pass-semaine.ts";
+import { autrePassEnCours, passIsRunning, passRowFromSession } from "../_shared/pass-semaine.ts";
 import type { CheckoutSessionLike } from "../_shared/pass-semaine.ts";
 // Identifiant d'un objet Stripe qui peut etre une chaine ou un objet developpe.
 function idOf(v: unknown): string | null {
@@ -398,6 +398,15 @@ Deno.serve(async (req: Request) => {
     }
     const row = passRowFromSession(session as unknown as CheckoutSessionLike, userId, priceId, Date.now());
     if (!row) return false;
+    // 2e pass paye en double (deux onglets Checkout payes) : un pass est deja en cours sur ce compte, le nouveau
+    // paiement est REMBOURSE (cle d'idempotence = PaymentIntent : un rejeu ne rembourse pas deux fois) et
+    // aucune ligne n'est ecrite.
+    const { data: existants } = await supabase.from("subscriptions").select("stripe_subscription_id,status,current_period_end").eq("user_id", userId).eq("status", "active");
+    if (autrePassEnCours(existants, row.stripe_subscription_id, Date.now())) {
+      await stripe.refunds.create({ payment_intent: row.stripe_subscription_id, reason: "duplicate" }, { idempotencyKey: "refund-pass-double-" + row.stripe_subscription_id });
+      console.error("[stripe-webhook] pass " + row.stripe_subscription_id + " paye en double pour le compte " + userId + " : rembourse, aucun acces ajoute.");
+      return false;
+    }
     const { error: subError } = await supabase.from("subscriptions").upsert(row, { onConflict: "stripe_subscription_id" });
     if (subError) throw new Error("ecriture subscriptions (pass) : " + subError.message);
     const { data: me } = await supabase.from("users").select("plan").eq("id", userId).maybeSingle();

@@ -1,6 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
-import { passIsRunning, passRowFromSession } from "../_shared/pass-semaine.ts";
+import { passDoitDonnerPro, passIsRunning, passRowFromSession } from "../_shared/pass-semaine.ts";
 import type { CheckoutSessionLike } from "../_shared/pass-semaine.ts";
 
 // FILET DE SECURITE DU PASSAGE EN PRO — MASTER V2.1 §3.2.
@@ -165,15 +165,21 @@ Deno.serve(async (req: Request) => {
         const row = passRowFromSession(session as unknown as CheckoutSessionLike, user.id, priceId, Date.now());
         if (row) {
           // Deja ecrit par le webhook : on garde SA date de fin (jamais prolongee par un second passage).
-          const { data: deja } = await admin.from("subscriptions").select("stripe_subscription_id").eq("stripe_subscription_id", row.stripe_subscription_id).maybeSingle();
+          // On relit aussi son etat : si le pass est fini, rembourse ou conteste, le Pro n'est PAS redonne
+          // (checkout-succes.html relance cette fonction a chaque chargement de la page).
+          const { data: deja } = await admin.from("subscriptions").select("stripe_subscription_id,status,current_period_end").eq("stripe_subscription_id", row.stripe_subscription_id).maybeSingle();
           if (!deja) {
             const { error: passError } = await admin.from("subscriptions").insert(row);
             if (passError && passError.code !== "23505") throw new Error("ecriture subscriptions (pass): " + passError.message);
           }
           if (customerId) await admin.from("billing_customers").upsert({ user_id: user.id, stripe_customer_id: customerId }, { onConflict: "user_id" });
-          const { data: me } = await admin.from("users").select("plan").eq("id", user.id).maybeSingle();
-          if (me && me.plan === "free") await admin.from("users").update({ plan: "pro" }).eq("id", user.id);
-          return json({ ok: true, processed: true, plan: "pro", status: "active", billing_interval: "week" });
+          const donnerPro = passDoitDonnerPro(deja, Date.now());
+          if (donnerPro) {
+            const { data: me } = await admin.from("users").select("plan").eq("id", user.id).maybeSingle();
+            if (me && me.plan === "free") await admin.from("users").update({ plan: "pro" }).eq("id", user.id);
+            return json({ ok: true, processed: true, plan: "pro", status: "active", billing_interval: "week" });
+          }
+          return json({ ok: true, processed: true, plan: "free", status: deja?.status ?? "canceled", billing_interval: "week", reason: "pass_termine" });
         }
       } else if (paid) {
         customerId = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;

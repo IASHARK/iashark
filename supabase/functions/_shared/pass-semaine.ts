@@ -86,3 +86,24 @@ export function passIsRunning(row: { stripe_subscription_id?: string | null; sta
   if (row.status !== "active" || !row.current_period_end) return false;
   return new Date(row.current_period_end).getTime() > nowMs;
 }
+
+type PassLigne = { stripe_subscription_id?: string | null; status?: string | null; current_period_end?: string | null };
+
+// Retour de paiement (sync-subscription) : faut-il remettre le compte en Pro ? Decision pure, testee.
+// Ligne absente = le paiement vient d'etre enregistre ici (donc en cours). Ligne deja la (ecrite par le
+// webhook, puis peut-etre terminee, remboursee ou contestee) = on ne redonne le Pro que si le pass court
+// encore. Sans ce controle, recharger checkout-succes.html redonnait le Pro apres un remboursement.
+export function passDoitDonnerPro(existante: PassLigne | null | undefined, nowMs: number): boolean {
+  if (!existante) return true;
+  return passIsRunning(existante, nowMs);
+}
+
+// Un AUTRE pass (autre PaymentIntent) est-il deja en cours pour ce compte ? Sert a refuser un 2e pass paye
+// en double (deux onglets Checkout ouverts, payes tous les deux) : le second est rembourse par le webhook.
+export function autrePassEnCours(lignes: PassLigne[] | null | undefined, paymentIntentId: string, nowMs: number): boolean {
+  return (lignes || []).some((r) => r && r.stripe_subscription_id !== paymentIntentId && passIsRunning(r, nowMs));
+}
+
+// Une session Checkout de pass expire vite (minimum Stripe : 30 minutes) : on ne peut pas en laisser ouvertes
+// plusieurs pendant des heures.
+export const PASS_SESSION_TTL_S = 1800;

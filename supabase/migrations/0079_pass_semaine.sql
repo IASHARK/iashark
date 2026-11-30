@@ -47,6 +47,16 @@ begin
             and s2.stripe_subscription_id like 'sub\_%' escape '\'
             and s2.status in ('active', 'trialing', 'past_due')
        )
+       -- ... ni avec un AUTRE pass encore en cours (deux pass payes : le plus ancien finit, l'autre court encore).
+       and not exists (
+         select 1 from public.subscriptions s3
+          where s3.user_id = u.id
+            and s3.stripe_subscription_id not like 'sub\_%' escape '\'
+            and s3.billing_interval = 'week'
+            and s3.status = 'active'
+            and s3.current_period_end is not null
+            and s3.current_period_end >= now()
+       )
     returning u.id
   )
   select count(*) into touched from fini;

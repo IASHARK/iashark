@@ -333,6 +333,7 @@ Deno.serve(async (req: Request) => {
     // remboursement de 14 jours est annoncee sur la page Stripe (checkout-params.ts).
     const params = buildSessionParams({
       kind,
+      nowSec: Math.floor(Date.now() / 1000),
       priceId: STRIPE_PRICE_ID_RESOLVED,
       userId: user.id,
       userEmail: user.email,

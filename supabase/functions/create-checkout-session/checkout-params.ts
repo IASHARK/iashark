@@ -9,6 +9,8 @@
 // Dans les deux cas : garantie de remboursement de 14 jours annoncee sur la page Stripe, juste au-dessus
 // du bouton (custom_text.submit), et moyens de paiement = carte (Apple Pay et Google Pay sont des
 // portefeuilles de la carte : aucun reglage de plus pour la page Checkout hebergee par Stripe).
+import { PASS_SESSION_TTL_S } from "../_shared/pass-semaine.ts";
+
 
 export type CheckoutKind = "payment" | "subscription";
 
@@ -40,6 +42,9 @@ export type ParamsInput = {
   locale: string;
   // Code promo applique d'office (abonnement mensuel seulement) ou champ code sur la page Stripe.
   allowPromotionCodes?: boolean;
+  // Heure actuelle en secondes : si donnee, la session d'un pass expire vite (PASS_SESSION_TTL_S) pour
+  // qu'on ne puisse pas laisser plusieurs pages de paiement ouvertes et les payer toutes.
+  nowSec?: number;
 };
 
 export function buildSessionParams(i: ParamsInput) {
@@ -66,6 +71,7 @@ export function buildSessionParams(i: ParamsInput) {
       ...(i.customerId ? {} : { customer_creation: "always" as const }),
       // Recu Stripe (facture) pour chaque paiement unique.
       invoice_creation: { enabled: true },
+      ...(typeof i.nowSec === "number" ? { expires_at: i.nowSec + PASS_SESSION_TTL_S } : {}),
       metadata: i.metadata,
       payment_intent_data: { metadata: i.metadata },
     };

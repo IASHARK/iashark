@@ -156,6 +156,38 @@ test("pass semaine : le meme paiement recu deux fois (webhook rejoue, puis retou
   assert.equal(db.subs.size, 2);
 });
 
+test("retour de paiement : pass rembourse ou expire puis page rechargee = le compte reste gratuit", async () => {
+  const P = await imp(FN + "_shared/pass-semaine.ts");
+  const ligne = (over) => ({ stripe_subscription_id: "pi_1", status: "active", current_period_end: new Date(NOW + 3 * 86400000).toISOString(), ...over });
+  assert.equal(P.passDoitDonnerPro(null, NOW), true, "paiement tout juste enregistre : Pro");
+  assert.equal(P.passDoitDonnerPro(ligne({}), NOW), true, "pass en cours, page rechargee : Pro garde");
+  assert.equal(P.passDoitDonnerPro(ligne({ status: "canceled" }), NOW), false, "rembourse ou conteste puis page rechargee : reste gratuit");
+  assert.equal(P.passDoitDonnerPro(ligne({ current_period_end: new Date(NOW - 1000).toISOString() }), NOW), false, "pass expire puis page rechargee : reste gratuit");
+  assert.equal(P.passDoitDonnerPro(ligne({ status: "canceled", current_period_end: new Date(NOW - 1000).toISOString() }), NOW), false);
+  const sync = read(FN + "sync-subscription/index.ts");
+  assert.match(sync, /const donnerPro = passDoitDonnerPro\(deja, Date\.now\(\)\);\s*if \(donnerPro\) \{[\s\S]*?update\(\{ plan: "pro" \}\)/, "le Pro n'est redonne que si le pass court encore");
+  assert.match(sync, /select\("stripe_subscription_id,status,current_period_end"\)/, "etat et fin du pass relus");
+});
+
+test("2e pass paye en double : refuse (session courte, remboursement par le webhook, migration sans coupure d'un pass vivant)", async () => {
+  const P = await imp(FN + "_shared/pass-semaine.ts");
+  const run = (id, fin) => ({ stripe_subscription_id: id, status: "active", current_period_end: new Date(fin).toISOString() });
+  assert.equal(P.autrePassEnCours([run("pi_1", NOW + 86400000)], "pi_2", NOW), true, "un autre pass court : le nouveau est un doublon");
+  assert.equal(P.autrePassEnCours([run("pi_1", NOW + 86400000)], "pi_1", NOW), false, "le meme paiement rejoue n'est pas un doublon");
+  assert.equal(P.autrePassEnCours([run("pi_1", NOW - 1)], "pi_2", NOW), false, "ancien pass termine : nouvel achat normal");
+  assert.equal(P.autrePassEnCours([run("sub_1", NOW + 86400000)], "pi_2", NOW), false, "un abonnement n'est pas un pass");
+  assert.equal(P.autrePassEnCours([], "pi_2", NOW), false);
+  const { buildSessionParams, } = await imp(FN + "create-checkout-session/checkout-params.ts");
+  const base = { priceId: "price_x", userId: "u1", userEmail: "a@b.fr", customerId: null, returnBase: "https://iashark.com/fr", metadata: { plan: "pro", interval: "week" }, locale: "fr", nowSec: 1000 };
+  assert.equal(buildSessionParams({ ...base, kind: "payment" }).expires_at, 1000 + 1800, "page de paiement du pass : 30 minutes");
+  assert.ok(!("expires_at" in buildSessionParams({ ...base, kind: "subscription" })), "l'abonnement n'est pas concerne");
+  assert.match(read(FN + "create-checkout-session/index.ts"), /nowSec: Math\.floor\(Date\.now\(\) \/ 1000\)/);
+  const hook = read(FN + "stripe-webhook/index.ts");
+  assert.match(hook, /autrePassEnCours\(existants, row\.stripe_subscription_id, Date\.now\(\)\)[\s\S]*?stripe\.refunds\.create\(\{ payment_intent: row\.stripe_subscription_id[\s\S]*?idempotencyKey: "refund-pass-double-"/);
+  const sql = read("supabase/migrations/0079_pass_semaine.sql");
+  assert.match(sql, /s3\.current_period_end >= now\(\)/, "jamais repasse en gratuit avec un autre pass en cours");
+});
+
 test("webhook : ouvre le pass sur un paiement unique, ferme l'acces au remboursement total, ne coupe jamais un pass en cours", () => {
   const src = read(FN + "stripe-webhook/index.ts");
   assert.match(src, /case "checkout\.session\.completed":\s*case "checkout\.session\.async_payment_succeeded":/);

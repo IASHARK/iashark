@@ -179,6 +179,10 @@
     if (!/\/inscription(\.html)?$/.test(location.pathname)) return;
     var next = new URLSearchParams(location.search).get('next') || '';
     if (next.charAt(0) !== '/' || next.indexOf('match.html') === -1) return;
+    // 30/11/2026 (audit parcours) : depuis une page match PAYANTE, le retour pointe vers l'abonnement
+    // (?next=/abonnement.html?...next=/match.html...). Ce n'est pas le match offert : le titre « compte
+    // gratuit, sans carte, analyse ouverte » contredisait le paiement. etapePaiement() prend la main.
+    if (/^\/(?:[a-z]{2}\/)?abonnement\.html(?:[?#]|$)/.test(next)) return;
     var poser = function (el, cle, texte) { if (!el) return; el.setAttribute('data-i18n', cle); el.textContent = t(cle, texte); };
     poser(document.querySelector('[data-i18n="auth.signup_h1"]'), 'auth.signup_h1_match', 'Ton analyse s’ouvre juste après.');
     poser(document.querySelector('[data-i18n="auth.signup_intro"]'), 'auth.signup_intro_match', 'Compte gratuit, sans carte bancaire. Email et mot de passe, puis tu reviens directement sur le match, analyse ouverte.');

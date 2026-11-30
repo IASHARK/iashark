@@ -400,7 +400,14 @@
     // [data-tg-evite] (06/11/2026) : un bloc entier a ne jamais couvrir, meme sans bouton dedans
     // (les tickets de la page Combines : cotes et paris des matchs).
     var st2=document.createElement('style');
+    // Telephone (audit du 30/11/2026 : la bulle et la barre du bas cachaient le 3e avantage de la page Pro,
+    // la liste des marches, l'apercu « Pourquoi ce pari ») : en rond seul des 520 px de large (l'icone ;
+    // le nom reste lu par le lecteur d'ecran via aria-label), un peu plus bas, et la page garde une marge
+    // en bas egale a la barre PLUS la bulle, pour que la fin du contenu ne passe jamais dessous.
+    document.documentElement.classList.add('ias-has-tg');
     st2.textContent='#ias-tg.ias-tg--mini{padding:7px}#ias-tg.ias-tg--mini>span:last-child{display:none}'
+      +'html.ias-has-tg body{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}'
+      +'@media(max-width:520px){#ias-tg{padding:7px;bottom:calc(84px + env(safe-area-inset-bottom))}#ias-tg>span:last-child{display:none}}'
       +'#ias-tg{transition:transform .12s ease,border-color .18s ease,opacity .16s ease,visibility 0s}'
       +'#ias-tg.ias-tg--cache{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility 0s linear .16s}'
       +'@media (prefers-reduced-motion:reduce){#ias-tg,#ias-tg.ias-tg--cache{transition:none}}';
@@ -478,7 +485,9 @@
     function eviter(){
       attente=false;
       var etat='entiere';
-      if(gene(zone(false)))etat=gene(zone(true))?'cachee':'rond';
+      var petit=window.matchMedia&&window.matchMedia('(max-width:520px)').matches;
+      if(petit)etat=gene(zone(true))?'cachee':'rond';
+      else if(gene(zone(false)))etat=gene(zone(true))?'cachee':'rond';
       // Bulle atteinte au clavier : elle reste (en rond), le focus ne se perd pas.
       if(etat==='cachee'&&document.activeElement===a)etat='rond';
       a.classList.toggle('ias-tg--mini',etat!=='entiere');

@@ -109,3 +109,60 @@ test('contrastes : gris des pages marches et conditions partenaires eclaircis (r
   assert.ok(ratio(gp, '#080c12') >= 4.5, 'conditions ' + gp);
   assert.doesNotMatch(m, /rgba\(74,101,128,0\.6\)/);
 });
+
+test('bouton Recharger : ne se coupe pas (flex:none, une seule ligne)', () => {
+  assert.match(R('app-client.js'), /b\.style\.cssText='flex:none;white-space:nowrap;/);
+});
+
+test('e-mails de cycle : la phrase « tous les matchs » ne promet plus un pari partout, dans les 7 langues', () => {
+  const vieux = [/Tous les matchs du jour : le pari retenu/, /Every match of the day: the pick/, /Todos los partidos del día: el pronóstico elegido/, /Todos os jogos do dia: o palpite escolhido/, /Alle Spiele des Tages: der gewählte Tipp/, /Tutte le partite del giorno: il pronostico scelto/];
+  for (const l of LANGS) {
+    const brut = R('emails/lifecycle/copy.' + l + '.json');
+    for (const v of vieux) assert.doesNotMatch(brut, v, l);
+  }
+  assert.match(R('emails/lifecycle/copy.fr.json'), /quand le modèle en retient un/);
+  assert.match(R('supabase/functions/_shared/lifecycle-email-bundle.generated.mjs'), /quand le mod(è|\\u00e8)le en retient un/);
+});
+
+test('page d annulation : la nouvelle phrase est dans le HTML de chaque version, plus l ancienne', () => {
+  const M = { '': 'fr', fr: 'fr', en: 'en', gb: 'en', za: 'en', es: 'es', mx: 'es-mx', pt: 'pt' };
+  for (const d of Object.keys(M)) {
+    const h = R((d ? d + '/' : '') + 'checkout-annule.html');
+    const t = dict(M[d]).checkout_pages.cancel_a2.replace(/&/g, '&amp;');
+    assert.ok(h.includes(t), d || 'racine');
+    assert.doesNotMatch(h, /le pari retenu, sa chance|the chosen bet, its|la apuesta elegida, su|a aposta escolhida, a sua/, d);
+  }
+});
+
+test('allemand et italien : plus de texte anglais pour cancel_a2 et tg_line', () => {
+  for (const l of ['de', 'it']) {
+    const d = dict(l);
+    assert.doesNotMatch(d.checkout_pages.cancel_a2, /Every day|the chosen bet/, l);
+    assert.doesNotMatch(d.contact.tg_line, /Any questions/, l);
+    assert.notEqual(d.contact.tg_line, dict('en').contact.tg_line, l);
+  }
+});
+
+test('404 : de l air au-dessus du titre dans les 8 copies', () => {
+  for (const f of ['404.html', 'fr/404.html', 'en/404.html', 'es/404.html', 'gb/404.html', 'mx/404.html', 'pt/404.html', 'za/404.html']) {
+    assert.match(R(f), /h1\{[^}]*margin-top:56px/, f);
+  }
+});
+
+test('parcours match payant -> inscription : le titre « compte gratuit, sans carte » ne s applique pas quand le retour mene a l abonnement', () => {
+  const src = R('auth-pages.js');
+  const debut = src.indexOf('function titreVenuDunMatch()');
+  const fin = src.indexOf('\n  }\n', debut) + 4;
+  const corps = src.slice(debut, fin);
+  const essai = (next) => {
+    const posees = [];
+    const loc = { pathname: '/fr/inscription.html', search: '?next=' + encodeURIComponent(next) };
+    const el = { setAttribute() {}, set textContent(v) { posees.push(v); } };
+    new Function('location', 'document', 't', 'URLSearchParams', corps + '\ntitreVenuDunMatch();')(loc, { querySelector: () => el }, (k, f) => f, URLSearchParams);
+    return posees.length;
+  };
+  assert.equal(essai('/fr/match.html?id=1570467'), 3, 'match offert : titre du match conserve');
+  assert.equal(essai('/fr/abonnement.html?duree=month&next=%2Ffr%2Fmatch.html%3Fid%3D1651632&etape=compte'), 0, 'retour vers l abonnement : aucun titre du match');
+  assert.equal(essai('/abonnement.html?duree=year&next=/match.html?id=1'), 0);
+  assert.match(src, /function etapePaiement\(\)/);
+});

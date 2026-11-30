@@ -14,7 +14,7 @@ if(!window.supabase||typeof window.supabase.createClient!=='function'){
     const d=document.createElement('div');d.id='iasharkPanneConnexion';d.setAttribute('role','alert');
     d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;background:#0b1e2c;color:#f4f7fa;border:1px solid #16d6f4;border-radius:12px;padding:12px 14px;font:600 14px/1.4 system-ui,sans-serif;display:flex;gap:12px;align-items:center;justify-content:space-between';
     const sp=document.createElement('span');sp.textContent=tx[0];
-    const b=document.createElement('button');b.type='button';b.textContent=tx[1];b.style.cssText='min-height:44px;min-width:44px;padding:0 14px;border-radius:9px;border:0;background:#16d6f4;color:#04121a;font:700 14px system-ui,sans-serif;cursor:pointer';
+    const b=document.createElement('button');b.type='button';b.textContent=tx[1];b.style.cssText='flex:none;white-space:nowrap;min-height:44px;min-width:44px;padding:0 14px;border-radius:9px;border:0;background:#16d6f4;color:#04121a;font:700 14px system-ui,sans-serif;cursor:pointer';
     b.onclick=function(){location.reload();};
     d.appendChild(sp);d.appendChild(b);(document.body||document.documentElement).appendChild(d);
   };

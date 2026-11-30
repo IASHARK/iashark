@@ -864,7 +864,7 @@ function appliquerMarche(){
   var prix=prixProMarche();
   if(prix){
     var hp=document.getElementById('heroPrice');
-    if(hp)hp.textContent=tf('home_app.hero_price_line','Essayer gratuitement · Pro à {price} par mois, sans engagement',{price:prix});
+    if(hp)hp.textContent=tf('home_app.hero_price_line','Compte gratuit · Pro à {price} par mois, sans engagement',{price:prix});
     var pp=document.getElementById('prixPro');
     if(pp)pp.textContent=prix;
   }

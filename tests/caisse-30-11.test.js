@@ -374,3 +374,18 @@ test("carte « Pro offert » : le nom Lolly Bet est ecrit en lettres a cote du l
   assert.match(src, /function carteProOffert\(\)\{[\s\S]*?<span class="po-nom">\$\{esc\(BK_NOMS\[bk\]\)\}<\/span>/);
   assert.equal(JSON.stringify({ lolly: "Lolly Bet" }), JSON.stringify({ lolly: (src.match(/const BK_NOMS=\{[^}]*'lolly':'([^']+)'/) || [])[1] }), "le nom lisible existe");
 });
+
+test("partenaires et accueil : plus d'« essai gratuit » (regles, conditions), « Compte gratuit » a la place de « Essayer gratuitement »", () => {
+  const essai = /essai gratuit|free trial|prueba gratuita|kostenlosen Testphase|prova gratuita|teste gratuito/i;
+  for (const l of ["fr", "en", "es", "es-mx", "de", "it", "pt"]) {
+    const d = JSON.parse(read("i18n/parts/partenaires." + l + ".json"));
+    const aff = d.affiliation;
+    assert.doesNotMatch(aff.rule_2, essai, l + " rule_2");
+    assert.doesNotMatch(aff.terms.a2_p1, essai, l + " a2_p1");
+    const home = JSON.parse(read("i18n/dict/" + l + ".json")).home_app.hero_price_line;
+    assert.doesNotMatch(home, /essayer|try it|pru[eé]balo|testen|provalo|experimenta/i, l + " : l'accueil n'invite plus a « essayer »");
+    assert.match(home, /\{price\}/, l);
+  }
+  for (const f of ["partenaires.html", "partenaires-conditions.html", "fr/partenaires.html", "fr/partenaires-conditions.html"]) assert.doesNotMatch(read(f), /essai gratuit/i, f);
+  for (const f of ["index.html", "fr/index.html"]) assert.doesNotMatch(read(f), /Essayer gratuitement/, f);
+});

@@ -352,3 +352,19 @@ test("e-mails de cycle de vie : TRIAL_DAYS vaut 0 par defaut (et meme avec un se
     assert.ok(prix && txt.includes("{{proWeekPrice}} "), l);
   }
 });
+
+test("CGV (9 versions + copies publiques) : plus d'exemple « du mois a l'annee », ni emoji, ni calculateur de mise ; remboursement d'un mois = resiliation a la main", () => {
+  const dirs = ["de", "en", "es", "fr", "gb", "it", "mx", "pt", "za"];
+  for (const d of dirs) {
+    const h = read("legal/" + d + "/cgv.html");
+    assert.doesNotMatch(h, /⚠/, d + " : aucun emoji");
+    assert.doesNotMatch(h, /calculateur de mise|stake calculator|calculadora de apuesta|calculadora de aposta|Einsatzrechner|calcolatore di puntata/i, d);
+    assert.doesNotMatch(h, /par exemple du mois|par exemple de l'année|zum Beispiel von (monatlich|jährlich)|por ejemplo, de (mensual|anual)|ad esempio da (mensile|annuale)|por exemplo, de (mensal|anual)/i, d + " : exemple annuel retire");
+    assert.match(h, /à la main|by hand|a mano|von Hand|à mão/, d + " : procedure manuelle de resiliation en cas de remboursement d'un mois");
+  }
+  for (const f of ["cgv.html", "fr/cgv.html", "en/cgv.html", "es/cgv.html", "gb/cgv.html", "mx/cgv.html", "pt/cgv.html", "za/cgv.html"]) {
+    const h = read(f);
+    assert.doesNotMatch(h, /⚠|calculateur de mise|stake calculator/, f);
+    assert.match(h, /à la main|by hand|a mano|à mão/, f);
+  }
+});

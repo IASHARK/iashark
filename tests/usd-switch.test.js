@@ -262,6 +262,6 @@ test("e-mails de cycle de vie apres la bascule : fuseau connu, devise USD, jamai
   const bundle = require(path.join(ROOT, "lib/lifecycle-email-build.js")).loadBundle();
   bundle.markets = marketsSubset(SWITCHED);
   const mail = L.renderLifecycleEmail(bundle, "pro_features", "en", {}, { unsubscribeUrl: "https://iashark.com/en/desinscription-email.html#t=x", now: new Date("2026-09-19T10:00:00Z") });
-  assert.match(mail.text, /Prices on the English \(International\) version of the site: \$4\.99 per week or \$19\.99 per month\./);
+  assert.match(mail.text, /Prices on the English \(International\) version of the site: \$4\.99 for 7 days \(one-time payment, no renewal\) or \$19\.99 per month/);
   assert.doesNotMatch(mail.text + mail.html, /€|US\$|per year|null|undefined/);
 });

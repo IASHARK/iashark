@@ -39,6 +39,8 @@ export default async (request: Request, context?: { waitUntil?: (p: Promise<unkn
   let r;
   try {
     const u = new URL(request.url);
+    // La redirection est calculee AVANT le comptage : meme si le comptage echoue, le visiteur part chez Lolly.
+    r = goResponse(u.pathname);
     const h = request.headers;
     const ev = evenementClic(u.pathname, h.get("user-agent"), {
       method: request.method,
@@ -57,9 +59,8 @@ export default async (request: Request, context?: { waitUntil?: (p: Promise<unkn
     }
     const jeton = jetonClic(u.pathname, u.searchParams.get("c"));
     if (jeton) await noterClic(jeton);
-    r = goResponse(u.pathname);
   } catch (_e) {
-    r = goResponse("/");
+    if (!r) r = goResponse("/");
   }
   return new Response(null, { status: r.status, headers: r.headers });
 };

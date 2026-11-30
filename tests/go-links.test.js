@@ -327,12 +327,32 @@ test("page match : ligne partenaire pour les visiteurs sans compte (30/11/2026)"
   const auth = src.slice(src.indexOf("function renderAuthWall"), src.indexOf("function renderApercu"));
   assert.ok(auth.indexOf("paint(vm,secs") < auth.indexOf("ajouterLigneLollyVisiteur(raw,'offre')"));
   assert.match(auth, /match_avis_unlock/);
+  // Mur Pro : aucun lien bookmaker (decision du 12/11/2026), la ligne n'y est PAS appelee.
   const pro = src.slice(src.indexOf("function renderProWall"), src.indexOf("function renderAuthWall"));
-  assert.ok(pro.indexOf("paint(vm,secs") < pro.indexOf("ajouterLigneLollyVisiteur(pub,'prooffert')"));
+  assert.doesNotMatch(pro, /ajouterLigneLollyVisiteur/);
   assert.ok(pro.indexOf("['offre',") < pro.indexOf("['prooffert',"));
   // Aucun texte d'offre ni promesse dans la ligne ; style discret (une ligne, cible tactile 44 px).
   assert.doesNotMatch(fn, /rembours|offert|bonus|gagn|100 €|meilleure cote/i);
   assert.match(css, /\.bk-ligne a\{[^}]*min-height:44px/);
   // Le ticket du pari passe aussi par le suivi de visite.
   assert.match(src, /window\.IasharkGoSuivi\?window\.IasharkGoSuivi\.lien\(url,slip\):url/);
+});
+
+test("go : vrais navigateurs integres d'applis et telephone CUBOT = humains (30/11)", async () => {
+  const { raisonRobot } = await import("../netlify/edge-functions/lib/go-links.mjs");
+  const UAS = {
+    telegram_android: "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 Telegram-Android/10.6.0",
+    tiktok: "Mozilla/5.0 (Linux; Android 12; SM-A525F Build/SP1A.210812.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 musical_ly_30.5.0 JsSdk/2.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/30.5.0 BytedanceWebview/d8a21c6",
+    twitter_android: "Mozilla/5.0 (Linux; Android 13; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 TwitterAndroid",
+    facebook_ios: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/440.0.0.0.0;FBBV/1;FBDV/iPhone14,2;FBMD/iPhone;FBSN/iOS;FBSV/17.1;FBSS/3;FBID/phone;FBLC/fr_FR;FBOP/5]",
+    instagram: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 320.0.0.12.108 (iPhone14,2; iOS 17_1; fr_FR; fr; scale=3.00; 1170x2532; 123456789)",
+    duckduckgo: "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 DuckDuckGo/5",
+    cubot: "Mozilla/5.0 (Linux; Android 12; CUBOT P50 Build/SP1A.210812.016) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    cubot_x: "Mozilla/5.0 (Linux; Android 11; CUBOT_X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36",
+  };
+  for (const [nom, ua] of Object.entries(UAS)) assert.strictEqual(raisonRobot(ua, NAV), null, nom);
+  // Leurs robots restent attrapes.
+  for (const ua of ["Mozilla/5.0 (compatible; YandexBot/3.0)", "Baiduspider/2.0", "DuckDuckBot/1.1", "Mozilla/5.0 (Linux; Android 6.0.1; CUBOT P50) Googlebot/2.1"]) {
+    assert.strictEqual(raisonRobot(ua, NAV), "ua", ua);
+  }
 });

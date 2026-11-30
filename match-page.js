@@ -484,6 +484,8 @@ function boutonParieurHtml(match,moment,pro){
 // sous le pari, donc seulement pour les comptes connectes). Une seule ligne discrete, « notre partenaire
 // Lolly Bet » ecrit en entier, 18+, qui mene a /go/lolly/site. Posee APRES le cadenas (et l'offre Pro
 // offert) : ni le cadenas ni le bouton d'inscription ne bougent. Aucun texte d'offre, aucune cote.
+// Seulement sur le mur du MATCH OFFERT sans compte : le 12/11/2026 Clement a retire tout lien bookmaker du mur Pro
+// (renderProWall), il n'y revient pas.
 // Rien si le match est fini ou si le bloc complet (.bk-cta) est deja a l'ecran.
 function ajouterLigneLollyVisiteur(raw,apres){
   try{
@@ -1554,7 +1556,6 @@ function renderProWall(raw,ctx){
   // En francais seulement (controle de l'avocat du diable du 04/10, point 4), et seulement si
   // ce match a un panneau pour Pro (nb_marches).
   paint(vm,secs,{sansStats:true,panneau:MS&&estFr()&&n(pub.nb_marches)>0?{html:MS.panneauFlou(pub.nb_marches,''),flou:true,fab:false}:null});
-  ajouterLigneLollyVisiteur(pub,'prooffert');
   const box=document.getElementById('offreMatch');
   if(window.IasharkOffrePro&&box)IasharkOffrePro.mount(box,{mode:'vitrine',contexte:'match',next:cheminMatch(raw),connecte:!!(ctx&&ctx.session),sousTitre:enTeteOffre(pub),suivi:'match_gate_unlock',contenus,nbMarches:n(pub.nb_marches),pari:etatAnalyse(pub)!=='none',sortie:sortieGratuite(raw,listeDuJour)});
 }

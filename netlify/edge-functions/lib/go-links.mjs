@@ -67,8 +67,7 @@ export function jetonClic(pathname, c) {
 // « click » dans funnel_events par passage sur /go/<site>/<source>, d'ou qu'il vienne (site, X,
 // Telegram, e-mail). Aucune donnee personnelle : ni adresse IP, ni compte.
 //
-// Comptage propre (30/11/2026, audit Lolly : 3 565 clics, 220 visites vues par Lolly, dont 3 260 depuis X,
-// surtout des robots et des apercus de lien) : les robots et apercus sont MARQUES bot:true (jamais
+// Comptage propre (30/11/2026) : les robots et apercus sont MARQUES bot:true (jamais
 // supprimes, pour pouvoir recompter) avec la raison dans bot_raison :
 //   ua        : user-agent d'un robot, d'un apercu de lien ou d'un outil (Twitterbot, facebookexternalhit,
 //               TelegramBot, Slackbot, Discordbot, WhatsApp, LinkedInBot, Googlebot, Bingbot...) ;
@@ -87,7 +86,7 @@ const ROBOT = new RegExp([
   "curl", "wget", "python", "headless", "lighthouse", "pagespeed", "inspectiontool", "feedfetcher", "go-http", "okhttp", "axios",
   "node-fetch", "undici", "java/", "libwww", "scrapy", "postman", "httpclient", "http-client", "guzzle", "metainspector",
   "googlebot", "google-", "googleother", "adsbot", "mediapartners", "apis-google", "storebot", "bingbot", "bingpreview", "msnbot",
-  "yandex", "baidu", "duckduck", "ahrefs", "semrush", "mj12", "qwantify", "ia_archiver",
+  "ahrefs", "semrush", "mj12", "qwantify", "ia_archiver",
 ].join("|"), "i");
 const SOURCES_SUIVIES = { site: 1, x: 1, telegram: 1, email: 1 };
 // Emplacements connus (valeur de ?e=) ; autre valeur => « autre ». Sans ?e= : la source (x, telegram, email) ou « site ».
@@ -102,7 +101,8 @@ const VISITE = /^v_[a-z0-9_]{6,40}$/;
 export function raisonRobot(userAgent, opts) {
   const ua = String(userAgent || "");
   if (!ua) return "ua_vide";
-  if (ROBOT.test(ua)) return "ua";
+  // Les telephones CUBOT contiennent « bot » dans leur nom : on l'enleve avant le test.
+  if (ROBOT.test(ua.replace(/cubot/gi, ""))) return "ua";
   if (opts) {
     if (String(opts.method || "").toUpperCase() === "HEAD") return "head";
     if ("accept" in opts && !/text\/html/i.test(String(opts.accept || ""))) return "accept";

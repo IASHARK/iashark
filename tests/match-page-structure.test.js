@@ -82,12 +82,12 @@ test("la page match assemble les sections dans l'ordre demande",()=>{
   // Sommaire : une puce par theme (blocs d'un meme theme sous la puce de leur premiere section).
   const groupes=JSON.parse(js.match(/const GROUPES_NAV=(\{[^}]*\});/)[1].replace(/'/g,'"').replace(/(\w+):/g,'"$1":'));
   assert.deepEqual(groupes,{modele:'sim',scenario:'film',forme:'equipes',classement:'equipes',comparatif:'equipes',compos:'equipes',buteurs:'joueurs'});
-  dansLOrdre(rendu,["MS.sections(c)","par.modele=[modeleCarte(vm,dit)","par.buteurs=[marchesJoueursCarte(vm,dit)","par.questions=[faqCarte(vm)","ORDRE_PAGE.forEach","paint(vm,secs,{panneau,sticky:signalSticky(vm)})"],"blocs remis apres les sections (registre rempli)");
+  dansLOrdre(rendu,["MS.sections(c)","par.modele=[modeleCarte(vm,dit)","par.buteurs=[marchesJoueursCarte(vm,dit)","par.questions=[faqCarte(vm)","ORDRE_PAGE.forEach","paint(vm,secs,{panneau,sticky:signalSticky(vm),pick,duel:duelB(vm,false)})"],"blocs remis apres les sections (registre rempli)");
   // Match bloque : le composant de paiement juste sous l'en-tete, l'apercu flou dessous.
   // Apercu HONNETE (controle UX du 04/10, tour 2) : seulement ce que le visiteur aura (pro_sections).
   dansLOrdre(blocDe("function renderProWall(raw,ctx)","function renderAuthWall"),["['offre',","MS.apercuFlou({contenus,pari:","['apercu',ap","IasharkOffrePro.mount(box"],"mur Pro");
-  // 21/10/2026 : le pari offert (carteAppel, servi par match-data) en tete, puis la demande de compte.
-  dansLOrdre(blocDe("function renderAuthWall(raw,appel)","function renderApercu"),["['appel',pari","['offre',carte","MS.apercuFlou({offert:true,contenus,pari","['apercu',ap"],"match offert sans compte");
+  // 30/11/2026 (haut de page, proposition B) : le pari offert (servi par match-data) est dans l'en-tete (anneau, pari, cote), puis la demande de compte.
+  dansLOrdre(blocDe("function renderAuthWall(raw,appel)","function renderApercu"),["pickB({chance:donnees","['offre',carte","MS.apercuFlou({offert:true,contenus,pari","['apercu',ap","paint(vm,secs,{sansStats:true,pick,duel:duelB(vm,true)})"],"match offert sans compte");
   assert.match(js,/hero\(viewModel\(raw\),\{sansStats:true\}\)/,"apercu de chargement sans stats non plus");
   // 04/10/2026, soir : la barre du pari (signalSticky) revient, dans le sommaire collant, vue complete seulement.
   for(const parti of ["rappelCta","analyseVisiteur","ctaBar","bindCtaBar"])assert.doesNotMatch(js,new RegExp("function\\s+"+parti+"\\s*\\("),parti+" reintroduit");
@@ -422,7 +422,7 @@ test("mur Pro : un seul panneau, apercu factice sans aucune donnee, bouton ambre
   assert.match(mur,/IasharkOffrePro\.mount\(box,\{mode:'vitrine',contexte:'match',next:cheminMatch\(raw\)/);
   assert.doesNotMatch(js,/\d+[,.]\d\d\s?€|€\s?\d|£|MX\$|\bR\s?\d/,"aucun prix ecrit en dur");
   const auth=blocDe("function renderAuthWall(raw)","function renderApercu");
-  assert.doesNotMatch(auth,/IasharkOffrePro|proOffer|IASHARK_MARKET|price/,"le match offert n'affiche jamais de prix");
+  assert.doesNotMatch(auth,/IasharkOffrePro|proOffer|IASHARK_MARKET|price/,"le mur du match offert ne lit aucun prix lui-meme (la ligne Pro vient de ligneProB, source des prix)");
   assert.doesNotMatch(js+read("assets/offre-pro.css"),/mgate-cta|#fbbf24|--amber\)/,"bouton ambre retire");
   const MS=require("../lib/match-sections.js");
   const ap=MS.apercuFlou();

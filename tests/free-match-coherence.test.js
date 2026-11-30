@@ -37,7 +37,12 @@ test("match offert : le panneau « compte gratuit » ne montre aucun prix, le mu
   assert.ok(auth.length > 500 && mur.length > 500);
   // 21/10/2026 : une seule ligne texte vers Pro (essai, sans prix) sous la demande de compte.
   assert.doesNotMatch(auth, /prix|price|proOffer|IASHARK_MARKET|IasharkOffrePro/, "prix ou offre dans le panneau du match offert");
-  assert.equal((auth.match(/abonnement\.html/g) || []).length, 1, "une seule ligne vers Pro, sans prix");
+  // 30/11/2026 (haut de page, proposition B) : la ligne Pro « dès <prix> » est posee dans l'en-tete par ligneProB ; le prix
+  // est lu dans IASHARK_MARKET.proOffer par prixAPartir (jamais ecrit en dur) et le mur ne lit aucun prix lui-meme.
+  assert.equal((auth.match(/ligneProB\(/g) || []).length, 1, "une seule ligne vers Pro");
+  const ligne = js.slice(js.indexOf("function prixAPartir()"), js.indexOf("// Duel en chiffres"));
+  assert.match(ligne, /IASHARK_MARKET[\s\S]*proOffer/, "prix lu dans la source des prix");
+  assert.equal((ligne.match(/abonnement\.html/g) || []).length, 1, "un seul lien vers l'abonnement");
   assert.match(mur, /IasharkOffrePro\.mount\(box,\{mode:'vitrine',contexte:'match'/);
   assert.match(js, /if\(isFree&&!ctx\.session\)\{\n\s*\/\/ Le pari du match offert[\s\S]{0,700}renderAuthWall\(raw,appel\);return;/, "match offert -> carte compte gratuit, jamais le mur Pro");
   assert.match(js, /if\(!isFree&&!vuePro\)\{renderProWall\(raw,ctx\);return;\}/, "match non offert, termine ou non -> mur Pro (15/11/2026)");

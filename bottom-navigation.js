@@ -178,7 +178,7 @@
   var seg = (location.pathname.split('/')[1] || '').toLowerCase();
   var DIRS = ['fr','en','gb','es','de','it','pt','mx','za'];
   var dir = DIRS.indexOf(seg) === -1 ? 'fr' : seg;
-  var EUR = ['19,95 €','9,95 €','5 €'];
+  var EUR = ['14,99 €','9,95 €','5 €'];
   var PRIX = { fr:EUR, es:EUR, de:EUR, it:EUR, pt:EUR, en:['$19.99','$9.95','$5'], gb:['£14.99','£9.95','£5'] };
   var LIGNE = {
     fr:'Pro à {new} le premier mois au lieu de {old} avec le code {code}, jusqu’à 20h45',
@@ -288,7 +288,7 @@
   var FIN = Date.UTC(2026, 8, 25, 18, 45, 0);
   if (Date.now() >= FIN) return;
   var seg = (location.pathname.split('/')[1] || '').toLowerCase();
-  // Les versions es/de/it/pt sont en euros (marche fr, 19,95 EUR) ; en = USD,
+  // Les versions es/de/it/pt sont en euros (marche fr, 14,99 EUR depuis le 25/10/2026 ; bande expiree le 25/09, code mort) ; en = USD,
   // gb = GBP. BLEUS retire 10 EUR / 10,04 USD / 5,04 GBP : 9,95 partout.
   var L = {
     fr: { b:'Pro à <strong>9,95 €</strong> le premier mois avec le code <strong>BLEUS</strong>', f:'Fin dans', c:'En profiter', x:'Fermer', r:'Offre Pro' },

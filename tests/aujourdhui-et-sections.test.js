@@ -110,11 +110,11 @@ test("Copier le ticket : match annule ou reporte nomme, ligne « Sans ce match �
 // Essai : OUVERT depuis la decision de Clement du 04/10, 16 h (« on le garde et on l'affiche »),
 // CGV du 04/10/2026 a l'appui ; ecrit seulement si le serveur l'accorde sur le mois.
 // 04/10/2026, 18 h : migration 0050 et fonction tickets-du-jour deployees -> tickets OUVERTS.
-test("interrupteurs : essai ouvert (si le serveur l'accorde), tickets ouverts ; bloc « Aujourd'hui » seulement ouvert ET marche francais", () => {
-  assert.equal(OP.OUVERT.essai, true);
+test("interrupteurs : essai FERME (supprime le 30/11/2026), tickets ouverts ; bloc « Aujourd'hui » seulement ouvert ET marche francais", () => {
+  assert.equal(OP.OUVERT.essai, false);
   assert.equal(OP.OUVERT.tickets, true);
   OP.OUVERT.tickets = false;
-  assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 7);
+  assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 0, "meme si un serveur annoncait encore un essai, rien n'est ecrit");
   assert.equal(OP.essaiOuvert({ trial_days: 0, trial_intervals: [] }), 0, "le serveur ne l'accorde pas : rien d'ecrit");
   assert.equal(AJ.enLigne({}), false, "interrupteur ferme : rien");
   assert.equal(AJ.enLigne({ ouvert: true }), true);

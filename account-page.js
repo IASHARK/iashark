@@ -350,8 +350,8 @@
           + (abo && ['active', 'trialing'].indexOf(abo.status) !== -1 && !abo.cancel_at_period_end && plusieursDureesOuvertes() ? boutonSecondaire('changerDuree', tr('compte_page.change_interval_cta', 'Changer de durée')) : '')
           // Resiliation en ligne visible et nommee comme telle (Code de la
           // consommation L215-1-1, decret 2023-417 : fonctionnalite « resilier
-          // votre contrat » directement accessible). Elle ouvre le meme espace
-          // securise Stripe, ou l'annulation se confirme.
+          // votre contrat » directement accessible). UN clic + une confirmation :
+          // fonction cancel-subscription (plus de detour par le portail Stripe).
           + (abo && ['active', 'trialing', 'past_due', 'unpaid'].indexOf(abo.status) !== -1 && !abo.cancel_at_period_end ? boutonSecondaire('resilier', tr('compte_page.cancel_subscription_cta', 'Résilier mon abonnement')) : '')
           + '</div>'
           + (abo ? '<p class="mt-3 text-[12.5px] leading-relaxed text-soft">' + tr('compte_page.billing_portal_note', 'Moyen de paiement, factures et résiliation se gèrent dans l’espace sécurisé de notre prestataire de paiement.') + ' ' + tr('compte_page.change_interval_note', 'Passer à une durée plus longue prend effet tout de suite, au prorata ; passer à une durée plus courte prend effet à la fin de la période déjà payée. Le montant et la date d’effet sont affichés avant confirmation.') + '</p>' : '')
@@ -805,7 +805,7 @@
     }
     if ($('portail')) $('portail').addEventListener('click', function () { facturation('create-portal-session', $('portail')); });
     if ($('changerDuree')) $('changerDuree').addEventListener('click', function () { facturation('create-portal-session', $('changerDuree'), { flow: 'change_interval' }); });
-    if ($('resilier')) $('resilier').addEventListener('click', function () { facturation('create-portal-session', $('resilier')); });
+    if ($('resilier')) $('resilier').addEventListener('click', function () { resilier($('resilier')); });
     if ($('exporter')) $('exporter').addEventListener('click', exporter);
     if ($('refusSuivi')) $('refusSuivi').addEventListener('click', basculerSuivi);
     racine.querySelectorAll('[data-fav-ligue]').forEach(function (b) {
@@ -986,6 +986,45 @@
         });
       }
     });
+  }
+
+  /* Resiliation en UN clic (30/11/2026, audit : « resiliation en trois clics » passait par le portail Stripe).
+     Un bouton, une confirmation, la fonction cancel-subscription programme la fin a la prochaine echeance :
+     l'acces Pro reste jusqu'a cette date, aucun nouveau prelevement. Le message dit la date reelle renvoyee par
+     le serveur ; l'e-mail de confirmation n'est annonce que s'il est vraiment parti (email_sent). */
+  async function resilier(bouton) {
+    var ok = window.confirm(tr('compte_page.cancel_confirm', 'Résilier ton abonnement ? Tu gardes l’accès Pro jusqu’à la fin de la période déjà payée, sans nouveau prélèvement.'));
+    if (!ok) return;
+    var relacher = occuper(bouton, tr('compte_page.cancel_working', 'Résiliation…'));
+    retour('msgFacturation', '');
+    try {
+      var s = await sb.auth.getSession();
+      var token = s.data.session && s.data.session.access_token;
+      var r = await fetch(window.IasharkApp.url + '/functions/v1/cancel-subscription', {
+        method: 'POST',
+        headers: { apikey: window.IasharkApp.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', 'x-iashark-locale': (window.I18N && window.I18N.locale) || 'fr' },
+        body: '{}'
+      });
+      var j = await r.json();
+      var fin = j && j.ends_at ? date(j.ends_at) : null;
+      if (j && j.processed === true) {
+        var m = fin ? tr('compte_page.cancel_done', 'Résiliation enregistrée. Tu gardes l’accès Pro jusqu’au {date}, sans nouveau prélèvement.').replace('{date}', fin)
+          : tr('compte_page.cancel_done_nodate', 'Résiliation enregistrée. Tu gardes l’accès Pro jusqu’à la fin de la période payée, sans nouveau prélèvement.');
+        if (j.email_sent) m += ' ' + tr('compte_page.cancel_mail_sent', 'Un e-mail de confirmation t’a été envoyé.');
+        retour('msgFacturation', m, 'success');
+        bouton.hidden = true;
+        return;
+      }
+      relacher();
+      if (j && j.code === 'one_time_pass') {
+        retour('msgFacturation', tr('compte_page.cancel_pass', 'Ton pass semaine s’arrête tout seul le {date} : rien à résilier, rien ne sera renouvelé.').replace('{date}', fin || '—'), 'success');
+        return;
+      }
+      retour('msgFacturation', tr('compte_page.cancel_error', 'La résiliation n’a pas pu être enregistrée. Réessaie, ou écris-nous à contact@iashark.com.'), 'error');
+    } catch (e) {
+      relacher();
+      retour('msgFacturation', tr('compte_page.cancel_error', 'La résiliation n’a pas pu être enregistrée. Réessaie, ou écris-nous à contact@iashark.com.'), 'error');
+    }
   }
 
   async function facturation(fonction, bouton, options) {

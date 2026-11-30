@@ -55,9 +55,10 @@
 
 <!-- PAGE DE VENTE COURTE (12/11/2026, Clement : « la raccourcir encore » ; avis ChatGPT section 3).
      Constat : au telephone la page faisait 6 ecrans et le prix arrivait au 4e. Maintenant, dans
-     l'ordre : le titre et une ligne ; « Pro offert 1 mois » (la meme carte que le cadenas du match,
-     Lolly Bet, notre partenaire) ; le Pro par abonnement (LE composant de paiement, lib/offre-pro.js,
-     jamais un prix ecrit ici) ; deux liens (un exemple d'analyse, l'analyse gratuite du jour).
+     l'ordre : le titre et une ligne ; la preuve de la veille ; l'offre Pro (LE composant de paiement,
+     lib/offre-pro.js, jamais un prix ecrit ici) ; deux liens (un exemple d'analyse, l'analyse gratuite du jour).
+     30/11/2026 : UNE SEULE offre sur la page. « Pro offert 1 mois » (Lolly Bet) n'est plus ici : elle vit
+     sur /lolly.html (parcours en 3 etapes).
      Retires : le comparatif, le catalogue, « Comment ca marche », le bouton intermediaire, les questions.
      Branchement : lib/pro-vente.js. -->
 <div id="proVente" class="pv">
@@ -65,23 +66,17 @@
   <section class="pv-hero" aria-labelledby="pvTitre">
     <h1 id="pvTitre" class="pv-h1" data-i18n="pro_vente.short_title">Every analysis of the day with IASHARK Pro</h1>
     <p class="pv-lead" data-i18n="pro_vente.short_sub">The picks, their probabilities and the reasons behind each choice.</p>
-    <p class="preuve-hier preuve-hier--pro" data-preuve-hier hidden></p>
   </section>
 
   <div class="pv-acces">
-    <!-- « Pro offert 1 mois » : memes textes (match_page.pro_offert_*) et meme carte (.po-*) que le
-         cadenas de la page match. Le logo du partenaire est pose par lib/pro-vente.js. -->
-    <div class="po-carte" data-pv-offert>
-      <p class="po-titre" data-i18n="match_page.pro_offert_title">1 month of Pro free</p>
-      <p class="po-txt" data-pv-offert-txt>Inscris-toi chez Lolly Bet, notre partenaire, avec notre lien</p>
-      <a class="po-btn" href="/za/lolly.html#pro-offert" data-track="lolly_pro_offert_pro" data-track-kind="lolly_pro_offert_pro"><span data-i18n="match_page.pro_offert_cta">Get my free Pro month</span><span aria-hidden="true">→</span></a>
-    </div>
-
     <section class="pv-offre" id="offre" aria-label="Pro offer" data-i18n-attr="aria-label:pro_vente.offer_aria">
       <!-- LE composant de paiement (lib/offre-pro.js, mode vitrine) : durees et prix du
            marche (config/markets.json), un bouton, comment on paie. Repli sans JS : un
            lien vers la page abonnement, aucun prix ecrit ici. -->
-      <div id="offrePro"><section class="op op--vitrine"><h2 class="op-title" data-i18n="offre_pro.title_sub">Pro by subscription</h2><a class="mu-shimmer op-cta" href="/za/abonnement.html" data-i18n="pro_vente.offer_fallback_cta">See prices</a></section></div>
+      <!-- La preuve JUSTE AU-DESSUS du bouton (30/11/2026) : « Hier, publies avant les matchs : X gagnes, Y perdus »
+           (preuves/bilan-hier.json, lib/preuve-hier.js). Cachee tant qu'il n'y a pas de bilan de la veille. -->
+      <p class="preuve-hier preuve-hier--pro" data-preuve-hier hidden></p>
+      <div id="offrePro"><section class="op op--vitrine"><h2 class="op-title" data-i18n="offre_pro.title_sub">Choose your Pro access</h2><a class="mu-shimmer op-cta" href="/za/abonnement.html" data-i18n="pro_vente.offer_fallback_cta">See prices</a></section></div>
     </section>
   </div>
 

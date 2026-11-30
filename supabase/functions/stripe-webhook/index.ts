@@ -4,6 +4,15 @@ import Stripe from "npm:stripe@17";
 // la carte a deja servi), commission de 40 % a chaque facture payee, reprise
 // sur remboursement ou contestation. Jamais bloquant pour l'abonnement.
 import { recordCardAndGuardTrial, recordCommission, reverseCommission } from "./affiliation-hooks.ts";
+// Pass semaine (30/11/2026) : paiement unique, acces Pro 7 jours (voir _shared/pass-semaine.ts).
+import { autrePassEnCours, passIsRunning, passRowFromSession } from "../_shared/pass-semaine.ts";
+import type { CheckoutSessionLike } from "../_shared/pass-semaine.ts";
+// Identifiant d'un objet Stripe qui peut etre une chaine ou un objet developpe.
+function idOf(v: unknown): string | null {
+  if (typeof v === "string" && v) return v;
+  if (v && typeof v === "object" && typeof (v as { id?: unknown }).id === "string") return (v as { id: string }).id;
+  return null;
+}
 
 // Webhook de paiement — MASTER V2.1 §3.2/§23. DÉSACTIVÉ PAR DÉFAUT via
 // PAYMENT_PROVIDER (architecture agnostique du prestataire final - le choix
@@ -353,7 +362,10 @@ Deno.serve(async (req: Request) => {
 
     // users.plan reflete l'etat reel de l'abonnement - jamais mis a jour
     // par le client (voir compte.html, aucune ecriture directe).
-    const newPlan = !unpaidAfterTrial(sub, status) && grantsProAccess(status, periodEnd, billing.billing_interval) ? "pro" : "free";
+    // Un pass semaine en cours (paiement unique) garde le Pro meme si un ancien abonnement vient de s'arreter.
+    const { data: passes } = await supabase.from("subscriptions").select("stripe_subscription_id,status,current_period_end").eq("user_id", userId).eq("status", "active");
+    const passEnCours = (passes || []).some((r: { stripe_subscription_id: string; status: string; current_period_end: string | null }) => passIsRunning(r, Date.now()));
+    const newPlan = passEnCours || (!unpaidAfterTrial(sub, status) && grantsProAccess(status, periodEnd, billing.billing_interval)) ? "pro" : "free";
     const { data: updated, error: planError } = await supabase
       .from("users")
       .update({ plan: newPlan })
@@ -373,11 +385,61 @@ Deno.serve(async (req: Request) => {
     console.log("[stripe-webhook] abonnement " + sub.id + " -> statut " + status + ", plan " + newPlan + " applique.");
     return userId;
   }
+  // Pass semaine : paiement unique PAYE -> une ligne « pi_... » dans subscriptions (7 jours) et plan « pro »
+  // si le compte etait « free ». Idempotent : la cle est le PaymentIntent (upsert) ; un compte deja pro ou
+  // famille n'est pas touche. La fin est posee par la tache planifiee expire_week_passes (migration 0079).
+  async function applyPass(session: Stripe.Checkout.Session, userId: string): Promise<boolean> {
+    let priceId: string | null = null;
+    try {
+      const items = await stripe.checkout.sessions.listLineItems(session.id, { limit: 1 });
+      priceId = items.data[0]?.price?.id || null;
+    } catch (e) {
+      console.error("[stripe-webhook] lignes de la session " + session.id + " illisibles (price_id laisse vide) :", (e as Error).message);
+    }
+    const row = passRowFromSession(session as unknown as CheckoutSessionLike, userId, priceId, Date.now());
+    if (!row) return false;
+    // 2e pass paye en double (deux onglets Checkout payes) : un pass est deja en cours sur ce compte, le nouveau
+    // paiement est REMBOURSE (cle d'idempotence = PaymentIntent : un rejeu ne rembourse pas deux fois) et
+    // aucune ligne n'est ecrite.
+    const { data: existants } = await supabase.from("subscriptions").select("stripe_subscription_id,status,current_period_end").eq("user_id", userId).eq("status", "active");
+    if (autrePassEnCours(existants, row.stripe_subscription_id, Date.now())) {
+      await stripe.refunds.create({ payment_intent: row.stripe_subscription_id, reason: "duplicate" }, { idempotencyKey: "refund-pass-double-" + row.stripe_subscription_id });
+      console.error("[stripe-webhook] pass " + row.stripe_subscription_id + " paye en double pour le compte " + userId + " : rembourse, aucun acces ajoute.");
+      return false;
+    }
+    const { error: subError } = await supabase.from("subscriptions").upsert(row, { onConflict: "stripe_subscription_id" });
+    if (subError) throw new Error("ecriture subscriptions (pass) : " + subError.message);
+    const { data: me } = await supabase.from("users").select("plan").eq("id", userId).maybeSingle();
+    if (!me) {
+      const { data: authUser } = await supabase.auth.admin.getUserById(userId);
+      const { error: insertError } = await supabase.from("users").insert({ id: userId, email: authUser?.user?.email ?? null, plan: "pro" });
+      if (insertError) throw new Error("creation ligne users manquante: " + insertError.message);
+    } else if (me.plan === "free") {
+      const { error: planError } = await supabase.from("users").update({ plan: "pro" }).eq("id", userId);
+      if (planError) throw new Error("mise a jour users.plan (pass) : " + planError.message);
+    }
+    console.log("[stripe-webhook] pass semaine " + row.stripe_subscription_id + " ouvert jusqu'au " + row.current_period_end + ".");
+    return true;
+  }
+  // Remboursement TOTAL d'un pass (garantie de 14 jours) : l'acces s'arrete tout de suite.
+  async function endPassOnRefund(paymentIntentId: string): Promise<void> {
+    const { data: rows } = await supabase.from("subscriptions").select("user_id").eq("stripe_subscription_id", paymentIntentId).eq("status", "active");
+    const uid = rows && rows[0]?.user_id;
+    if (!uid) return;
+    const { error } = await supabase.from("subscriptions").update({ status: "canceled" }).eq("stripe_subscription_id", paymentIntentId);
+    if (error) throw new Error("fin du pass rembourse : " + error.message);
+    const { data: others } = await supabase.from("subscriptions").select("stripe_subscription_id").eq("user_id", uid).in("status", ["active", "trialing"]).limit(1);
+    if (!others || others.length === 0) {
+      await supabase.from("users").update({ plan: "free" }).eq("id", uid).eq("plan", "pro").neq("role", "admin");
+    }
+    console.log("[stripe-webhook] pass " + paymentIntentId + " rembourse : acces Pro termine.");
+  }
   const hooks = { stripe, supabase };
 
   try {
     switch (event.type) {
-      case "checkout.session.completed": {
+      case "checkout.session.completed":
+      case "checkout.session.async_payment_succeeded": {
         const session = event.data.object as Stripe.Checkout.Session;
         const userId = session.client_reference_id;
         const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
@@ -386,6 +448,13 @@ Deno.serve(async (req: Request) => {
           break;
         }
         await supabase.from("billing_customers").upsert({ user_id: userId, stripe_customer_id: customerId }, { onConflict: "user_id" });
+        // Paiement unique (pass semaine) : pas d'abonnement a relire, l'acces est ouvert ici.
+        if (session.mode === "payment") {
+          // Pas d'e-mail de confirmation maison pour un pass (le gabarit lit un abonnement) : le recu
+          // Stripe (invoice_creation) fait foi.
+          await applyPass(session, userId);
+          break;
+        }
         // Repli : si l'evenement d'abonnement est deja arrive/reparti avant
         // que ce mapping existe (bug n°1), on rattrape ici en recuperant
         // directement l'abonnement associe a la session.
@@ -445,6 +514,9 @@ Deno.serve(async (req: Request) => {
         const charge = isDispute ? (await stripe.charges.retrieve(chargeId)) as unknown as Record<string, unknown> : obj;
         const refs = (charge.refunds as { data?: { id?: string }[] } | undefined)?.data || [];
         const refId = isDispute ? String(obj.id) : (refs[0]?.id || event.id);
+        // Pass semaine rembourse en totalite : l'acces s'arrete (garantie de 14 jours).
+        const piId = idOf(charge.payment_intent);
+        if (piId && (isDispute || charge.refunded === true)) await endPassOnRefund(piId);
         await reverseCommission(hooks, charge, isDispute ? "dispute" : "refund", refId);
         break;
       }

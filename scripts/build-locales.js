@@ -557,9 +557,15 @@ function checkoutPriceTable(cfg) {
       // (config/markets.json#<marche>.stripePriceIds.<duree>, pas un secret :
       // inutilisable sans la cle Stripe). Dernier recours de la resolution,
       // apres le secret envKey puis legacyEnvKey (pricing.ts).
+      // open : duree reellement vendue (config/markets.json#<marche>.checkoutOpen ; absent = toutes).
+      // Une duree fermee n'est jamais vendable, meme si un secret ou un id de Price existe un jour
+      // (30/11/2026 : l'ancienne version vendait toute duree ayant un secret). mode : la semaine est
+      // un PAIEMENT UNIQUE (acces 7 jours, aucun renouvellement) ; mois et annee sont des abonnements.
+      var open = !Array.isArray(m.checkoutOpen) || m.checkoutOpen.indexOf(iv) !== -1;
       row.intervals[iv] = { unitAmount: Math.round(amount * 100), envKey: env,
         legacyEnvKey: iv === "month" ? (m.stripeEnvKeyLegacyMonth || null) : null,
-        priceId: (m.stripePriceIds && typeof m.stripePriceIds[iv] === "string" && m.stripePriceIds[iv].trim()) || null };
+        priceId: (m.stripePriceIds && typeof m.stripePriceIds[iv] === "string" && m.stripePriceIds[iv].trim()) || null,
+        open: open, mode: iv === "week" ? "payment" : "subscription" };
     });
     out[k] = row;
   });
@@ -569,7 +575,8 @@ function syncCheckoutPriceTable() {
   var file = path.join(ROOT, "supabase/functions/create-checkout-session/prices.generated.ts");
   var body = "// GENERE par scripts/build-locales.js depuis config/markets.json - ne pas modifier a la main.\n" +
     "export type IntervalKey = \"week\" | \"month\" | \"year\";\n" +
-    "export type PriceRow = { unitAmount: number; envKey: string; legacyEnvKey: string | null; priceId: string | null };\n" +
+    "export type PriceMode = \"payment\" | \"subscription\";\n" +
+    "export type PriceRow = { unitAmount: number; envKey: string; legacyEnvKey: string | null; priceId: string | null; open: boolean; mode: PriceMode };\n" +
     "export const PRO_INTERVALS: IntervalKey[] = " + JSON.stringify(MARKETS._proIntervals || ["week", "month", "year"]) + ";\n" +
     "export const PRO_DEFAULT_INTERVAL: IntervalKey = " + JSON.stringify(MARKETS._proDefaultInterval || "month") + ";\n" +
     "export const PRO_PRICES: Record<string, { currency: string; intervals: Partial<Record<IntervalKey, PriceRow>> }> = " +

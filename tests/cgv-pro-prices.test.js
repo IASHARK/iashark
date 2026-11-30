@@ -69,7 +69,9 @@ test("CGV : prix de chaque duree PAYABLE, equivalent mensuel et economie de l'an
       if (!pro[iv]) continue;
       // 19/09/2026 : seules les durees payables en ligne figurent dans les CGV
       // (ex. /gb/ : mensuel seul, semaine et annee sans Price Stripe).
-      if (!isOpen(m, iv)) { assert.ok(!text.includes(money(pro[iv].amount, d, m.currency)), d + " : prix " + iv + " non payable absent des CGV"); continue; }
+      // (« 99 € » ne doit pas etre vu dans « 14,99 € » : le montant ne doit pas suivre un chiffre, une virgule ou un point.)
+      const nu = (m_) => new RegExp("(?<![\\d,.])" + m_.replace(/[$.*+?^${}()|[\]\\]/g, "\\$&"));
+      if (!isOpen(m, iv)) { assert.ok(!nu(money(pro[iv].amount, d, m.currency)).test(text), d + " : prix " + iv + " non payable absent des CGV"); continue; }
       assert.ok(text.includes(money(pro[iv].amount, d, m.currency)), d + " : prix " + iv + " " + money(pro[iv].amount, d, m.currency));
     }
     if (pro.year && isOpen(m, "year")) {
@@ -107,7 +109,7 @@ test("CGV ZA : ni prix ni option annuelle au lancement ; tolerance d'impaye par 
   assert.doesNotMatch(visible(read("legal/gb/cgv.html")), /1 day|weekly plan/, "gb : aucune regle hebdomadaire");
 });
 
-test("CGV : date de mise a jour = version du consentement, texte en REVIEW, durees et reconduction decrites par version, aucune offre Edge", () => {
+test("CGV : date de mise a jour = version du consentement, texte en REVIEW, formules et reconduction decrites par version, aucune offre Edge", () => {
   for (const d of DIRS) {
     const conf = MARKETS._dirs[d];
     const html = read("legal/" + d + "/cgv.html");
@@ -118,53 +120,64 @@ test("CGV : date de mise a jour = version du consentement, texte en REVIEW, dure
     assert.doesNotMatch(html, /\bEdge\b|annual_edge/, d);
     assert.doesNotMatch(visible(html), /\[TODO|BLOCKED_DECISION/, d + " : aucune note interne visible");
   }
-  // 04/10/2026 : de nouveau une seule version des CGV (9 versions, pages racine comprises) :
-  // essai de 7 jours sur le mois (decision de Clement), prelevement automatique a la fin.
-  // 25/10/2026 : baisse des prix en euros (decision de Clement) : CGV des versions en euros
-  // (racine, fr, es, de, it, pt) au 25/10/2026, versions du 04/10 archivees ; /en/ (USD),
-  // /gb/, /za/, /mx/ gardent celles du 04/10/2026.
+  // 30/11/2026 : les 9 versions changent ensemble (decision du fondateur) : plus d'essai avec carte, semaine =
+  // pass en paiement unique de 7 jours, annuel retire de la vente, garantie de remboursement de 14 jours SANS
+  // renonciation, resiliation en un clic. Versions precedentes archivees.
   const EURO = ["", "fr", "es", "de", "it", "pt"];
-  assert.equal(TERMS_VERSION, "2026-10-25");
+  assert.equal(TERMS_VERSION, "2026-11-30");
   for (const d of DIRS.concat([""])) {
-    assert.equal(versionFor(d), EURO.includes(d) ? "2026-10-25" : "2026-10-04", (d || "racine") + " : version des CGV envoyee avec le consentement");
+    assert.equal(versionFor(d), "2026-11-30", (d || "racine") + " : version des CGV envoyee avec le consentement");
     if (!d) continue;
     const html = read("legal/" + d + "/cgv.html");
-    assert.match(html, /<!-- LEGAL REVIEW: 04\/10\/2026 - [^>]*REVIEW\. -->/, d + " : note de revue du 04/10/2026");
-    // L'essai : 7 jours, le mois seulement, prelevement automatique a la fin sauf resiliation.
-    assert.match(visible(html), /(7 jours|7-day|7 días|7 Tage|7 giorni|7 dias)/, d + " : essai de 7 jours");
+    assert.match(html, /<!-- LEGAL REVIEW: 30\/11\/2026 - [^>]*archives\/cgv-2026-1\d-\d\d\.html\. (Statut : |Status: )REVIEW\. -->/, d + " : note de revue du 30/11/2026");
+    const old = EURO.includes(d) ? "2026-10-25" : "2026-10-04";
+    assert.ok(fs.existsSync(path.join(ROOT, "legal", d, "archives", "cgv-" + old + ".html")), d + " : version du " + old + " archivee");
+    const v = visible(html);
+    // Plus d'essai : jamais « 7 jours offerts », seulement la phrase qui dit qu'il n'y en a pas.
+    assert.doesNotMatch(v, /first 7 days are free|7 premiers jours sont gratuits|primeros 7 días son gratis|7 Tage kostenlos|7 giorni sono gratuiti|7 primeiros dias são gratuitos|primeros 7 días son gratuitos|7-day (free )?trial/i, d + " : plus d'essai");
+    // Garantie de remboursement de 14 jours.
+    assert.match(v, /(14 jours|14 days|14 días|14 Tagen|14 giorni|14 dias)/, d + " : garantie de 14 jours");
+    // Resiliation en un clic.
+    assert.match(v, /(en un clic|in one click|con un solo clic|mit einem Klick|con un clic|com um só clique)/, d + " : resiliation en un clic");
   }
   for (const d of EURO.filter(Boolean)) {
-    const html = read("legal/" + d + "/cgv.html");
-    assert.match(html, /<!-- LEGAL REVIEW: 25\/10\/2026 - [^>]*archives\/cgv-2026-10-04\.html\. (Statut : |Status: )REVIEW\. -->/, d + " : note de revue du 25/10/2026");
     assert.ok(fs.existsSync(path.join(ROOT, "legal", d, "archives", "cgv-2026-10-04.html")), d + " : version du 04/10/2026 archivee");
   }
   assert.equal(read("cgv.html"), read("legal/fr/cgv.html"), "CGV racine = CGV francaises");
   // Versions precedentes archivees (regle 4 de CLAUDE.md).
   for (const d of DIRS) assert.ok(require("node:fs").existsSync(require("node:path").join(__dirname, "..", "legal", d, "archives", d === "en" ? "cgv-2026-09-21.html" : "cgv-2026-09-19.html")), d + " : version precedente archivee");
 
-  // FR (et versions EUR) : trois durees payables, conditions de l'annuel et du changement de duree.
+  // FR (et versions EUR) : deux formules (pass semaine, mois), annuel retire mais conditions gardees pour les anciens abonnes.
   const fr = visible(read("legal/fr/cgv.html"));
-  assert.match(fr, /se souscrit au choix pour une période hebdomadaire, mensuelle ou annuelle/);
-  assert.match(fr, /au plus tôt trois mois et au plus tard un mois avant l'échéance/);
+  assert.match(fr, /proposé en deux formules : le pass semaine \(paiement unique, accès pendant 7 jours, sans renouvellement\)/);
+  assert.match(fr, /Pass semaine : 4,99 € pour 7 jours\. Paiement unique/);
+  assert.match(fr, /La formule annuelle n'est plus proposée à la vente depuis le 30 novembre 2026/);
+  assert.match(fr, /au plus tôt trois mois et au plus tard un mois avant l'échéance/, "ancien annuel : information avant reconduction gardee");
   assert.match(fr, /Changement de durée\./);
   assert.match(fr, /Un abonnement en cours ne peut pas être souscrit une seconde fois/);
   assert.match(fr, /la version acceptée, la langue, la date et la période choisie sont enregistrées/);
+  assert.match(fr, /Vous disposez de 14 jours à compter du paiement pour changer d'avis : sur simple demande, sans motif et sans frais, nous vous remboursons la totalité/);
+  assert.match(fr, /Nous ne vous demandons plus de renoncer à ce droit/);
+  assert.match(fr, /se résilie à tout moment, gratuitement et en un clic/);
+  assert.doesNotMatch(fr, /Prélevé à la souscription, puis chaque semaine/, "la semaine n'est plus un abonnement");
   assert.doesNotMatch(fr, /ne sont pas ouvertes à la souscription/);
   for (const d of ["fr", "es", "de", "it", "pt", "mx"]) {
-    assert.match(read("legal/" + d + "/cgv.html"), /<!-- BLOCKED_DECISION: (formule annuelle|annual plan) - /, d + " : remboursement de l'annuel en cours d'annee a trancher");
+    // La regle de remboursement de l'annuel en cours d'annee reste a trancher pour les anciens abonnes annuels (fr, es, de, it, pt) ;
+    // mx : la mention a disparu avec le plan annuel de la vente mais la decision reste notee.
+    if (d !== "mx") assert.match(read("legal/" + d + "/cgv.html"), /<!-- BLOCKED_DECISION: (formule annuelle|annual plan) - /, d + " : remboursement de l'annuel en cours d'annee a trancher");
   }
   assert.match(read("legal/mx/cgv.html"), /<!-- BLOCKED_DECISION: weekly plan notice 2 days before each charge/);
-  // /gb/ et /en/ : mensuel seul, aucune clause propre a la semaine ou a l'annee.
+  // /gb/ : mensuel seul, aucune clause hebdomadaire ou annuelle en vente.
   const gb = visible(read("legal/gb/cgv.html"));
   assert.match(gb, /Pro is paid monthly ; no weekly or annual plan is offered at present\./);
   assert.doesNotMatch(gb, /At least 30 days before your annual subscription renews|Changing billing period|£4\.99|£149|week, month or year/);
-  // /en/ : hebdomadaire + mensuel depuis le 21/09/2026, toujours pas d'annuel.
+  // /en/ : pass semaine (paiement unique) + mensuel, toujours pas d'annuel.
   const en = visible(read("legal/en/cgv.html"));
-  assert.match(en, /You can subscribe for a weekly or monthly period\./);
+  assert.match(en, /offered in two forms: the week pass \(one-off payment, access for 7 days, no renewal\)/);
   assert.match(en, /No annual plan is offered on this version of the site\./);
-  assert.match(en, /Weekly: \$4\.99 per week\./, "prix hebdomadaire ecrit depuis config/markets.json");
+  assert.match(visible(read("en/cgv.html")), /Week pass: \$4\.99 for 7 days\./, "prix du pass ecrit depuis config/markets.json");
   assert.doesNotMatch(en, /Annual plan|Changing billing period|week, month or year|L215-1/);
-  assert.match(visible(read("legal/mx/cgv.html")), /plan anual, 30 días y 7 días antes; plan mensual, 7 días antes; plan semanal, 2 días antes/);
+  assert.match(visible(read("legal/mx/cgv.html")), /plan anual, 30 días y 7 días antes; plan mensual, 7 días antes; plan semanal \(suscripciones semanales anteriores\), 2 días antes/);
 });
 
 test("CGV : versions precedentes archivees (non publiees), chacune a la date de son nom", () => {

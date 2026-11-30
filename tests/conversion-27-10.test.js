@@ -493,7 +493,8 @@ test("page de paiement du 12/11 : titre d'action, un seul recapitulatif par dure
   assert.ok(essai.indexOf('id="checkoutConsent"') < essai.indexOf('id="subscribeButton"'), "les cases juste avant le bouton");
   // Sans essai : ce qui part aujourd'hui, puis le renouvellement.
   assert.deepEqual(OP.recap(plans[1], 0, maintenant), [["Aujourd’hui", "14,99 €"], ["Puis chaque mois, sauf résiliation", "14,99 €"]]);
-  assert.deepEqual(OP.recap(plans[0], 0, maintenant), [["Aujourd’hui", "4,99 €"], ["Puis chaque semaine, sauf résiliation", "4,99 €"]]);
+  // Semaine = PASS en paiement unique (30/11/2026) : un seul prelevement, l'acces s'arrete seul apres 7 jours.
+  assert.deepEqual(OP.recap(plans[0], 0, maintenant), [["Aujourd’hui · 7 jours d’accès, payés une seule fois", "4,99 €"], ["Après 7 jours · L’accès s’arrête, rien n’est renouvelé", "0 €"]]);
   // Annee : une ligne ; le renouvellement annuel reste ecrit une seule fois, sous le bouton (jamais « sans engagement »).
   assert.deepEqual(OP.recap(plans[2], 0, maintenant), [["Aujourd’hui · 12 mois payés en une fois", "99 €"]]);
   const annee = OP.html({ mode: "paiement", contexte: "general", plans, choisi: "year", jours: 0, connecte: true, uid: "y", maintenant });
@@ -504,7 +505,7 @@ test("page de paiement du 12/11 : titre d'action, un seul recapitulatif par dure
   // La vitrine (cadenas, page Pro) ne change pas : avantages, et l'essai detaille seulement sur le mois.
   const vitrine = OP.html({ mode: "vitrine", contexte: "abonnement", plans, choisi: "month", jours: 7, connecte: false, uid: "v", maintenant });
   assert.match(vitrine, /op-benefits/);
-  assert.match(vitrine, /Pro par abonnement/);
+  assert.match(vitrine, /Choisis ton accès Pro/);
   assert.equal((vitrine.match(/class="op-essai-lignes"/g) || []).length, 1);
   // Un contexte de match garde son titre, meme en mode paiement.
   assert.match(OP.html({ mode: "paiement", contexte: "match", plans, choisi: "month", jours: 0, connecte: true, uid: "m" }), /Passe Pro pour ouvrir ce match/);

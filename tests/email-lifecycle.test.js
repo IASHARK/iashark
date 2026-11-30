@@ -217,7 +217,10 @@ test("campagnes par langue : sujet, prix de la version, consentement absent, ech
   // Prix lus dans config/markets.json (meme source que le site et le paiement) : une baisse
   // de prix = changer config/markets.json puis `node lib/lifecycle-email-build.js`, rien d'autre.
   const fmt = (iv) => R.formatMoney(Math.round(CONFIG.fr.prices.pro[iv].amount * 100), "EUR", "fr-FR").replace(/\s/g, " ");
-  assert.ok(j5.includes(fmt("week") + " par semaine, " + fmt("month") + " par mois ou " + fmt("year") + " par an"), "J5 : les 3 durees et leurs prix");
+  // 30/11/2026 : l'annuel n'est plus vendu (config/markets.json#fr.checkoutOpen) : le courriel ne l'annonce plus.
+  assert.ok(j5.includes(fmt("week") + " pour 7 jours") && j5.includes(fmt("month") + " par mois"), "J5 : les 2 formules vendues (7 jours en paiement unique, mois) et leurs prix");
+  assert.ok(!j5.includes(" par semaine"), "J5 : la semaine n'est plus un abonnement");
+  assert.ok(!j5.includes(fmt("year") + " par an"), "J5 : l'annuel retire de la vente n'est plus annonce");
   assert.ok(by("pro_features").text.includes("Français"));
   assert.ok(j5.includes("Le Grand combiné du jour, la Sélection en or et le buteur du jour"), "marche francais : Grand combine, Selection en or, buteur");
   assert.ok(!j5.includes("Petit combiné"), "le Petit combine est gratuit : jamais dans ce que Pro ajoute");
@@ -231,10 +234,11 @@ test("campagnes par langue : sujet, prix de la version, consentement absent, ech
   assert.ok(!gb.text.includes("Big combo"), "hors marche francais : pas de combines annonces");
   assert.doesNotMatch(gb.text + gb.html, /£4\.99|£149|per week|per year/, "GB : aucune duree non payable annoncee");
   const mx = (await renderAll()).find((x) => x.dir === "mx" && x.campaign === "pro_features").r;
-  assert.ok(mx.text.includes("$69.00 MXN a la semana, $199.00 MXN al mes o $1,990.00 MXN al año"));
+  assert.ok(mx.text.includes("$69.00 MXN por 7 días") && mx.text.includes("$199.00 MXN al mes") && !mx.text.includes("a la semana"), "MX : 7 días en pago único et mes ; ni anual ni semanal");
+  assert.ok(!mx.text.includes("$1,990.00 MXN"));
   const za = (await renderAll()).find((x) => x.dir === "za" && x.campaign === "pro_features").r;
   const zaText = za.text.replace(/[  ]/g, " ");
-  assert.match(zaText, /R 69,00 per week or R 199,00 per month\./, "ZA : semaine et mois");
+  assert.match(zaText, /R 69,00 for 7 days \(one-time payment, no renewal\) or R 199,00 per month/, "ZA : 7 jours et mois"); assert.doesNotMatch(zaText, /per week/);
   assert.doesNotMatch(zaText, /per year|1 999/, "ZA : aucun annuel");
 
   const unsubscribeUrl = await unsubUrl("fr");

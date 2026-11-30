@@ -158,21 +158,18 @@
       "pt"
     ],
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_FR_WEEK",
+      "week": "STRIPE_PRICE_ID_FR_WEEK_ONCE",
       "month": "STRIPE_PRICE_ID_FR_MONTH",
       "year": "STRIPE_PRICE_ID_FR_YEAR"
     },
     "stripeEnvKeyLegacyMonth": "STRIPE_PRICE_ID",
     "stripePriceIds": {
-      "week": "price_1UUSrtCz0CerLuxwQrsfqMCT",
-      "month": "price_1UUSrtCz0CerLuxwBRfjYjZB",
-      "year": "price_1UUSruCz0CerLuxwdaafXZTc"
+      "month": "price_1UUSrtCz0CerLuxwBRfjYjZB"
     },
     "checkoutMarket": null,
     "checkoutOpen": [
       "week",
-      "month",
-      "year"
+      "month"
     ],
     "checkoutOpen_readme": "Durees REELLEMENT payables en production. Decision du proprietaire du 19/09/2026 : semaine, mois et annee ouvertes (Price Stripe dans stripePriceIds ; CGV FR et versions EUR du 19/09/2026). PRE-REQUIS : la version du depot de create-checkout-session doit etre deployee (l'ancienne ignore la duree et facture le mensuel ; lib/pro-plan-picker.js ne propose alors que le mensuel, faute de mode \"availability\"). Ajouter une duree ici UNIQUEMENT quand elle est payable en ligne. Champ absent = toutes les durees vendues sont considerees ouvertes (le serveur tranche).",
     "paidAdsEnabled": false,
@@ -221,7 +218,7 @@
       "gb"
     ],
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_GB_WEEK",
+      "week": "STRIPE_PRICE_ID_GB_WEEK_ONCE",
       "month": "STRIPE_PRICE_ID_GB_MONTH",
       "year": "STRIPE_PRICE_ID_GB_YEAR"
     },
@@ -280,21 +277,18 @@
       "mx"
     ],
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_MX_WEEK",
+      "week": "STRIPE_PRICE_ID_MX_WEEK_ONCE",
       "month": "STRIPE_PRICE_ID_MX_MONTH",
       "year": "STRIPE_PRICE_ID_MX_YEAR"
     },
     "stripeEnvKeyLegacyMonth": null,
     "stripePriceIds": {
-      "week": "price_1UHPKuCz0CerLuxwIFBrhhxf",
-      "month": "price_1UHPKtCz0CerLuxwQHegdC33",
-      "year": "price_1UHPKvCz0CerLuxwMfX8KdmC"
+      "month": "price_1UHPKtCz0CerLuxwQHegdC33"
     },
     "checkoutMarket": "mx",
     "checkoutOpen": [
       "week",
-      "month",
-      "year"
+      "month"
     ],
     "checkoutOpen_readme": "Decision du proprietaire du 19/09/2026 : semaine, mois et annee payables (Price Stripe dans stripePriceIds ; CGV /mx/ du 19/09/2026). PRE-REQUIS : version du depot de create-checkout-session deployee (l'ancienne refuse ou facture mal un marche pays). Les CGV /mx/ promettent un aviso par email avant chaque cobro (anual J-30 et J-7, mensual J-7, semanal J-2 ; LFPC art. 76 Bis) : envoi a activer (Resend + taches planifiees) en meme temps que l'ouverture. Ajouter une duree ici UNIQUEMENT quand elle est payable en ligne, puis relancer node scripts/build-locales.js et node scripts/build-public.js.",
     "paidAdsEnabled": false,
@@ -344,12 +338,11 @@
       "za"
     ],
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_ZA_WEEK",
+      "week": "STRIPE_PRICE_ID_ZA_WEEK_ONCE",
       "month": "STRIPE_PRICE_ID_ZA_MONTH"
     },
     "stripeEnvKeyLegacyMonth": null,
     "stripePriceIds": {
-      "week": "price_1UHPKyCz0CerLuxwOHUtjn4i",
       "month": "price_1UHPKxCz0CerLuxw9cieICvO"
     },
     "checkoutMarket": "za",
@@ -405,12 +398,11 @@
     ],
     "dirs_readme": "Repertoire PREVU pour ce marche. Le marche effectivement servi par un repertoire est _dirs.<dir>.market (seule source) : 'fr' tant que _usdSwitch n'est pas applique. Pas de repertoire /us/ : /en/ reste la version anglaise internationale, les Etats-Unis y sont routes par pays (lib/lang-routing.js, bloc COUNTRY_DIRS), pas comme marche pays (/gb/ /za/ /mx/).",
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_US_WEEK",
+      "week": "STRIPE_PRICE_ID_US_WEEK_ONCE",
       "month": "STRIPE_PRICE_ID_US_MONTH"
     },
     "stripeEnvKeyLegacyMonth": null,
     "stripePriceIds": {
-      "week": "price_1UHvRtCz0CerLuxwTshGPr8P",
       "month": "price_1UHPIGCz0CerLuxwjBlGekGk"
     },
     "checkoutMarket": "us",

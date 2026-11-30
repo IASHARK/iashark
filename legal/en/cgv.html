@@ -136,11 +136,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
     <a href="jeu-responsable.html">Responsible gambling</a>
   </nav>
   <h1 class="page-title">Terms of sale</h1>
-  <div class="page-date">Last updated: 4 October 2026</div>
+  <div class="page-date">Last updated: 30 November 2026</div>
+  <!-- LEGAL REVIEW: 30/11/2026 - decision du fondateur : essai de 7 jours avec carte SUPPRIME (7 cartes refusees pour 2 prelevements reussis en novembre) ; semaine = PASS en paiement unique de 7 jours, sans renouvellement (Checkout mode payment, acces coupe seul par la tache expire_week_passes, migration 0079) ; annuel retire de la vente (les abonnements annuels deja souscrits continuent) ; garantie de remboursement de 14 jours sur simple demande, SANS renonciation demandee a la caisse (lib/checkout-consent.js et consent.ts : waiverRequired false) ; resiliation en un clic (fonction cancel-subscription, bouton de Mon compte). A faire relire par un juriste : garantie contractuelle plus large que le droit legal local, articulation avec les droits locaux (CCR 2013, ECT Act, LFPC). Version precedente archivee dans archives/cgv-2026-10-04.html. Statut : REVIEW. -->
   <!-- LEGAL REVIEW: 19/09/2026 - owner decision: the /en/ version now sells Pro in US dollars, monthly only (config/markets.json#_usdSwitch applied: _dirs.en.market = "us", us.checkoutOpen = ["month"], Stripe Price in us.stripePriceIds.month). Articles 5 to 9 rewritten for a single monthly period, as in the French terms of 18/09/2026 (weekly and annual prices, annual renewal information, change of billing period and weekly grace period removed); 'VAT included' replaced by the French VAT franchise mention. Open points: French law and EU consumer rights kept for a USD offer also served outside the EU (United States, Canada...); US sales taxes not assessed. Previous version (EUR, weekly / monthly / annual) archived in legal/en/archives/cgv-2026-09-16.html. Status: REVIEW. -->
 
   <div class="warn-box">
-    <p>⚠️ IASHARK IS NOT A BETTING SITE: NO BETS ARE TAKEN ON THIS SITE. OUR ANALYSES ARE STATISTICAL ESTIMATES WITH NO GUARANTEE OF ANY OUTCOME.<br>GAMBLING INVOLVES RISKS: DEBT AND ADDICTION. NEED HELP? CONTACT A HELP SERVICE IN YOUR COUNTRY OR GAMBLING THERAPY (FREE, ONLINE): <a href="https://www.gamblingtherapy.org" target="_blank" rel="noopener">GAMBLINGTHERAPY.ORG</a>.<br>FOR ADULTS AGED 18 AND OVER ONLY.</p>
+    <p>IASHARK IS NOT A BETTING SITE: NO BETS ARE TAKEN ON THIS SITE. OUR ANALYSES ARE STATISTICAL ESTIMATES WITH NO GUARANTEE OF ANY OUTCOME.<br>GAMBLING INVOLVES RISKS: DEBT AND ADDICTION. NEED HELP? CONTACT A HELP SERVICE IN YOUR COUNTRY OR GAMBLING THERAPY (FREE, ONLINE): <a href="https://www.gamblingtherapy.org" target="_blank" rel="noopener">GAMBLINGTHERAPY.ORG</a>.<br>FOR ADULTS AGED 18 AND OVER ONLY.</p>
   </div>
 
   <section class="section">
@@ -166,7 +167,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
     <p>Creating an account is free and requires a valid email address. Free access includes in particular:</p>
     <ul>
       <li>the full analysis of one match per day;</li>
-      <li>the stake calculator;</li>
       <li>the blog.</li>
     </ul>
     <p>The scope of free access may change. You are responsible for keeping your login details confidential.</p>
@@ -182,7 +182,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
       <li>a decision journal synchronised with your account;</li>
       <li>bankroll tracking linked to your account.</li>
     </ul>
-    <p>You can subscribe for a weekly or monthly period. <strong>The content and features are the same whichever period you choose</strong>: only the amount and the frequency of payment change. No annual plan is offered on this version of the site.</p>
+    <p>IASHARK Pro is offered in two forms: the <strong>week pass</strong> (one-off payment, access for 7 days, no renewal) and the <strong>monthly subscription</strong> (renews every month until cancelled). <strong>The content and features are the same whichever form you choose</strong>: only the amount and the length of access change. No annual plan is offered on this version of the site.</p>
     <p>The list of competitions covered and the details of the features may change, but the service will never be substantially reduced during a period that has already been paid for.</p>
   </section>
 
@@ -190,18 +190,18 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
     <!-- Price written by scripts/build-locales.js from config/markets.json (market of /en/: _dirs.en.market, "us" since 19/09/2026), never priced by hand. Currency sentence below: tests/cgv-pro-prices.test.js fails if the market of /en/ is no longer in USD. -->
     <h2>Article 6 — Price</h2>
     <div class="highlight">
-      <p data-market-price-if="pro.week"><strong>Weekly: <span data-market-price="pro.week">$4.99</span> per week.</strong> Charged when you subscribe, then every week on the same day. Renews automatically every week until cancelled, no minimum term.</p>
+      <p data-market-price-if="pro.week"><strong>Week pass: <span data-market-price="pro.week">$4.99</span> for 7 days.</strong> One-off payment, taken once when you buy. Pro access ends on its own 7 days after payment: no renewal, no further payment.</p>
       <p><strong>Monthly: <span data-market-price="pro.month">$19.99</span> per month.</strong> Charged when you subscribe, then every month on the same date. Renews automatically every month until cancelled, no minimum term.</p>
       <p>Price in US dollars (USD). VAT not applicable, Article 293 B of the French General Tax Code (CGI).</p>
     </div>
     <p>The applicable price is the one displayed on the Subscription page and summarised on the payment page before you confirm your order. Any price change will be notified to you before it takes effect; it will only apply from the next billing period and you may cancel your subscription before that date.</p>
     <!-- LEGAL REVIEW: 04/10/2026 - owner decision: 7-day free trial kept and shown (monthly plan only, first subscription, card required, automatic charge at the end of the trial unless cancelled). Matches the live create-checkout-session function (v23, trial.ts, read on 04/10/2026: TRIAL_DAYS absent = 7, monthly only, once per account and per Stripe customer, subscription stopped if no card at the end). No reminder before the end of the trial is promised: the trial-reminder function exists but its scheduled job (0042) is not applied in the database. To be checked by a lawyer: how the trial interacts with the withdrawal/cancellation period. Previous version archived in archives/cgv-2026-09-21.html. Status: REVIEW. -->
-    <p><strong>7-day trial (monthly plan only).</strong> For a first monthly subscription, the first 7 days are free. Your card is requested when you subscribe; nothing is charged during the trial. At the end of the trial, the monthly subscription starts automatically: <span data-market-price="pro.month">$19.99</span> is charged, then every month on the same date, unless you cancel before the end of the trial from "My account", in which case nothing is charged. If no valid payment method is available at the end of the trial, the subscription ends. The trial is granted only once: an account, or a customer of our payment provider, that has already had a subscription is not eligible. The weekly plan has no trial: it is charged when you subscribe. The trial may be changed or withdrawn for new subscriptions; its length is shown before payment.</p>
+    <p><strong>No free trial, refund guaranteed for 14 days.</strong> Payment is requested straight away, at the price shown. For 14 days from payment you can ask to be refunded the full amount paid, without giving a reason and at no cost (Article 8).</p>
   </section>
 
   <section class="section">
     <h2>Article 7 — Payment and renewal</h2>
-    <p>Payment is secured and handled by Stripe (<a href="https://stripe.com" target="_blank" rel="noopener">stripe.com</a>). IASHARK does not store any bank card data. The first payment is taken when you subscribe, or at the end of the trial for a first monthly subscription (Article 6). The subscription then renews automatically at the end of each period, for a period of the same length and at the price then in force.</p>
+    <p>Payment is secured and handled by Stripe (<a href="https://stripe.com" target="_blank" rel="noopener">stripe.com</a>). IASHARK does not store any bank card data. Payment is taken when you buy the week pass or take out the monthly subscription. The monthly subscription then renews automatically at the end of each period, for a period of the same length and at the price then in force; the week pass never renews.</p>
     <p>An active subscription cannot be taken out a second time.</p>
     <p>If a renewal payment fails, our payment provider may retry it. Pro access is maintained for 1 day after the end of the paid period on the weekly plan, and for 4 days on the monthly plan; if payment is not made, the account returns to free access.</p>
   </section>
@@ -211,7 +211,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
     <!-- LEGAL REVIEW: withdrawal clause updated 2026-09-13 for checkout consent boxes -->
     <!-- LEGAL REVIEW: (a) points (1) and (2) of the LEGAL REVIEW note at the top of this page describe the checkout before the consent boxes and must be re-checked once the new checkout is live; (b) art. L221-28 13° c) and L221-13 al. 2 require a confirmation of the consumer's express consent and acknowledgement on a durable medium before the end of the withdrawal period - check that the post-payment confirmation email actually contains it, otherwise the withdrawal right is not lost; (c) clause drafted on the digital content basis (L221-28 13°): if the subscription is classified as a service (L221-28 1° / L221-25), the right is only lost once the service is fully performed and a proportionate amount is payable on withdrawal - redraft required. -->
     <!-- LEGAL REVIEW: clause aligned 2026-09-13 with checkout consent boxes; confirm digital service vs digital content classification (CJEU C-234/25) and proportionate amount method -->
-    <p>You have 14 days from subscribing to withdraw without giving a reason. At checkout you expressly ask for your subscription to start immediately; this request does not remove your right of withdrawal. If you withdraw within that period, we refund you within 14 days of your request, less an amount proportionate to the service provided until you informed us, calculated pro rata to the access period within the month paid for. Nothing is owed if that express request was not collected.</p>
+    <p>You have 14 days from payment to change your mind: on simple request, without giving a reason and at no cost, we refund the full amount you paid (right of withdrawal, applied with no deduction). We no longer ask you to give up that right to get immediate access. Refunding a monthly subscription ends the subscription; refunding a week pass ends Pro access. For a monthly subscription, we cancel it by hand on the day of the refund, in our payment provider's billing area: you need do nothing else, no further payment is taken and an email confirms that the subscription has ended. This right applies whichever form you chose. We refund no later than 14 days after your request.</p>
     <p>Subscribing requires ticking a box accepting these Terms; the accepted version, language and date are recorded.</p>
     <p>To withdraw, send us an unequivocal statement by email to <a href="mailto:contact@iashark.com">contact@iashark.com</a> before the deadline, for example using the model below. You will be refunded no later than 14 days after we receive your request, using the same means of payment as for your subscription.</p>
     <div class="highlight">
@@ -224,8 +224,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
 
   <section class="section">
     <h2>Article 9 — Cancellation</h2>
-    <p>You can cancel your subscription at any time, free of charge and online, from the "My account" page, which gives access to our payment provider's secure billing area. You can also request cancellation by email at <a href="mailto:contact@iashark.com">contact@iashark.com</a>.</p>
-    <p>Cancellation takes effect at the end of the current billing period (week or month, depending on the plan chosen): you keep Pro access until that date and no further payment is taken. Except where the right of withdrawal is exercised under Article 8, the billing period already started is not refunded.</p>
+    <p>You can cancel the monthly subscription at any time, free of charge and <strong>in one click</strong>, from the "My account" page ("Cancel my subscription" button, with a confirmation): no detour, no questionnaire, and an email confirms the cancellation. Our payment provider's secure billing area remains available for invoices and the payment method. You can also request cancellation by email at <a href="mailto:contact@iashark.com">contact@iashark.com</a>. The week pass has nothing to cancel: it ends on its own after 7 days.</p>
+    <p>Cancellation takes effect at the end of the current billing period (month): you keep Pro access until that date and no further payment is taken. Except where a refund is made under Article 8, the billing period already started is not refunded.</p>
     <p>Deleting your account from "My account" first cancels any active subscription.</p>
   </section>
 

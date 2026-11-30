@@ -1,3 +1,9 @@
+// ESSAI SUPPRIME LE 30/11/2026 (decision du fondateur, audit de novembre : 7 cartes refusees pour 2
+// prelevements reussis, annulations le jour meme). Remplace par une garantie de remboursement de
+// 14 jours affichee sous le bouton. trialDays() vaut toujours 0 : AUCUN secret (TRIAL_DAYS) ne peut
+// le rouvrir. Le reste du fichier est garde (liste des statuts vivants, impaye, tests) ; l'ancien
+// texte ci-dessous decrit l'historique et n'est plus en vigueur.
+//
 // Essai gratuit de 7 jours (decision du 29/09/2026, remis le 02/10/2026) — module PUR
 // (aucun import Deno/npm, environnement injecte) : teste par node --test
 // (tests/pro-trial.test.js et tests/pro-accueil.test.js), importe par index.ts. Meme discipline que
@@ -28,18 +34,16 @@
 
 export type GetEnv = (name: string) => string | undefined | null;
 
-export const TRIAL_DAYS_DEFAULT = 7;
+export const TRIAL_DAYS_DEFAULT = 0;
 
-export function trialDays(getEnv: GetEnv): number {
-  const raw = getEnv("TRIAL_DAYS");
-  if (raw === undefined || raw === null || String(raw).trim() === "") return TRIAL_DAYS_DEFAULT;
-  const n = Number(String(raw).trim());
-  if (!Number.isFinite(n) || n <= 0) return 0;
-  return Math.min(30, Math.max(1, Math.round(n)));
+// Toujours 0 : plus aucun essai avec carte (30/11/2026). Le parametre est garde pour ne pas
+// changer les appels ; la variable TRIAL_DAYS n'est plus lue.
+export function trialDays(_getEnv: GetEnv): number {
+  return TRIAL_DAYS_DEFAULT;
 }
 
-// Durees qui ont droit a l'essai : le mois, et rien d'autre.
-export const TRIAL_INTERVALS = ["month"];
+// Durees qui ont droit a l'essai : aucune.
+export const TRIAL_INTERVALS: string[] = [];
 export function trialAllowedForInterval(interval: unknown): boolean {
   return typeof interval === "string" && TRIAL_INTERVALS.includes(interval);
 }

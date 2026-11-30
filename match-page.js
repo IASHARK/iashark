@@ -480,6 +480,23 @@ function boutonParieurHtml(match,moment,pro){
   const proOffert=pro||bk!=='lolly'?'':`<a class="bk-offre-pro" href="${esc(lien('lolly.html'))}#pro-offert"${suivi('lolly_pro_offert_avis')}><span>${esc(t('match_page.bk_pro_link','1 mois de Pro offert : voir comment'))}</span><span aria-hidden="true">→</span></a>`;
   return `<div class="bk-cta bk-offre po-carte" data-bk-match="${esc(match||'')}">${tete}${banniere}${bouton}${proOffert}</div>`;
 }
+// LIGNE PARTENAIRE POUR LES VISITEURS SANS COMPTE (30/11/2026, audit Lolly : le bloc partenaire n'existait que
+// sous le pari, donc seulement pour les comptes connectes). Une seule ligne discrete, « notre partenaire
+// Lolly Bet » ecrit en entier, 18+, qui mene a /go/lolly/site. Posee APRES le cadenas (et l'offre Pro
+// offert) : ni le cadenas ni le bouton d'inscription ne bougent. Aucun texte d'offre, aucune cote.
+// Rien si le match est fini ou si le bloc complet (.bk-cta) est deja a l'ecran.
+function ajouterLigneLollyVisiteur(raw,apres){
+  try{
+    if(BK_ACTIF!=='lolly')return;
+    const demo=typeof IASHARK_DEMO!=='undefined'&&IASHARK_DEMO;
+    if(!demo&&momentParieur(raw)==='fini')return;
+    if(root.querySelector('.bk-cta,.bk-ligne'))return;
+    const ancre=root.querySelector('#sec-'+apres)||root.querySelector('#sec-offre');
+    if(!ancre)return;
+    const nom=BK_NOMS[BK_ACTIF],texte=t('match_page.bk_partner','notre partenaire')+' '+nom;
+    ancre.insertAdjacentHTML('afterend',`<div class="sec" id="sec-partenaire" data-sec="partenaire" data-nav="partenaire"><p class="bk-ligne"><a href="/go/${BK_ACTIF}/site" target="_blank" rel="sponsored noopener" data-go-e="match_visiteur"${suivi('bookmaker_'+BK_ACTIF+'_mur')}><span>${esc(texte)}</span><span class="bk-offre-age">18+</span><span aria-hidden="true">→</span></a></p></div>`);
+  }catch(e){}
+}
 // « Pro offert 1 mois » (11/11/2026, decision de Clement) : 2e option du cadenas Pro, sous l'offre
 // payante. Mene a la page Lolly Bet (#pro-offert) : compte IASHARK, inscription chez Lolly par notre
 // lien, puis declaration de l'identifiant Lolly (lib/lolly-page.js, migration 0074). Le Pro ne
@@ -511,7 +528,7 @@ function remplirBoutonsParieur(root,raw){
       slip.setAttribute('data-track',kind);slip.setAttribute('data-track-kind',kind);
       slip.setAttribute('role','link');slip.setAttribute('tabindex','0');
       slip.setAttribute('aria-label',tf('match_page.bk_btn','Parier ce match chez {book}',{book:BK_NOMS[BK_ACTIF]}));
-      const ouvrir=()=>window.open(url,'_blank','noopener');
+      const ouvrir=()=>window.open(window.IasharkGoSuivi?window.IasharkGoSuivi.lien(url,slip):url,'_blank','noopener');
       slip.addEventListener('click',e=>{if(!e.target.closest('a,button'))ouvrir();});
       slip.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ouvrir();}});
     }
@@ -1537,6 +1554,7 @@ function renderProWall(raw,ctx){
   // En francais seulement (controle de l'avocat du diable du 04/10, point 4), et seulement si
   // ce match a un panneau pour Pro (nb_marches).
   paint(vm,secs,{sansStats:true,panneau:MS&&estFr()&&n(pub.nb_marches)>0?{html:MS.panneauFlou(pub.nb_marches,''),flou:true,fab:false}:null});
+  ajouterLigneLollyVisiteur(pub,'prooffert');
   const box=document.getElementById('offreMatch');
   if(window.IasharkOffrePro&&box)IasharkOffrePro.mount(box,{mode:'vitrine',contexte:'match',next:cheminMatch(raw),connecte:!!(ctx&&ctx.session),sousTitre:enTeteOffre(pub),suivi:'match_gate_unlock',contenus,nbMarches:n(pub.nb_marches),pari:etatAnalyse(pub)!=='none',sortie:sortieGratuite(raw,listeDuJour)});
 }
@@ -1570,6 +1588,7 @@ function renderAuthWall(raw,appel){
   // INSCRIPTION SUR LA PAGE (25/11/2026, decision de Clement) : le bouton du cadenas ouvre le
   // formulaire a sa place (lib/inscription-rapide.js) ; la moitie des visiteurs partait au
   // changement de page. Module absent ou pas encore charge : le lien vers inscription.html reste.
+  ajouterLigneLollyVisiteur(raw,'offre');
   const boutonCompte=root.querySelector('#sec-offre [data-track="match_avis_unlock"]');
   if(boutonCompte){
     besoin('IasharkInscriptionRapide','/lib/inscription-rapide.js').then(IR=>{

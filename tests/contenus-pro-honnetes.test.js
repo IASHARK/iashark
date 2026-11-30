@@ -62,7 +62,10 @@ test("pipeline : pro_sections publique, sans chiffre, posee sur chaque match (et
 test("apercu flou : seulement ce que le visiteur aura une fois debloque (faux chiffres constants)", () => {
   assert.equal(MS.apercuFlou({ contenus: [], pari: false }), "", "rien a montrer : aucun apercu");
   const seulPari = MS.apercuFlou({ contenus: [] });
-  assert.match(seulPari, /ap-slip/);
+  assert.match(seulPari, /ap-verrou/);
+  assert.match(seulPari, /Visible avec Pro/, "libelle clair a la place des faux chiffres");
+  assert.doesNotMatch(seulPari, /\?,\?\?|Xxxx/, "plus de « ?,?? » ni de faux texte floute");
+  assert.match(MS.apercuFlou({ contenus: [], offert: true }), /Visible avec un compte/);
   assert.doesNotMatch(seulPari, /ap-row/, "ni anneau ni frise quand Pro n'aura ni « 10 000 matchs » ni film");
   // L'anneau ne figure que si « sim » est dans la liste. Match offert (decision de Clement du
   // 04/10/2026) : un compte gratuit y voit toutes les sections sauf le panneau Marches, donc

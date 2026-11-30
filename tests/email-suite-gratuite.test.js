@@ -144,7 +144,7 @@ test("fonction : la suite ne part que si elle est demandee (sequence: true -> p_
   assert.equal(t.calls.filter((c) => c.url === BILAN_URL).length, 1, "le fichier unique, lu une fois par passage");
   const p = JSON.parse(t.calls.find((c) => c.url === BREVO).init.body);
   assert.equal(p.subject, "Le bilan d'hier : 5 gagnés, 2 perdus");
-  assert.ok(p.textContent.includes("Premier prélèvement") && p.textContent.includes("abonnement.html?duree=month"));
+  assert.ok(!p.textContent.includes("Premier prélèvement"), "plus d essai annonce");
   assert.ok(p.textContent.includes("https://iashark.com/fr/desinscription-email.html#t="), "lien de desinscription");
   assert.match(p.headers["List-Unsubscribe"], /email-unsubscribe\?t=/);
 });

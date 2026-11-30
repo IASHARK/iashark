@@ -1838,12 +1838,12 @@ export const BUNDLE = {
             {
               "type": "p",
               "if": "hasProYear",
-              "text": "Prix sur la version {{siteVersion}} du site : {{proWeekPrice}} par semaine, {{proPrice}} par mois ou {{proYearPrice}} par an. Même accès Pro quelle que soit la durée, résiliable à tout moment depuis Mon compte."
+              "text": "Prix sur la version {{siteVersion}} du site : {{proWeekPrice}} pour 7 jours (paiement unique, sans renouvellement) ou {{proPrice}} par mois, mois résiliable à tout moment depuis Mon compte. Même accès Pro dans les deux cas."
             },
             {
               "type": "p",
               "if": "hasNoProYear",
-              "text": "Prix sur la version {{siteVersion}} du site : {{proWeekPrice}} par semaine ou {{proPrice}} par mois. Même accès Pro quelle que soit la durée, résiliable à tout moment depuis Mon compte."
+              "text": "Prix sur la version {{siteVersion}} du site : {{proWeekPrice}} pour 7 jours (paiement unique, sans renouvellement) ou {{proPrice}} par mois, mois résiliable à tout moment depuis Mon compte. Même accès Pro dans les deux cas."
             },
             {
               "type": "p",
@@ -2173,12 +2173,12 @@ export const BUNDLE = {
             {
               "type": "p",
               "if": "hasProYear",
-              "text": "Prices on the {{siteVersion}} version of the site: {{proWeekPrice}} per week, {{proPrice}} per month or {{proYearPrice}} per year. The same Pro access whichever period you choose, cancel at any time from My account."
+              "text": "Prices on the {{siteVersion}} version of the site: {{proWeekPrice}} for 7 days (one-time payment, no renewal) or {{proPrice}} per month, the monthly plan can be cancelled at any time from My account. Same Pro access either way."
             },
             {
               "type": "p",
               "if": "hasNoProYear",
-              "text": "Prices on the {{siteVersion}} version of the site: {{proWeekPrice}} per week or {{proPrice}} per month. The same Pro access whichever period you choose, cancel at any time from My account."
+              "text": "Prices on the {{siteVersion}} version of the site: {{proWeekPrice}} for 7 days (one-time payment, no renewal) or {{proPrice}} per month, the monthly plan can be cancelled at any time from My account. Same Pro access either way."
             },
             {
               "type": "p",
@@ -2508,12 +2508,12 @@ export const BUNDLE = {
             {
               "type": "p",
               "if": "hasProYear",
-              "text": "Precios en la versión {{siteVersion}} del sitio: {{proWeekPrice}} a la semana, {{proPrice}} al mes o {{proYearPrice}} al año. El mismo acceso Pro sea cual sea la duración, cancelable en cualquier momento desde Mi cuenta."
+              "text": "Precios en la versión {{siteVersion}} del sitio: {{proWeekPrice}} por 7 días (pago único, sin renovación) o {{proPrice}} al mes; el mes se puede cancelar cuando quieras desde Mi cuenta. El mismo acceso Pro en ambos casos."
             },
             {
               "type": "p",
               "if": "hasNoProYear",
-              "text": "Precios en la versión {{siteVersion}} del sitio: {{proWeekPrice}} a la semana o {{proPrice}} al mes. El mismo acceso Pro sea cual sea la duración, cancelable en cualquier momento desde Mi cuenta."
+              "text": "Precios en la versión {{siteVersion}} del sitio: {{proWeekPrice}} por 7 días (pago único, sin renovación) o {{proPrice}} al mes; el mes se puede cancelar cuando quieras desde Mi cuenta. El mismo acceso Pro en ambos casos."
             },
             {
               "type": "p",
@@ -2843,12 +2843,12 @@ export const BUNDLE = {
             {
               "type": "p",
               "if": "hasProYear",
-              "text": "Precios en la versión {{siteVersion}} del sitio: {{proWeekPrice}} a la semana, {{proPrice}} al mes o {{proYearPrice}} al año. El mismo acceso Pro con cualquier plazo, puedes cancelar cuando quieras desde Mi cuenta."
+              "text": "Precios en la versión {{siteVersion}} del sitio: {{proWeekPrice}} por 7 días (pago único, sin renovación) o {{proPrice}} al mes; el mes se puede cancelar cuando quieras desde Mi cuenta. El mismo acceso Pro en ambos casos."
             },
             {
               "type": "p",
               "if": "hasNoProYear",
-              "text": "Precios en la versión {{siteVersion}} del sitio: {{proWeekPrice}} a la semana o {{proPrice}} al mes. El mismo acceso Pro con cualquier plazo, puedes cancelar cuando quieras desde Mi cuenta."
+              "text": "Precios en la versión {{siteVersion}} del sitio: {{proWeekPrice}} por 7 días (pago único, sin renovación) o {{proPrice}} al mes; el mes se puede cancelar cuando quieras desde Mi cuenta. El mismo acceso Pro en ambos casos."
             },
             {
               "type": "p",
@@ -3178,12 +3178,12 @@ export const BUNDLE = {
             {
               "type": "p",
               "if": "hasProYear",
-              "text": "Preise auf der Version {{siteVersion}} der Website: {{proWeekPrice}} pro Woche, {{proPrice}} pro Monat oder {{proYearPrice}} pro Jahr. Derselbe Pro-Zugang bei jeder Laufzeit, jederzeit in Mein Konto kündbar."
+              "text": "Preise auf der Version {{siteVersion}} der Website: {{proWeekPrice}} für 7 Tage (Einmalzahlung, keine Verlängerung) oder {{proPrice}} pro Monat; der Monat ist jederzeit in Mein Konto kündbar. In beiden Fällen derselbe Pro-Zugang."
             },
             {
               "type": "p",
               "if": "hasNoProYear",
-              "text": "Preise auf der Version {{siteVersion}} der Website: {{proWeekPrice}} pro Woche oder {{proPrice}} pro Monat. Derselbe Pro-Zugang bei jeder Laufzeit, jederzeit in Mein Konto kündbar."
+              "text": "Preise auf der Version {{siteVersion}} der Website: {{proWeekPrice}} für 7 Tage (Einmalzahlung, keine Verlängerung) oder {{proPrice}} pro Monat; der Monat ist jederzeit in Mein Konto kündbar. In beiden Fällen derselbe Pro-Zugang."
             },
             {
               "type": "p",
@@ -3513,12 +3513,12 @@ export const BUNDLE = {
             {
               "type": "p",
               "if": "hasProYear",
-              "text": "Prezzi sulla versione {{siteVersion}} del sito: {{proWeekPrice}} a settimana, {{proPrice}} al mese o {{proYearPrice}} all'anno. Lo stesso accesso Pro per ogni durata, disdicibile in qualsiasi momento da Il mio account."
+              "text": "Prezzi sulla versione {{siteVersion}} del sito: {{proWeekPrice}} per 7 giorni (pagamento unico, senza rinnovo) o {{proPrice}} al mese; il mese è disdicibile in qualsiasi momento da Il mio account. Lo stesso accesso Pro in entrambi i casi."
             },
             {
               "type": "p",
               "if": "hasNoProYear",
-              "text": "Prezzi sulla versione {{siteVersion}} del sito: {{proWeekPrice}} a settimana o {{proPrice}} al mese. Lo stesso accesso Pro per ogni durata, disdicibile in qualsiasi momento da Il mio account."
+              "text": "Prezzi sulla versione {{siteVersion}} del sito: {{proWeekPrice}} per 7 giorni (pagamento unico, senza rinnovo) o {{proPrice}} al mese; il mese è disdicibile in qualsiasi momento da Il mio account. Lo stesso accesso Pro in entrambi i casi."
             },
             {
               "type": "p",
@@ -3848,12 +3848,12 @@ export const BUNDLE = {
             {
               "type": "p",
               "if": "hasProYear",
-              "text": "Preços na versão {{siteVersion}} do site: {{proWeekPrice}} por semana, {{proPrice}} por mês ou {{proYearPrice}} por ano. O mesmo acesso Pro em qualquer duração, cancelável a qualquer momento em A minha conta."
+              "text": "Preços na versão {{siteVersion}} do site: {{proWeekPrice}} por 7 dias (pagamento único, sem renovação) ou {{proPrice}} por mês; o mês é cancelável a qualquer momento em A minha conta. O mesmo acesso Pro nos dois casos."
             },
             {
               "type": "p",
               "if": "hasNoProYear",
-              "text": "Preços na versão {{siteVersion}} do site: {{proWeekPrice}} por semana ou {{proPrice}} por mês. O mesmo acesso Pro em qualquer duração, cancelável a qualquer momento em A minha conta."
+              "text": "Preços na versão {{siteVersion}} do site: {{proWeekPrice}} por 7 dias (pagamento único, sem renovação) ou {{proPrice}} por mês; o mês é cancelável a qualquer momento em A minha conta. O mesmo acesso Pro nos dois casos."
             },
             {
               "type": "p",

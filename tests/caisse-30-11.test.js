@@ -320,3 +320,35 @@ test("secrets : aucune cle Stripe, aucun secret ecrit dans les fichiers de ce lo
     "supabase/migrations/0079_pass_semaine.sql", "lib/offre-pro.js", "account-page.js", "config/markets.json"];
   for (const f of files) assert.doesNotMatch(read(f), /\b(sk|rk|pk|whsec)_(live|test)_[A-Za-z0-9]{8,}|re_[A-Za-z0-9]{20,}/, f);
 });
+
+// ------------------------------------------------------------------ plus d'essai ni de « par semaine » dans les textes
+
+test("textes : page match et page d'annulation disent « pour 7 jours » (plus d'essai, plus de « par semaine »), dans les 7 langues", () => {
+  for (const l of LOCALES) {
+    const d = JSON.parse(read("i18n/dict/" + l + ".json"));
+    const appel = d.match_v4.appel_pro, from = d.checkout_pages.cancel_from;
+    assert.doesNotMatch(appel, /essai|trial|prueba|testen|prova|teste|Test/i, l + " : appel_pro sans essai");
+    assert.match(appel, /7/, l);
+    assert.match(from, /\{price\}/, l);
+    assert.match(from, /7/, l + " : cancel_from en 7 jours");
+    assert.doesNotMatch(from, /semaine|week|semana|Woche|settimana/i, l + " : plus de « par semaine »");
+  }
+  assert.doesNotMatch(read("match-page.js"), /7 jours d’essai/);
+  for (const f of ["checkout-annule.html", "fr/checkout-annule.html", "en/checkout-annule.html", "es/checkout-annule.html", "gb/checkout-annule.html", "mx/checkout-annule.html", "pt/checkout-annule.html", "za/checkout-annule.html"]) {
+    assert.doesNotMatch(read(f), /À partir de \{price\} par semaine/, f);
+  }
+});
+
+test("e-mails de cycle de vie : TRIAL_DAYS vaut 0 par defaut (et meme avec un secret) ; les prix annoncent « pour 7 jours » et un mois resiliable", async () => {
+  const H = await imp(FN + "send-lifecycle-emails/handler.ts");
+  assert.equal(H.TRIAL_DAYS_DEFAULT, 0);
+  assert.equal(H.trialDaysFromEnv(() => undefined), 0, "secret absent : aucun essai annonce");
+  assert.equal(H.trialDaysFromEnv((k) => (k === "TRIAL_DAYS" ? "7" : undefined)), 0, "un secret laisse en ligne ne rouvre pas l'essai");
+  for (const l of LOCALES) {
+    const txt = read("emails/lifecycle/copy." + l + ".json");
+    const prix = JSON.parse(txt);
+    assert.doesNotMatch(txt, /proWeekPrice\}\} (par semaine|per week|a la semana|a settimana|pro Woche|por semana)/, l + " : la semaine n'est plus un abonnement");
+    assert.doesNotMatch(txt, /proYearPrice/, l + " : annuel retire de la vente");
+    assert.ok(prix && txt.includes("{{proWeekPrice}} "), l);
+  }
+});

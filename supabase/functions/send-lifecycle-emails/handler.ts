@@ -103,9 +103,10 @@ export const TRACKING_DAYS = 7;
 export const TRACKING_BUDGET_MS = 20000;
 const TRACKING_PAGE = 500;
 const TRACKING_MAX_PAGES = 5;
-// Essai Pro : meme regle que create-checkout-session/trial.ts (fonction en ligne) :
-// TRIAL_DAYS absent = 7 jours, "0" = coupe, borne a 1..30.
-export const TRIAL_DAYS_DEFAULT = 7;
+// Essai Pro : SUPPRIME le 30/11/2026 (create-checkout-session/trial.ts renvoie toujours 0).
+// TRIAL_DAYS absent = 0 : aucun e-mail n'annonce d'essai. Un secret TRIAL_DAYS laisse en ligne par erreur
+// ne rouvre pas l'annonce : voir trialDaysFromEnv.
+export const TRIAL_DAYS_DEFAULT = 0;
 // E-mails qui peuvent annoncer l'essai Pro (comptes qui ont accepte nos e-mails seulement).
 // Jamais la bienvenue (controle de l'avocat du diable du 27/10/2026) : elle part a tous et
 // ne compte pas dans la limite d'un e-mail marketing tous les 3 jours.
@@ -135,12 +136,9 @@ function timeoutSignal(ms: number): AbortSignal | undefined {
   return typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(ms) : undefined;
 }
 
-export function trialDaysFromEnv(getEnv: GetEnv): number {
-  const raw = getEnv("TRIAL_DAYS");
-  if (raw === undefined || raw === null || String(raw).trim() === "") return TRIAL_DAYS_DEFAULT;
-  const n = Number(String(raw).trim());
-  if (!Number.isFinite(n) || n <= 0) return 0;
-  return Math.min(30, Math.max(1, Math.round(n)));
+// Plus d'essai : meme avec un secret TRIAL_DAYS, aucun e-mail n'annonce d'essai (comme trial.ts, qui renvoie 0).
+export function trialDaysFromEnv(_getEnv: GetEnv): number {
+  return TRIAL_DAYS_DEFAULT;
 }
 
 // Resend si sa cle existe, sinon Brevo ; EMAIL_PROVIDER force le choix.

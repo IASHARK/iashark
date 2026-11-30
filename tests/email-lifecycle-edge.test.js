@@ -288,16 +288,16 @@ test("langue du compte et essai Pro : repertoire de la langue, essai seulement s
   await handleRequest(post({}), t.deps);
   let p = JSON.parse(t.calls.find((c) => c.url === BREVO).init.body);
   assert.equal(p.subject, "Tu partido gratis: Barcelona – Racing Santander");
-  assert.ok(p.textContent.includes("Pro, con 7 días de prueba. Primer cobro:"), p.textContent);
+  assert.ok(!/prueba|d'essai|trial/i.test(p.textContent), "plus d'essai annonce (30/11/2026), meme pour un compte jamais abonne : " + p.textContent);
   assert.deepEqual(t.db.reserved[0].market, "es");
   t = makeDeps({ env: BREVO_ENV, rows: [row({ ever_subscribed: true })], routes });
   await handleRequest(post({}), t.deps);
   p = JSON.parse(t.calls.find((c) => c.url === BREVO).init.body);
   assert.ok(!p.textContent.includes("jours d'essai"), "ancien abonne : pas d'essai annonce");
-  t = makeDeps({ env: Object.assign({}, BREVO_ENV, { TRIAL_DAYS: "0" }), rows: [row({ ever_subscribed: false })], routes });
+  t = makeDeps({ env: Object.assign({}, BREVO_ENV, { TRIAL_DAYS: "7" }), rows: [row({ ever_subscribed: false })], routes });
   await handleRequest(post({}), t.deps);
   p = JSON.parse(t.calls.find((c) => c.url === BREVO).init.body);
-  assert.ok(!p.textContent.includes("jours d'essai"), "TRIAL_DAYS=0 : essai coupe");
+  assert.ok(!p.textContent.includes("jours d'essai"), "un secret TRIAL_DAYS laisse en ligne ne rouvre pas l'essai");
 });
 
 test("identite : COMPANY_ADDRESS absente -> LIFECYCLE_SENDER_CONTACT (contact publie), jamais inventee", async () => {

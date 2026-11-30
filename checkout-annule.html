@@ -110,7 +110,7 @@
       var p=(d.intervals&&d.intervals.week&&M&&M.formatPrice)?M.formatPrice('pro.week'):null;
       if(p){
         var f=document.getElementById('paFrom');
-        f.textContent=tr('checkout_pages.cancel_from','À partir de {price} par semaine.').replace('{price}',p);
+        f.textContent=tr('checkout_pages.cancel_from','{price} pour 7 jours.').replace('{price}',p);
         f.hidden=false;
       }
     }).catch(function(){});

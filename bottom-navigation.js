@@ -112,10 +112,11 @@
     var b=document.createElement('div');b.id='ias-chat-bulle';b.setAttribute('role','status');
     b.innerHTML='<button type="button" class="icb-t" data-track="assistant_bulle_'+type+'">'+esc(tx[type==='gratuit'?1:0])+'</button><button type="button" class="icb-x" aria-label="'+esc(tx[2])+'">×</button>';
     document.body.appendChild(b);
-    var tg=document.getElementById('ias-tg');if(tg)tg.style.visibility='hidden';
+    // 30/11/2026 : la bulle du chat ne cache plus le bouton Telegram ; elle se pose au-dessus de lui.
+    var tg=document.getElementById('ias-tg');if(tg)b.style.bottom='calc(146px + env(safe-area-inset-bottom))';
     var r=chatLien.getBoundingClientRect(),w=b.offsetWidth,x=Math.max(12,Math.min(window.innerWidth-w-12,r.left+r.width/2-w/2));
     b.style.left=x+'px';b.style.setProperty('--fl',(r.left+r.width/2-x)+'px');
-    var fin=function(){if(b.parentNode)b.parentNode.removeChild(b);if(tg)tg.style.visibility='';};
+    var fin=function(){if(b.parentNode)b.parentNode.removeChild(b);};
     b.querySelector('.icb-t').addEventListener('click',function(){fin();window.__iasAsEntree=type;ouvrirAssistant();});
     b.querySelector('.icb-x').addEventListener('click',fin);
     setTimeout(fin,type==='gratuit'?25000:15000);

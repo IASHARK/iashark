@@ -43,3 +43,7 @@ test("bulle Telegram : entiere, sinon en rond ; jamais effacee (30/11) ; elle ne
   // Toujours absente des pages ou l'on paie.
   assert.match(bulle, /pro\|abonnement\|checkout-\[a-z\]\+/);
 });
+
+test("bulle du chat : ne cache plus le bouton Telegram (30/11)", () => {
+  assert.doesNotMatch(src, /tg\.style\.visibility='hidden'/);
+});

@@ -65,20 +65,76 @@ export function jetonClic(pathname, c) {
 
 // Comptage de chaque clic vers un site de paris (17/11/2026, Clement : « compte tout ») : une ligne
 // « click » dans funnel_events par passage sur /go/<site>/<source>, d'ou qu'il vienne (site, X,
-// Telegram, e-mail). Les apercus de liens et les robots (X, Telegram, Google...) sont marques
-// bot:true pour ne pas gonfler le chiffre. Aucune donnee personnelle : ni adresse IP, ni compte.
+// Telegram, e-mail). Aucune donnee personnelle : ni adresse IP, ni compte.
+//
+// Comptage propre (30/11/2026, audit Lolly : 3 565 clics, 220 visites vues par Lolly, dont 3 260 depuis X,
+// surtout des robots et des apercus de lien) : les robots et apercus sont MARQUES bot:true (jamais
+// supprimes, pour pouvoir recompter) avec la raison dans bot_raison :
+//   ua        : user-agent d'un robot, d'un apercu de lien ou d'un outil (Twitterbot, facebookexternalhit,
+//               TelegramBot, Slackbot, Discordbot, WhatsApp, LinkedInBot, Googlebot, Bingbot...) ;
+//   ua_vide   : aucun user-agent ;
+//   head      : requete HEAD (les apercus verifient le lien sans l'ouvrir) ;
+//   accept    : en-tete Accept sans text/html (un vrai navigateur qui ouvre une page l'envoie toujours).
+// Le clic est rattache a la visite du site (colonne session_id = identifiant de visite de funnel-track.js,
+// passe en ?v=) et a son emplacement precis (metadata.emplacement, passe en ?e=). Rien de cela ne change
+// l'adresse envoyee a Lolly (sub = site, x ou telegram) : cf. resolveGo.
+// On enregistre aussi, sans filtrer dessus : langue du navigateur (premier code), site d'origine (nom de
+// domaine seul), type de demande (Sec-Fetch-Mode/Dest), pour decider d'un filtre plus fin sur un echantillon.
 export const SUIVI_URL = "https://ksvjraqitxouwiabecai.supabase.co/rest/v1/funnel_events";
-const ROBOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|slack|curl|wget|python|headless|lighthouse|inspectiontool|feedfetcher|go-http|okhttp|axios|node-fetch|undici/i;
+const ROBOT = new RegExp([
+  "bot", "crawl", "spider", "slurp", "preview", "facebookexternalhit", "facebot", "whatsapp", "telegrambot", "discordbot", "slackbot", "slack-imgproxy",
+  "linkedinbot", "embedly", "skypeuripreview", "vkshare", "bitly", "nuzzel",
+  "curl", "wget", "python", "headless", "lighthouse", "pagespeed", "inspectiontool", "feedfetcher", "go-http", "okhttp", "axios",
+  "node-fetch", "undici", "java/", "libwww", "scrapy", "postman", "httpclient", "http-client", "guzzle", "metainspector",
+  "googlebot", "google-", "googleother", "adsbot", "mediapartners", "apis-google", "storebot", "bingbot", "bingpreview", "msnbot",
+  "yandex", "baidu", "duckduck", "ahrefs", "semrush", "mj12", "qwantify", "ia_archiver",
+].join("|"), "i");
 const SOURCES_SUIVIES = { site: 1, x: 1, telegram: 1, email: 1 };
+// Emplacements connus (valeur de ?e=) ; autre valeur => « autre ». Sans ?e= : la source (x, telegram, email) ou « site ».
+export const EMPLACEMENTS = {
+  match_banniere: 1, match_bouton: 1, match_ticket: 1, match_visiteur: 1, panneau: 1, page_lolly: 1, chat: 1, accueil: 1,
+  site: 1, x: 1, telegram: 1, telegram_soir: 1, telegram_prive: 1, email: 1,
+};
+const VISITE = /^v_[a-z0-9_]{6,40}$/;
 
-export function evenementClic(pathname, userAgent) {
+// Raison pour laquelle une demande n'est pas un humain, ou null. opts facultatif : { method, accept } ;
+// les controles HEAD et Accept ne servent que si l'appelant fournit ces champs (go.ts le fait toujours).
+export function raisonRobot(userAgent, opts) {
+  const ua = String(userAgent || "");
+  if (!ua) return "ua_vide";
+  if (ROBOT.test(ua)) return "ua";
+  if (opts) {
+    if (String(opts.method || "").toUpperCase() === "HEAD") return "head";
+    if ("accept" in opts && !/text\/html/i.test(String(opts.accept || ""))) return "accept";
+  }
+  return null;
+}
+
+export function evenementClic(pathname, userAgent, opts) {
   const parts = String(pathname || "").split("/").filter(Boolean);
   const book = (parts[1] || "").toLowerCase();
   if (!Object.prototype.hasOwnProperty.call(GO_LINKS, book)) return null;
   const s = (parts[2] || "site").toLowerCase();
   const source = Object.prototype.hasOwnProperty.call(SOURCES_SUIVIES, s) ? s : "site";
-  const ua = String(userAgent || "");
+  const o = opts || {};
   const md = { kind: "go_" + book, label: "go_" + book, source };
-  if (!ua || ROBOT.test(ua)) md.bot = true;
-  return { event_type: "click", page: "/go/" + book + "/" + source, metadata: md };
+  const raison = raisonRobot(userAgent, opts);
+  if (raison) { md.bot = true; md.bot_raison = raison; }
+  const e = String(o.e == null ? "" : o.e).trim().toLowerCase();
+  if (e) md.emplacement = Object.prototype.hasOwnProperty.call(EMPLACEMENTS, e) ? e : "autre";
+  else if (opts) md.emplacement = source;
+  if (o.acceptLanguage) {
+    const l = String(o.acceptLanguage).split(",")[0].split(";")[0].trim().toLowerCase().replace(/[^a-z-]/g, "").slice(0, 10);
+    if (l) md.lang = l;
+  }
+  if (o.referer) {
+    try { const h = new URL(String(o.referer)).hostname.toLowerCase().slice(0, 60); if (h) md.ref = h; } catch (_e) { /* ignore */ }
+  }
+  const sm = String(o.secFetchMode || "").toLowerCase().replace(/[^a-z-]/g, "").slice(0, 16);
+  const sd = String(o.secFetchDest || "").toLowerCase().replace(/[^a-z-]/g, "").slice(0, 16);
+  if (sm || sd) md.sec_fetch = sm + "/" + sd;
+  const ev = { event_type: "click", page: "/go/" + book + "/" + source, metadata: md };
+  const v = String(o.v == null ? "" : o.v).trim().toLowerCase();
+  if (VISITE.test(v)) ev.session_id = v;
+  return ev;
 }

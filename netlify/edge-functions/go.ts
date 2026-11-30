@@ -39,7 +39,17 @@ export default async (request: Request, context?: { waitUntil?: (p: Promise<unkn
   let r;
   try {
     const u = new URL(request.url);
-    const ev = evenementClic(u.pathname, request.headers.get("user-agent"));
+    const h = request.headers;
+    const ev = evenementClic(u.pathname, h.get("user-agent"), {
+      method: request.method,
+      accept: h.get("accept"),
+      acceptLanguage: h.get("accept-language"),
+      referer: h.get("referer"),
+      secFetchMode: h.get("sec-fetch-mode"),
+      secFetchDest: h.get("sec-fetch-dest"),
+      e: u.searchParams.get("e"),
+      v: u.searchParams.get("v"),
+    });
     if (ev) {
       const p = compterClic(ev);
       if (context && typeof context.waitUntil === "function") context.waitUntil(p);

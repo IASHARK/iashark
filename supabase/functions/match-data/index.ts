@@ -116,8 +116,10 @@ const PREMIUM_FIELDS = [
   "kelly",
   "edge",
   "verdict_shark",
+  "facteur_x",
   "dropping_odds",
   "player_markets",
+  "facteur_x_i18n",
   "verdict_shark_i18n",
   "conf",
   "paris_safe",
@@ -132,6 +134,9 @@ const PREMIUM_FIELDS = [
   "is_canonical_pick",
   "conseil_public",
   "conseil_public_i18n",
+  "analyse_card",
+  "analyse_card_i18n",
+  "decision_factors",
   "v3_pari",
   "v3_marches",
   "v3_suivi",
@@ -286,7 +291,7 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const PREMIUM_COLUMNS = "fixture_id,kelly,edge,verdict_shark,dropping_odds,player_markets,pari_rec,cote_rec,model_probability,markets_compared,raw_response,market_id,marche";
+const PREMIUM_COLUMNS = "fixture_id,kelly,edge,verdict_shark,facteur_x,dropping_odds,player_markets,pari_rec,cote_rec,model_probability,markets_compared,raw_response,market_id,marche";
 
 // Lignes match_premium_data des matchs demandes, par fixture_id (repli sans la colonne
 // premium_fields si la migration 0020 manque). Erreur de lecture : {} (aucun enrichissement).
@@ -333,6 +338,8 @@ function avecPremium(m: Record<string, unknown>, premium: Record<string, unknown
     kelly: premium.kelly ?? null,
     edge: premium.edge ?? null,
     verdict_shark: premium.verdict_shark ?? null,
+    facteur_x: premium.facteur_x ?? null,
+    facteur_x_i18n: raw?.narrative_i18n?.facteur_x_i18n ?? null,
     verdict_shark_i18n: raw?.narrative_i18n?.verdict_shark_i18n ?? null,
     dropping_odds: premium.dropping_odds ?? null,
     player_markets: premium.player_markets ?? null,
@@ -465,6 +472,7 @@ Deno.serve(async (req: Request) => {
         enrichi.market_id = premium.market_id ?? null;
         enrichi.marche = premium.marche ?? null;
         enrichi.verdict_shark = premium.verdict_shark ?? null;
+        enrichi.facteur_x = premium.facteur_x ?? null;
         enrichi.player_markets = premium.player_markets ?? null;
         if (enrichi.conf == null && premium.model_probability != null && Number.isFinite(Number(premium.model_probability))) {
           enrichi.conf = Math.round(Number(premium.model_probability)) / 10;

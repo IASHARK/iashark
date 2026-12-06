@@ -4213,7 +4213,7 @@ jobs:
                     bio:p.bio||null,season:p.seasonFull||null
                   };
                 }):[],
-                analyse_card:an?(an.analyse_card||an.conseil||''):'',
+                analyse_card:an?(an.analyse_card||''):'',
                 conseil_public:an?(an.conseil||an.analyse_card||''):'',
                 contexte:an?(an.contexte||''):'',
                 // « Notre lecture du match » (Pro seulement, lib/premium-fields.js#PRO_ONLY_FIELDS).

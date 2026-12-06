@@ -39,7 +39,7 @@ test("la liste unique : colonnes + traductions + premium_fields, sans doublon", 
   // 06/12/2026 : les traductions premium sont reservees ; les "publiques" sont ouvertes ou deja retirees par la liste
   // (conseil_public_i18n = le pari redige).
   for (const f of N.PREMIUM_I18N_FIELDS) assert.ok(all.includes(f), f);
-  for (const f of ["analyse_card_i18n", "contexte_i18n", "scenario_i18n", "facteur_x_i18n"]) assert.ok(!all.includes(f), f + " est ouvert");
+  for (const f of ["contexte_i18n", "scenario_i18n"]) assert.ok(!all.includes(f), f + " est ouvert");
 });
 
 test("amorces et faits publics : jamais classes premium", () => {

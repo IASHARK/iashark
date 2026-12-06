@@ -38,11 +38,14 @@ function construit(id, offert) {
     h2h: [{ d: "2026-03-01", home: "Chelsea", away: "Arsenal", s: "1-2", w: "2" }],
     // OUVERT : chiffres du modele, analyses, buteurs, simulation.
     p1: 48.5, pn: 27.5, p2: 24, po25: 61, btts: 55, lambda_h: 1.7, lambda_a: 1.1, mc_scores: [{ s: "2-1", p: 11 }],
-    analyse_card: "Arsenal domine la possession et marque beaucoup a domicile.", contexte: "Choc du haut de tableau.",
-    facteur_x: "Arsenal a marque 1,8 but par match.", scenario: { phase1: "Debut prudent.", phase2: "Arsenal accelere.", phase3: "Fin ouverte." },
+    contexte: "Choc du haut de tableau.", scenario: { phase1: "Debut prudent.", phase2: "Arsenal accelere.", phase3: "Fin ouverte." },
     top_scorers: [{ name: "Ame Player9", goal_threat_score: 0.91 }], reliability: 72,
     sim_resume: { base: 10000, victoire_dom: 4850 }, lecture_match: "Match ouvert.", stats_iashark: { arbitre: { nom: "Z", n: 9 } },
-    // RESERVE : le pari et tout ce qui le copie.
+    // RESERVE : le pari et tout ce qui le copie. Les textes qui le justifient le citent (comme l'IA le fait
+    // dans update-data.yml : « les stats qui justifient ce marche ») : ils ne doivent sortir nulle part.
+    analyse_card: "Les stats justifient " + PARI + " a " + COTE + ".", analyse_card_i18n: { en: "Stats back " + PARI },
+    facteur_x: "Le signal qui justifie " + PARI + " : 1,8 but par match.", facteur_x_i18n: { en: "Signal for " + PARI },
+    decision_factors: ["Pourquoi " + PARI, "Cote " + COTE],
     pari_rec: PARI, cote_rec: Number(COTE), market_id: MARCHE, marche: MARCHE, model_probability: 61.3, conf: 6.1,
     kelly: 0.031, edge: 4.2, verdict_shark: "VERDICTSECRET", conseil_public: "CONSEILSECRET",
     option_cote: { pari: "OPTIONSECRET", cote: 2.4 }, marches_panneau: { nb: 3, lignes: ["PANNEAUSECRET"] },
@@ -94,7 +97,7 @@ test("le pari recommande ne sort dans aucun fichier public ; chiffres et analyse
     // Ouvert : un visiteur lit les chiffres du modele dans les fichiers publics, match offert compris.
     const liste = JSON.parse(fs.readFileSync(path.join(root, "data-home.json"), "utf8"));
     const detail = JSON.parse(fs.readFileSync(path.join(root, "match", "900001.json"), "utf8"));
-    for (const k of ["p1", "pn", "p2", "po25", "btts", "analyse_card", "top_scorers", "sim_resume", "lecture_match"]) {
+    for (const k of ["p1", "pn", "p2", "po25", "btts", "contexte", "top_scorers", "sim_resume", "lecture_match"]) {
       assert.ok(detail[k] != null, "ouvert dans match/<id>.json : " + k);
     }
     assert.equal(detail.p1, 48.5);

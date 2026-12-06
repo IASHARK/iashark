@@ -103,7 +103,29 @@ var TITLE_SOFT_MAX = 60;
 function matchTitle(m, dir) {
   var ms = C.seoConf(dir).match, v = matchVars(m, dir);
   var t = cleanTpl(C.fill(ms.title, v));
-  return C.fitText([t + " | IASHARK", t, cleanTpl(C.fill(ms.title_short, v)), cleanTpl(C.fill(ms.title_min, v))], TITLE_SOFT_MAX);
+  // 06/12/2026 (chantier GEO) : gabarit « Pronostic A B du <date> : probabilites
+  // et buteurs » d'abord, puis des versions de plus en plus courtes (title_mid,
+  // title_short, title_min) : la premiere qui tient en 60 caracteres est gardee.
+  // Le h1 (matchH1) porte la forme complete, sans limite de longueur.
+  return C.fitText([t + " | IASHARK", t, ms.title_mid ? cleanTpl(C.fill(ms.title_mid, v)) : "", cleanTpl(C.fill(ms.title_short, v)), cleanTpl(C.fill(ms.title_min, v))], TITLE_SOFT_MAX);
+}
+// h1 de la page match statique : forme complete que les gens cherchent
+// (« Pronostic A B du <date> : probabilites, score et buteurs »). Repli sur
+// « A vs B » si le gabarit manque.
+function matchH1(m, dir) {
+  var ms = C.seoConf(dir).match;
+  return ms.h1 ? cleanTpl(C.fill(ms.h1, matchVars(m, dir))) : teams(m);
+}
+// Reponse courte en tete de page (lisible sans JavaScript) : ce que IASHARK
+// calcule pour ce match, plus le mot « avis IASHARK » (5 valeurs, jamais un
+// chiffre : decision du 30/11/2026, les probabilites chiffrees restent dans
+// l'analyse, offerte une fois par jour, le reste dans Pro).
+function matchAnswer(m, dir) {
+  var ms = C.seoConf(dir).match;
+  if (!ms.answer) return "";
+  var A = ms.analysis, parts = [cleanTpl(C.fill(ms.answer, matchVars(m, dir)))];
+  if (A && A.lecture && A.lecture[m.lecture_publique]) parts.push(C.fill(A.lecture[m.lecture_publique], { H: m.home.n, A: m.away.n }));
+  return parts.join(" ");
 }
 function matchDescription(m, dir) {
   var ms = C.seoConf(dir).match, v = matchVars(m, dir);
@@ -312,8 +334,9 @@ function matchSummaryHtml(m, dir) {
   var t = day ? Date.parse(day + "T12:00:00Z") : NaN;
   var dateLabel = isFinite(t) ? fmt(new Date(t), dir, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
   return '<div style="padding:24px 16px;font-family:\'DM Sans\',sans-serif;color:#94a3b8;font-size:13px;line-height:1.6">' +
-    '<h1 style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;letter-spacing:.5px;color:#e2e8f0;margin-bottom:8px">' + esc(m.home.n) + " vs " + esc(m.away.n) + "</h1>" +
+    '<h1 style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;letter-spacing:.5px;color:#e2e8f0;margin-bottom:8px">' + esc(matchH1(m, dir)) + "</h1>" +
     "<p>" + (leagueName(m) ? esc(leagueName(m)) + " — " : "") + (day ? '<time data-seo-date datetime="' + esc(day) + '">' + esc(dateLabel) + "</time>" : "") + "</p>" +
+    (modelAvailable && matchAnswer(m, dir) ? '<p data-seo-answer style="margin:8px 0 0;color:#c3ccd8;font-size:14px;line-height:1.6">' + esc(matchAnswer(m, dir)) + "</p>" : "") +
     (matchAnalysisHtml(m, dir) || (modelAvailable ? '<p data-i18n="match_page.seo_analysis_available">Analyse statistique IASHARK disponible pour ce match.</p>' : '<p data-i18n="match_page.model_unavailable_reason">Les données disponibles ne permettent pas encore une analyse chiffrée fiable.</p>')) +
     "</div>";
 }
@@ -660,7 +683,7 @@ function renderLeagueHub(key, dir, matches, opts) {
   }).join("");
   var legal = B().LEGAL_FILE_LIST.filter(function (f) { return fs.existsSync(path.join(C.ROOT, "legal", dir, f)); }).map(function (f) {
     var labelKey = { "mentions-legales.html": "footer.mentions_legales", "cgv.html": "footer.cgv", "confidentialite.html": "footer.confidentialite", "cookies.html": "footer.cookies", "jeu-responsable.html": "footer.responsible_gambling", "methodologie.html": "footer.methodology" }[f];
-    var label = labelKey ? C.get(dict, labelKey) : null;
+    var label = labelKey ? C.get(dict, labelKey) : (({ "faq.html": "faq" })[f] ? C.seoConf(dir).nav[({ "faq.html": "faq" })[f]] : null);
     return '<a href="/' + dir + "/" + f + '">' + esc(typeof label === "string" ? label : f) + "</a>";
   }).join(" · ");
   var helpHtml = help ? "<p>" + esc(L.help) + ' <a href="' + esc(help.url) + '" rel="noopener" data-market-helpline="name">' + esc(help.name) + "</a>" + (help.phone ? ' · <span data-market-helpline="phone">' + esc(help.phone) + "</span>" : "") + "</p>" : "";
@@ -886,7 +909,7 @@ function writeFrMatchSitemap(root, today, now) {
 
 module.exports = {
   MIN_HUB_FIXTURES: MIN_HUB_FIXTURES, MIN_HUB_STANDING_ROWS: MIN_HUB_STANDING_ROWS, MIN_INDEXABLE_WORDS: MIN_INDEXABLE_WORDS,
-  matchTitle: matchTitle, matchDescription: matchDescription, matchJsonLd: matchJsonLd, matchEvent: matchEvent,
+  matchTitle: matchTitle, matchH1: matchH1, matchAnswer: matchAnswer, matchDescription: matchDescription, matchJsonLd: matchJsonLd, matchEvent: matchEvent,
   matchHeadExtras: matchHeadExtras, matchAnalysisHtml: matchAnalysisHtml, matchAnalysisLines: matchAnalysisLines, matchWebPage: matchWebPage, matchFactsHtml: matchFactsHtml, matchSummaryHtml: matchSummaryHtml, matchMetaBlock: matchMetaBlock,
   matchAlternates: matchAlternates, matchDirs: matchDirs, hasMatchVersion: hasMatchVersion,
   matchContentWords: matchContentWords, isThinMatch: isThinMatch, matchRobotsMeta: matchRobotsMeta,

@@ -233,6 +233,8 @@ function versionNav(dir, root) {
   sections.push({ href: blogHubPath(dir), label: n.blog });
   if (exists("/" + dir + "/marches.html", root) || fs.existsSync(path.join(ROOT, "marches.html"))) sections.push({ href: "/" + dir + "/marches.html", label: n.markets });
   if (meth) sections.push({ href: meth, label: n.methodology });
+  // 06/12/2026 : Questions frequentes (legal/<dir>/faq.html).
+  if (n.faq && fs.existsSync(path.join(ROOT, "legal", dir, "faq.html"))) sections.push({ href: "/" + dir + "/faq.html", label: n.faq });
   return { leagues: leagues, sections: sections, labels: n };
 }
 const FOOTER_NAV_OPEN = "<!--SEO_FOOTER_NAV-->", FOOTER_NAV_CLOSE = "<!--/SEO_FOOTER_NAV-->";

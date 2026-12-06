@@ -1086,6 +1086,7 @@ function build() {
       html = rewriteInternalLinks(html, dir);
       html = buildHead(html, dir, file, null, altDirs);
       html = injectLegalBreadcrumb(html, dir, file);
+      if (file === "faq.html") html = require("./info-pages.js").injectFaqLd(html, dir);
       html = SEO.injectFooterNav(html, dir);
       html = injectRuntime(html, dir, { bottomNav: true });
       writeIfChanged(path.join(ROOT, dir, file), html);

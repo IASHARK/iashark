@@ -60,6 +60,9 @@ begin
                  $q$'reddit', 'telegram', 'email', 'lolly', 'moteurs', 'direct', 'other')$q$);
     if n <> d then
       execute n;
+    elsif position($q$'moteurs'$q$ in d) = 0 then
+      -- Ni remplace, ni deja a jour : le texte attendu n'a pas ete trouve. On le dit, jamais en silence.
+      raise warning 'admin_sources 0082 : liste de sources introuvable dans la fonction oid % : a corriger a la main', r.oid;
     end if;
   end loop;
 end

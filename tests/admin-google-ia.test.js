@@ -420,3 +420,9 @@ test("visites retirées : par raison, combien inscrites ou payantes, alerte si f
     removed: { data: { total: 3, signed_up: 0, paid: 0, by_reason: [{ reason: "bot", sessions: 3, signed_up: 0, paid: 0 }] } } });
   assert.match(clean.els.removedVisits.innerHTML, /ne retirent que des robots et des tests/);
 });
+
+test("0082 : un remplacement de liste de sources introuvable est signalé (RAISE WARNING), jamais en silence", () => {
+  const sql = read("supabase/migrations/0082_admin_sources.sql");
+  assert.match(sql, /raise warning 'admin_sources 0082/);
+  assert.match(sql, /position\(\$q\$'moteurs'\$q\$ in d\) = 0/);
+});

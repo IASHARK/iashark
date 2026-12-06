@@ -152,7 +152,7 @@ function sansPari(m){
 }
 function hasSignal(m){
   if(m&&m.past===true)return false;
-  return !!(m&&(m.has_signal||m.pari_rec||m.market_id))&&!m.no_signal;
+  return !!(m&&(m.has_signal||m.pari_rec||m.market_id||m.no_signal===false))&&!m.no_signal;
 }
 function isFree(m,ctx){return ctx.freeMatchId!=null&&String(m.id)===String(ctx.freeMatchId);}
 function fmtProb(v){v=Math.min(Math.max(v,0),10);return (Math.round(v*10)/10).toLocaleString(localeTag(),{minimumFractionDigits:1,maximumFractionDigits:1});}

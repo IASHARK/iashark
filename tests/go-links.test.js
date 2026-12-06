@@ -65,7 +65,8 @@ test("page match : bouton 1win aussi sur les matchs fermes et en direct, rien ap
   const mur = src.slice(src.indexOf("function renderProWall(raw,ctx)"), src.indexOf("function renderAuthWall"));
   // 12/11/2026 (Clement) : plus de bouton bookmaker sous le cadenas. 25/11/2026 : l'essai Pro d'abord, le Pro offert (Lolly Bet) juste dessous.
   assert.ok(mur.indexOf("boutonParieurHtml(") === -1);
-  assert.ok(mur.indexOf("['offre',") < mur.indexOf("['prooffert',"));
+  assert.ok(mur.indexOf("['offre',") !== -1);
+  assert.equal(mur.indexOf("['prooffert',"), -1, "06/12/2026 : plus de carte Pro offert sous le cadenas");
   assert.match(src, /remplirBoutonsParieur\(root,vm\._raw\)/);
   assert.match(src, /if\(moment==='fini'\)return;/);
   const ft = require("fs").readFileSync(require("path").join(__dirname, "..", "funnel-track.js"), "utf8");
@@ -96,11 +97,11 @@ test("page match : moment du bouton (avant, direct, fini)", () => {
   assert.strictEqual(moment({ ts: Infinity }), "avant");
 });
 
-test("page match : bloc partenaire sous le pari (12/11/2026) : un cadre, la banniere cliquable en francais, une phrase d'appel douce, Pro offert hors abonnes", () => {
+test("page match : bloc partenaire sous le pari (12/11/2026) : un cadre, la banniere cliquable en francais, une phrase d'appel douce, plus de Pro offert", () => {
   const fs = require("fs"), path = require("path");
   const ROOT = path.join(__dirname, "..");
   const src = fs.readFileSync(path.join(ROOT, "match-page.js"), "utf8");
-  const bloc = src.slice(src.indexOf("const BK_NOMS="), src.indexOf("// « Pro offert 1 mois » (11/11/2026, decision de Clement)"));
+  const bloc = src.slice(src.indexOf("const BK_NOMS="), src.indexOf("// LIGNE PARTENAIRE POUR LES VISITEURS SANS COMPTE"));
   const dict = (l) => require("../i18n/dict/" + l + ".json");
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // La vraie fonction de la page, avec les textes de la langue demandee.
@@ -113,9 +114,9 @@ test("page match : bloc partenaire sous le pari (12/11/2026) : un cadre, la bann
   };
   const fr = rendu("fr");
   const gratuit = fr("Lens – Lille", "avant", false);
-  // Un seul cadre, dans l'ordre : partenaire et 18+, banniere, phrase d'appel, Pro offert.
+  // Un seul cadre, dans l'ordre : partenaire et 18+, banniere, phrase d'appel (plus de Pro offert depuis le 06/12/2026).
   assert.match(gratuit, /^<div class="bk-cta bk-offre po-carte"/);
-  const ordre = ['class="bk-offre-tete"', "notre partenaire", ">18+<", 'class="bk-offre-img" href="/go/lolly/site"', 'src="/assets/bk/lolly-bienvenue-fr.webp"', 'class="bk-offre-btn bk-offre-btn--doux" href="/go/lolly/site"', "Parier ce match chez Lolly Bet", 'href="/fr/lolly.html#pro-offert"', "1 mois de Pro offert : voir comment"];
+  const ordre = ['class="bk-offre-tete"', "notre partenaire", ">18+<", 'class="bk-offre-img" href="/go/lolly/site"', 'src="/assets/bk/lolly-bienvenue-fr.webp"', 'class="bk-offre-btn bk-offre-btn--doux" href="/go/lolly/site"', "Parier ce match chez Lolly Bet"];
   let avant = -1;
   for (const r of ordre) { const i = gratuit.indexOf(r); assert.ok(i > avant, "ordre ou partie manquante : " + r); avant = i; }
   // La banniere : cliquable avec notre lien, mesuree, sans saut de mise en page ; l'offre n'est plus ecrite en gros.
@@ -124,7 +125,7 @@ test("page match : bloc partenaire sous le pari (12/11/2026) : un cadre, la bann
   assert.doesNotMatch(gratuit, /po-titre|class="po-btn/, "avec la banniere : ni titre en gros ni aplat cyan");
   assert.equal((gratuit.match(/bk-offre-btn/g) || []).length, 2, "une seule phrase d'appel (bk-offre-btn + sa variante douce)");
   assert.match(gratuit, /data-track="bookmaker_lolly"/);
-  assert.match(gratuit, /data-track="lolly_pro_offert_avis"/);
+  assert.doesNotMatch(gratuit, /lolly_pro_offert_avis|pro-offert|1 mois de Pro offert/, "plus de Pro offert");
   assert.match(gratuit, /<img class="po-logo" src="\/assets\/bk\/lolly\.svg" alt="Lolly Bet"/);
   assert.ok(fs.existsSync(path.join(ROOT, "assets/bk/lolly-bienvenue-fr.webp")));
   // Abonne Pro : pas de « Pro offert ». En direct : la phrase le dit, et le clic est suivi a part.
@@ -144,7 +145,6 @@ test("page match : bloc partenaire sous le pari (12/11/2026) : un cadre, la bann
   assert.match(src, /\{gb:'en',za:'en',mx:'es','es-mx':'es'\}/);
   assert.match(en, /Bet on this match at Lolly Bet/);
   assert.match(en, /our partner/);
-  assert.match(en, /href="\/en\/lolly\.html#pro-offert"/);
   // Aucune phrase sur « la meilleure cote » (aucune cote du partenaire n'est relevee), aucune urgence.
   assert.doesNotMatch(bloc, /bk_cta_mur/);
   for (const h of [gratuit, pro, direct, en]) {
@@ -155,10 +155,10 @@ test("page match : bloc partenaire sous le pari (12/11/2026) : un cadre, la bann
   assert.match(src, /visiteurPro=!!ctx\.isPro;/);
   assert.match(src, /boutonParieurHtml\(m,moment,visiteurPro\)/);
   const ft = fs.readFileSync(path.join(ROOT, "funnel-track.js"), "utf8");
-  for (const k of ["bookmaker_lolly_banniere", "lolly_pro_offert_avis"]) assert.match(ft, new RegExp(k + ": true"));
+  for (const k of ["bookmaker_lolly_banniere"]) assert.match(ft, new RegExp(k + ": true"));
   for (const l of ["fr", "en", "de", "it", "es", "es-mx", "pt"]) {
     const d = dict(l).match_page, part = require("../i18n/parts/lolly." + l + ".json").match_page;
-    for (const k of ["bk_partner", "bk_offer", "bk_btn", "bk_btn_live", "bk_pro_link"]) {
+    for (const k of ["bk_partner", "bk_offer", "bk_btn", "bk_btn_live"]) {
       assert.ok(typeof d[k] === "string" && d[k].trim(), l + " match_page." + k);
       assert.equal(part[k], d[k], l + " match_page." + k);
     }
@@ -312,7 +312,8 @@ test("page match : ligne partenaire pour les visiteurs sans compte (30/11/2026)"
   const fs = require("fs"), path = require("path");
   const src = fs.readFileSync(path.join(__dirname, "..", "match-page.js"), "utf8");
   const css = fs.readFileSync(path.join(__dirname, "..", "assets", "match-page.css"), "utf8");
-  const fn = src.slice(src.indexOf("function ajouterLigneLollyVisiteur"), src.indexOf("// « Pro offert 1 mois » (11/11/2026, decision de Clement)"));
+  const debutFn = src.indexOf("function ajouterLigneLollyVisiteur");
+  const fn = src.slice(debutFn, src.indexOf("\nfunction ", debutFn + 10));
   // « notre partenaire Lolly Bet » ecrit en entier, 18+, lien /go/lolly/site mesure, emplacement dedie.
   assert.match(fn, /t\('match_page\.bk_partner','notre partenaire'\)\+' '\+nom/);
   assert.match(fn, /href="\/go\/\$\{BK_ACTIF\}\/site"/);
@@ -330,7 +331,7 @@ test("page match : ligne partenaire pour les visiteurs sans compte (30/11/2026)"
   // Mur Pro : aucun lien bookmaker (decision du 12/11/2026), la ligne n'y est PAS appelee.
   const pro = src.slice(src.indexOf("function renderProWall"), src.indexOf("function renderAuthWall"));
   assert.doesNotMatch(pro, /ajouterLigneLollyVisiteur/);
-  assert.ok(pro.indexOf("['offre',") < pro.indexOf("['prooffert',"));
+  assert.equal(pro.indexOf("['prooffert',"), -1);
   // Aucun texte d'offre ni promesse dans la ligne ; style discret (une ligne, cible tactile 44 px).
   assert.doesNotMatch(fn, /rembours|offert|bonus|gagn|100 €|meilleure cote/i);
   assert.match(css, /\.bk-ligne a\{[^}]*min-height:44px/);

@@ -66,6 +66,7 @@ function pastDueGraceDays(billingInterval: string | null): number {
   return billingInterval === "week" ? PAST_DUE_GRACE_DAYS_WEEKLY : PAST_DUE_GRACE_DAYS;
 }
 
+
 function grantsProAccess(status: string, periodEnd: string | null, billingInterval: string | null): boolean {
   if (ACTIVE_LIKE_STATUSES.has(status)) return true;
   if (status === "past_due" && periodEnd) {
@@ -73,6 +74,18 @@ function grantsProAccess(status: string, periodEnd: string | null, billingInterv
   }
   return false;
 }
+
+// Formule « Pronos » (06/12/2026) : produit Stripe prod_VlDI9Nq1O5QTA1 ou metadata iashark_plan=pronos.
+// Tout autre abonnement Pro = acces complet (comme avant). Copie identique dans stripe-webhook et
+// sync-subscription (tests/pro-formules.test.js).
+const PRODUIT_PRONOS = "prod_VlDI9Nq1O5QTA1";
+function pronosSeulement(sub: Stripe.Subscription): boolean {
+  const price = sub.items?.data?.[0]?.price as unknown as { product?: unknown } | undefined;
+  const p = price?.product;
+  const productId = typeof p === "string" ? p : (p && typeof (p as { id?: unknown }).id === "string" ? (p as { id: string }).id : "");
+  return productId === PRODUIT_PRONOS || sub.metadata?.iashark_plan === "pronos";
+}
+
 
 function periodEndIso(sub: Stripe.Subscription): string | null {
   const anySub = sub as unknown as Record<string, unknown>;
@@ -214,14 +227,14 @@ Deno.serve(async (req: Request) => {
     const plan = grantsProAccess(status, periodEnd, billing.billing_interval) ? "pro" : "free";
     const { data: updated, error: planError } = await admin
       .from("users")
-      .update({ plan })
+      .update({ plan, pronos_seulement: plan === "pro" && pronosSeulement(subscription) })
       .eq("id", user.id)
       .select("id");
     if (planError) throw new Error("mise a jour users.plan: " + planError.message);
     if (!updated || updated.length === 0) {
       const { error: insertError } = await admin
         .from("users")
-        .insert({ id: user.id, email: user.email ?? null, plan });
+        .insert({ id: user.id, email: user.email ?? null, plan, pronos_seulement: plan === "pro" && pronosSeulement(subscription) });
       if (insertError) throw new Error("creation ligne users manquante: " + insertError.message);
     }
 

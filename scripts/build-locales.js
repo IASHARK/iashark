@@ -51,7 +51,7 @@ const MATCH_LIFECYCLE = require("./match-lifecycle.js");
 const PAGE_FILES = PAGES.map(function (p) { return p.file; });
 // Pages retirees du site public : jamais generees, supprimees des repertoires
 // generes, redirigees vers l'accueil du repertoire (_redirects).
-const RETIRED_FILES = ["historique.html"];
+const RETIRED_FILES = ["historique.html", "lolly.html"];
 // Shells modulaires rendus par des scripts partages : aucune substitution
 // inline heritee ne doit s'y appliquer.
 const MODULAR_SHELLS = ["match.html", "pro.html", "compte.html"];
@@ -518,7 +518,7 @@ function marketRuntimeData(cfg) {
   });
   return {
     defaultMarket: MK._defaultMarket || "fr", defaultDir: MK._xDefaultDir || "fr",
-    planKeys: MK._planKeys || [], proIntervals: MK._proIntervals || ["week", "month", "year"],
+    planKeys: MK._planKeys || [], proIntervals: MK._proIntervals || ["pronos", "month"],
     proDefaultInterval: MK._proDefaultInterval || "month", legalFiles: MK._legalFiles || {}, dirs: dirs, markets: markets,
     helplines: MK._helplines || {}
   };
@@ -549,7 +549,7 @@ function checkoutPriceTable(cfg) {
   var out = {};
   Object.keys(MK).filter(function (k) { return k.charAt(0) !== "_"; }).forEach(function (k) {
     var m = MK[k], lib = marketConfigLib(), row = { currency: m.currency, intervals: {} };
-    (MK._proIntervals || ["week", "month", "year"]).forEach(function (iv) {
+    (MK._proIntervals || ["pronos", "month"]).forEach(function (iv) {
       var amount = lib.proAmount(m.prices || {}, iv);
       var env = m.stripeEnvKeys && m.stripeEnvKeys[iv];
       if (amount == null || !env) return;
@@ -568,9 +568,9 @@ function checkoutPriceTable(cfg) {
 function syncCheckoutPriceTable() {
   var file = path.join(ROOT, "supabase/functions/create-checkout-session/prices.generated.ts");
   var body = "// GENERE par scripts/build-locales.js depuis config/markets.json - ne pas modifier a la main.\n" +
-    "export type IntervalKey = \"week\" | \"month\" | \"year\";\n" +
+    "export type IntervalKey = \"pronos\" | \"month\";\n" +
     "export type PriceRow = { unitAmount: number; envKey: string; legacyEnvKey: string | null; priceId: string | null };\n" +
-    "export const PRO_INTERVALS: IntervalKey[] = " + JSON.stringify(MARKETS._proIntervals || ["week", "month", "year"]) + ";\n" +
+    "export const PRO_INTERVALS: IntervalKey[] = " + JSON.stringify(MARKETS._proIntervals || ["pronos", "month"]) + ";\n" +
     "export const PRO_DEFAULT_INTERVAL: IntervalKey = " + JSON.stringify(MARKETS._proDefaultInterval || "month") + ";\n" +
     "export const PRO_PRICES: Record<string, { currency: string; intervals: Partial<Record<IntervalKey, PriceRow>> }> = " +
     JSON.stringify(checkoutPriceTable(), null, 2) + ";\n";
@@ -757,6 +757,16 @@ function redirectsContent() {
   DIR_CODES.forEach(function (d) {
     out.push(rule("/" + d + "/historique.html", "/" + d + "/", "301!"));
     out.push(rule("/" + d + "/historique", "/" + d + "/", "301!"));
+  });
+
+  // Page Lolly Bet « Pro offert 1 mois » retiree le 06/12/2026 (decision de Clement) : accueil de la version.
+  // La banniere Lolly Bet des pages de match et les liens /go/lolly/* restent.
+  out.push("", "# --- Page Lolly Bet / Pro offert retiree : accueil du repertoire.");
+  out.push(rule("/lolly.html", "/" + X_DEFAULT_DIR + "/", "301!"));
+  out.push(rule("/lolly", "/" + X_DEFAULT_DIR + "/", "301!"));
+  DIR_CODES.forEach(function (d) {
+    out.push(rule("/" + d + "/lolly.html", "/" + d + "/", "301!"));
+    out.push(rule("/" + d + "/lolly", "/" + d + "/", "301!"));
   });
 
   // Competitions retirees (config/leagues.json#competitions_retirees) : anciennes pages

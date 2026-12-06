@@ -56,26 +56,26 @@ test("config : marche us inerte, bascule documentee = deux champs, autres versio
   const us = MARKETS.us;
   assert.equal(us.country, "US");
   assert.equal(us.currency, "USD");
-  assert.equal(us.priceIntlLocale, "en-US", "prix USD ecrits $19.99, jamais US$19.99");
+  assert.equal(us.priceIntlLocale, "en-US", "prix USD ecrits $9.95, jamais US$9.95");
   assert.equal(us.checkoutMarket, "us");
-  // 21/09/2026 : hebdomadaire a 4,99 USD ouvert comme porte d'entree ; annuel toujours non vendu.
-  assert.deepEqual(us.prices.pro, { week: { amount: 4.99 }, month: { amount: 19.99 }, year: null }, "hebdomadaire + mensuel, jamais d'annuel");
-  assert.deepEqual(us.stripeEnvKeys, { month: "STRIPE_PRICE_ID_US_MONTH", week: "STRIPE_PRICE_ID_US_WEEK" });
+  // 06/12/2026 : deux formules mensuelles, Pronos 6,95 et Pronos + Combinés 9,95 ; ni semaine, ni annee, ni essai.
+  assert.deepEqual(us.prices.pro, { pronos: { amount: 6.95 }, month: { amount: 9.95 } }, "deux formules mensuelles");
+  assert.deepEqual(us.stripeEnvKeys, { pronos: "STRIPE_PRICE_ID_US_PRONOS", month: "STRIPE_PRICE_ID_US_COMBINES" });
   assert.equal(us.stripeEnvKeyLegacyMonth, null, "jamais le secret FR historique");
   assert.equal(us.helpline, null, "aucune ressource inventee : /en/ garde la ressource internationale");
-  assert.deepEqual(MARKETS._usdSwitch, { "_dirs.en.market": "us", "us.checkoutOpen": ["week", "month"] });
+  assert.deepEqual(MARKETS._usdSwitch, { "_dirs.en.market": "us", "us.checkoutOpen": ["pronos", "month"] });
   if (!ALREADY_SWITCHED) {
     assert.equal(MARKETS._dirs.en.market, "fr", "/en/ reste sur le marche EUR tant que Stripe + deploiement ne sont pas faits");
     assert.deepEqual(us.checkoutOpen, [], "marche us ferme au paiement avant la bascule");
   } else {
-    assert.deepEqual(us.checkoutOpen, ["week", "month"], "hebdomadaire ouvert le 21/09/2026");
+    assert.deepEqual(us.checkoutOpen, ["pronos", "month"], "deux formules ouvertes le 06/12/2026");
   }
   const readme = MARKETS._usdSwitch_readme;
   for (const s of ["STRIPE_PRICE_ID_US_MONTH", "unit_amount 1999", "0030_subscriptions_market_us.sql", "create-checkout-session", "stripe-webhook", "sync-subscription", "build-locales.js", "lifecycle-email-build.js"]) {
     assert.ok(readme.includes(s), "_usdSwitch_readme : " + s);
   }
   assert.equal(SWITCHED._dirs.en.market, "us");
-  assert.deepEqual(SWITCHED.us.checkoutOpen, ["week", "month"]);
+  assert.deepEqual(SWITCHED.us.checkoutOpen, ["pronos", "month"]);
   for (const d of Object.keys(MARKETS._dirs)) {
     if (d !== "en") assert.equal(SWITCHED._dirs[d].market, MARKETS._dirs[d].market, d + " : marche inchange par la bascule");
   }
@@ -105,11 +105,11 @@ test("(a) configuration actuelle : /en/ affiche 19,95 EUR et paie sur le marche 
   assert.deepEqual([r.ok, r.usedMarket, r.currency, r.unitAmount, r.priceId], [true, "fr", "EUR", 1995, "price_fr_legacy"]);
 });
 
-test("create-checkout-session : ligne us generee (USD 1999 mensuel), CHECKOUT_MARKETS, priceMatches USD, jamais de repli", async () => {
+test("create-checkout-session : ligne us generee (USD 695 et 995 mensuels), CHECKOUT_MARKETS, priceMatches USD, jamais de repli", async () => {
   const builder = require(path.join(ROOT, "scripts/build-locales.js"));
   const row = { currency: "USD", intervals: {
-    week: { unitAmount: 499, envKey: "STRIPE_PRICE_ID_US_WEEK", legacyEnvKey: null, priceId: MARKETS.us.stripePriceIds ? MARKETS.us.stripePriceIds.week : null },
-    month: { unitAmount: 1999, envKey: "STRIPE_PRICE_ID_US_MONTH", legacyEnvKey: null, priceId: MARKETS.us.stripePriceIds ? MARKETS.us.stripePriceIds.month : null } } };
+    pronos: { unitAmount: 695, envKey: "STRIPE_PRICE_ID_US_PRONOS", legacyEnvKey: null, priceId: MARKETS.us.stripePriceIds ? MARKETS.us.stripePriceIds.pronos : null },
+    month: { unitAmount: 995, envKey: "STRIPE_PRICE_ID_US_COMBINES", legacyEnvKey: null, priceId: MARKETS.us.stripePriceIds ? MARKETS.us.stripePriceIds.month : null } } };
   assert.deepEqual(builder.checkoutPriceTable().us, row);
   assert.deepEqual(builder.checkoutPriceTable(SWITCHED), builder.checkoutPriceTable(), "table independante de la bascule");
   assert.ok(read("supabase/functions/create-checkout-session/prices.generated.ts").includes('"us": ' + JSON.stringify(row, null, 2).replace(/\n/g, "\n  ")), "prices.generated.ts : ligne us (relancer node scripts/build-locales.js)");
@@ -121,23 +121,23 @@ test("create-checkout-session : ligne us generee (USD 1999 mensuel), CHECKOUT_MA
   for (const k of Object.keys(noIds)) if (k[0] !== "_") delete noIds[k].stripePriceIds;
   const T = builder.checkoutPriceTable(noIds);
   const R = (e, m, iv) => P.resolvePriceId(env(e), m, iv, T);
-  const ok = R({ STRIPE_PRICE_ID_US_MONTH: " price_us " }, "us", "month");
-  assert.deepEqual({ ...ok }, { ok: true, priceId: "price_us", usedMarket: "us", interval: "month", currency: "USD", unitAmount: 1999 });
-  assert.equal(R({ STRIPE_PRICE_ID_US_MONTH: "price_us" }, "US", undefined).usedMarket, "us", "duree par defaut = mois");
+  const ok = R({ STRIPE_PRICE_ID_US_COMBINES: " price_us " }, "us", "month");
+  assert.deepEqual({ ...ok }, { ok: true, priceId: "price_us", usedMarket: "us", interval: "month", currency: "USD", unitAmount: 995 });
+  assert.equal(R({ STRIPE_PRICE_ID_US_COMBINES: "price_us" }, "US", undefined).usedMarket, "us", "duree par defaut = mois");
   // Aucun Price USD (ni secret ni configuration) : refus explicite, jamais le prix EUR.
   assert.equal(R({ STRIPE_PRICE_ID: "legacy", STRIPE_PRICE_ID_FR_MONTH: "fr" }, "us", "month").reason, "market_not_configured");
-  // Annuel toujours non vendu ; hebdomadaire ouvert le 21/09/2026.
-  {
-    const r = R({ STRIPE_PRICE_ID_US_MONTH: "p", STRIPE_PRICE_ID_US_WEEK: "w", STRIPE_PRICE_ID_US_YEAR: "y" }, "us", "year");
-    assert.deepEqual([r.ok, r.reason], [false, "interval_not_configured"], "year : non vendu, secret jamais lu");
+  // Annee et semaine : jamais vendues ; la formule Pronos est ouverte depuis le 06/12/2026.
+  for (const iv of ["year", "week"]) {
+    const r = R({ STRIPE_PRICE_ID_US_COMBINES: "p", STRIPE_PRICE_ID_US_PRONOS: "w", STRIPE_PRICE_ID_US_YEAR: "y", STRIPE_PRICE_ID_US_WEEK: "x" }, "us", iv);
+    assert.deepEqual([r.ok, r.reason], [false, "invalid_interval"], iv + " : non vendu, secret jamais lu");
   }
-  assert.equal(R({ STRIPE_PRICE_ID_US_WEEK: "w" }, "us", "week").ok, true, "week : vendu depuis le 21/09/2026");
-  assert.deepEqual({ ...P.availability(env({ STRIPE_PRICE_ID_US_MONTH: "p", STRIPE_PRICE_ID_US_WEEK: "w" }), "us", T) }, { week: true, month: true, year: false });
-  assert.deepEqual({ ...P.availability(env({ STRIPE_PRICE_ID: "legacy" }), "us", T) }, { week: false, month: false, year: false });
-  const good = { active: true, type: "recurring", currency: "usd", unit_amount: 1999, tax_behavior: "inclusive", recurring: { interval: "month", interval_count: 1 } };
+  assert.equal(R({ STRIPE_PRICE_ID_US_PRONOS: "w" }, "us", "pronos").ok, true, "pronos : vendu depuis le 06/12/2026");
+  assert.deepEqual({ ...P.availability(env({ STRIPE_PRICE_ID_US_COMBINES: "p", STRIPE_PRICE_ID_US_PRONOS: "w" }), "us", T) }, { pronos: true, month: true });
+  assert.deepEqual({ ...P.availability(env({ STRIPE_PRICE_ID: "legacy" }), "us", T) }, { pronos: false, month: false });
+  const good = { active: true, type: "recurring", currency: "usd", unit_amount: 995, tax_behavior: "inclusive", recurring: { interval: "month", interval_count: 1 } };
   const exp = { currency: ok.currency, unitAmount: ok.unitAmount, interval: ok.interval };
   assert.equal(P.priceMatches(good, exp), true);
-  for (const bad of [{ currency: "eur" }, { unit_amount: 1995 }, { unit_amount: 2000 }, { recurring: { interval: "year", interval_count: 1 } }, { recurring: { interval: "month", interval_count: 3 } }, { tax_behavior: "exclusive" }, { active: false }]) {
+  for (const bad of [{ currency: "eur" }, { unit_amount: 1995 }, { unit_amount: 1000 }, { recurring: { interval: "year", interval_count: 1 } }, { recurring: { interval: "month", interval_count: 3 } }, { tax_behavior: "exclusive" }, { active: false }]) {
     assert.equal(P.priceMatches({ ...good, ...bad }, exp), false, JSON.stringify(bad));
   }
   // Consentement : regime "eu" (celui de /en/ aujourd'hui, /en/ sert aussi l'UE), navigateur et serveur.
@@ -183,26 +183,26 @@ test("(b) bascule appliquee, build complet en memoire : /en/ en USD partout, che
     }
   }
   const ab = files["en/abonnement.html"];
-  assert.equal(headMeta(ab).description.startsWith("IASHARK Pro at $19.99 per month"), true, headMeta(ab).description);
-  assert.match(headMeta(ab).ogDescription, /\$19\.99 per month/);
-  assert.match(ab, /data-market-price="pro\.month"[^>]*>\$19\.99</);
+  assert.equal(headMeta(ab).description.startsWith("IASHARK Pro at $9.95 per month"), true, headMeta(ab).description);
+  assert.match(headMeta(ab).ogDescription, /\$9\.95 per month/);
+  assert.match(ab, /data-market-price="pro\.month"[^>]*>\$9\.95</);
   assert.doesNotMatch(ab, /data-market-price="pro\.(week|year)"[^>]*>[^<]*\d/, "aucune autre duree prix");
   const home = files["en/index.html"];
   // 04/10/2026 : le bloc prix de l'accueil est le composant de paiement
   // (lib/offre-pro.js) ; son repli sans JavaScript porte le prix mensuel du marche.
-  assert.match(home, /data-market-price="pro\.month"[^>]*>\$19\.99</);
+  assert.match(home, /data-market-price="pro\.month"[^>]*>\$9\.95</);
   assert.doesNotMatch(home, /id="prixGratuit"|id="prixPro"/);
-  assert.match(files["en/landing.html"], /data-market-price="pro"[^>]*>\$19\.99</);
+  assert.match(files["en/landing.html"], /data-market-price="pro"[^>]*>\$9\.95</);
   const cgv = visible(files["en/cgv.html"]);
-  assert.match(cgv, /Monthly: \$19\.99 per month/);
-  assert.match(cgv, /Weekly: \$4\.99 per week/, "CGV : hebdomadaire vendu depuis le 21/09/2026");
-  assert.doesNotMatch(cgv, /Annual: |For information, /, "CGV : annuel non vendu, masque");
+  assert.match(cgv, /Picks: \$6\.95 per month/);
+  assert.match(cgv, /Picks \+ Accumulators: \$9\.95 per month/);
+  assert.doesNotMatch(cgv, /Weekly: |Annual: |For information, |19\.99|4\.99/, "CGV : ni semaine, ni annee, ancien prix absent");
   // Autres versions : prix de leur marche, inchanges.
-  assert.match(files["fr/abonnement.html"], />14,99\s€</);
+  assert.match(files["fr/abonnement.html"], />9,95\s€</);
   // 25/09/2026 : /de/ retire (301 vers /en/), plus de page generee.
-  for (const d of ["es"]) assert.match(files[d + "/abonnement.html"], /14,99\s€/, d);
+  for (const d of ["es"]) assert.match(files[d + "/abonnement.html"], /9,95\s€/, d);
   assert.equal(files["de/abonnement.html"], null, "version retiree jamais regeneree");
-  assert.match(files["gb/abonnement.html"], /£14\.99/);
+  assert.match(files["gb/abonnement.html"], /£9\.95/);
   assert.match(files["za/abonnement.html"], /<meta name="iashark-market" content="za">/);
   assert.match(files["mx/abonnement.html"], /MX\$199/);
 
@@ -211,19 +211,20 @@ test("(b) bascule appliquee, build complet en memoire : /en/ en USD partout, che
   const src = files["lib/market-config.js"];
   const M = loadMarketLib(src, "/en/abonnement.html").IASHARK_MARKET;
   assert.deepEqual([M.code, M.dir, M.currency, M.checkoutMarket, M.priceIntlLocale, M.intlLocale], ["us", "en", "USD", "us", "en-US", "en-GB"]);
-  assert.deepEqual(M.checkoutOpen, ["week", "month"]);
-  assert.equal(M.formatPrice("pro"), "$19.99");
-  assert.equal(M.formatPrice("pro.month"), "$19.99");
+  assert.deepEqual(M.checkoutOpen, ["pronos", "month"]);
+  assert.equal(M.formatPrice("pro"), "$9.95");
+  assert.equal(M.formatPrice("pro.month"), "$9.95");
   assert.equal(M.formatPrice("free"), "$0");
-  assert.equal(M.formatPrice("pro.week"), "$4.99");
+  assert.equal(M.formatPrice("pro.pronos"), "$6.95");
+  assert.equal(M.formatPrice("pro.week"), null);
   assert.equal(M.formatPrice("pro.year"), null);
   const month = M.proOffer().intervals.find((i) => i.interval === "month");
-  assert.deepEqual([month.amount, month.text, month.open], [19.99, "$19.99", true], "ligne de prix du panneau Pro (match-page.js#prixPro)");
-  assert.deepEqual(M.proOffer().intervals.filter((i) => i.amount != null).map((i) => i.interval), ["week", "month"]);
+  assert.deepEqual([month.amount, month.text, month.open], [9.95, "$9.95", true], "ligne de prix du panneau Pro (match-page.js#prixPro)");
+  assert.deepEqual(M.proOffer().intervals.filter((i) => i.amount != null).map((i) => i.interval), ["pronos", "month"]);
   assert.equal(M.isPayable("pro"), true);
   assert.equal(M.helpline.name, "Gambling Therapy");
-  assert.equal(norm(loadMarketLib(src, "/es/").IASHARK_MARKET.formatPrice("pro")), "14,99 €");
-  assert.equal(loadMarketLib(src, "/gb/").IASHARK_MARKET.formatPrice("pro"), "£14.99");
+  assert.equal(norm(loadMarketLib(src, "/es/").IASHARK_MARKET.formatPrice("pro")), "9,95 €");
+  assert.equal(loadMarketLib(src, "/gb/").IASHARK_MARKET.formatPrice("pro"), "£9.95");
   assert.match(files["i18n/i18n.js"], /\{dir:"en",[^}\n]*market:"us"/);
   assert.match(files["i18n/i18n.js"], /\{dir:"es",[^}\n]*market:"fr"/);
   assert.equal(files["supabase/functions/create-checkout-session/prices.generated.ts"], read("supabase/functions/create-checkout-session/prices.generated.ts"), "la bascule ne change pas la table des prix");
@@ -231,7 +232,7 @@ test("(b) bascule appliquee, build complet en memoire : /en/ en USD partout, che
   // 3. Prix affiche == prix facture : le market envoye par le front (checkoutMarket)
   // resout exactement le Price attendu par create-checkout-session.
   const P = await pricing();
-  const r = P.resolvePriceId(env({ STRIPE_PRICE_ID_US_MONTH: "price_us", STRIPE_PRICE_ID: "price_fr_legacy" }), M.checkoutMarket, "month");
+  const r = P.resolvePriceId(env({ STRIPE_PRICE_ID_US_COMBINES: "price_us", STRIPE_PRICE_ID: "price_fr_legacy" }), M.checkoutMarket, "month");
   assert.deepEqual([r.ok, r.usedMarket, r.currency, r.unitAmount], [true, "us", M.currency, Math.round(month.amount * 100)]);
 });
 
@@ -253,14 +254,13 @@ test("e-mails de cycle de vie apres la bascule : fuseau connu, devise USD, jamai
   const { marketsSubset } = require(path.join(ROOT, "lib/lifecycle-email-build.js"));
   const L = require(path.join(ROOT, "lib/lifecycle-email.js"));
   const ctx = L.siteContext(marketsSubset(SWITCHED), "en");
-  assert.deepEqual([ctx.market, ctx.currency, ctx.proPriceMinor, ctx.timeZone, ctx.helpline.name], ["us", "USD", 1999, "Europe/Paris", "Gambling Therapy"]);
-  assert.deepEqual(ctx.proPricesMinor, { week: 499, month: 1999, year: null });
-  // Email « Ce que debloque Pro » : hebdomadaire + mensuel depuis le
-  // 21/09/2026 -> les deux prix, ecrits "$4.99" et "$19.99" (locale des prix du
-  // marche), jamais un prix a l'annee invente.
+  assert.deepEqual([ctx.market, ctx.currency, ctx.proPriceMinor, ctx.timeZone, ctx.helpline.name], ["us", "USD", 995, "Europe/Paris", "Gambling Therapy"]);
+  assert.deepEqual(ctx.proPricesMinor, { week: null, month: 995, year: null });
+  // Email « Ce que debloque Pro » : depuis le 06/12/2026 le seul prix mensuel de Pronos + Combinés,
+  // ecrit "$9.95" (locale des prix du marche), jamais un prix a la semaine ni a l'annee.
   const bundle = require(path.join(ROOT, "lib/lifecycle-email-build.js")).loadBundle();
   bundle.markets = marketsSubset(SWITCHED);
   const mail = L.renderLifecycleEmail(bundle, "pro_features", "en", {}, { unsubscribeUrl: "https://iashark.com/en/desinscription-email.html#t=x", now: new Date("2026-09-19T10:00:00Z") });
-  assert.match(mail.text, /Prices on the English \(International\) version of the site: \$4\.99 per week or \$19\.99 per month\./);
+  assert.match(mail.text, /Price on the English \(International\) version of the site: \$9\.95 per month, cancel at any time/);
   assert.doesNotMatch(mail.text + mail.html, /€|US\$|per year|null|undefined/);
 });

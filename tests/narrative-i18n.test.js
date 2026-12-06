@@ -143,7 +143,7 @@ test("buteurs : seul le joueur exact de la source est retenu, jamais un autre", 
 // ------------------------------------------------- public / premium split
 test("les jumeaux publics et premium ne se recoupent jamais", () => {
   for (const f of lib.PUBLIC_I18N_FIELDS) assert.ok(!lib.PREMIUM_I18N_FIELDS.includes(f));
-  assert.deepEqual(lib.PREMIUM_I18N_FIELDS.sort(), ["facteur_x_i18n", "verdict_shark_i18n"]);
+  assert.deepEqual(lib.PREMIUM_I18N_FIELDS.sort(), ["verdict_shark_i18n"]);
 });
 
 test("application : public sur le match, premium uniquement dans la ligne protegee, `an` intact", () => {
@@ -157,7 +157,7 @@ test("application : public sur le match, premium uniquement dans la ligne proteg
   const premiumRow = { fixture_id: 1, facteur_x: an.facteur_x, verdict_shark: an.verdict_shark, raw_response: an };
   const counts = lib.applyNarrativeI18n({ matchObj, premiumRow }, an, translations);
 
-  assert.deepEqual(counts, { public: 4, premium: 2, topScorers: 1 });
+  assert.deepEqual(counts, { public: 5, premium: 1, topScorers: 1 });
   assert.equal(matchObj.analyse_card_i18n.de, VALID.de.analyse_card);
   assert.equal(matchObj.conseil_public_i18n.it, VALID.it.conseil);
   assert.equal(matchObj.contexte_i18n.pt, VALID.pt.contexte);
@@ -165,10 +165,10 @@ test("application : public sur le match, premium uniquement dans la ligne proteg
   assert.equal(matchObj.top_scorers[0].analyse_i18n.en, VALID.en.buteurs_probables[0].raison);
   assert.equal(matchObj.top_scorers[1].analyse_i18n, undefined, "pas de traduction sans texte francais");
   for (const k of lib.PREMIUM_I18N_FIELDS) assert.equal(matchObj[k], undefined, k + " ne doit jamais partir dans data.json");
-  assert.ok(!JSON.stringify(matchObj).includes(VALID.en.facteur_x), "le texte premium traduit ne doit pas fuiter dans le match public");
+  assert.ok(!JSON.stringify(matchObj).includes(VALID.en.verdict_shark), "le verdict traduit ne doit pas fuiter dans le match public");
+  assert.equal(matchObj.facteur_x_i18n["es-mx"], VALID["es-mx"].facteur_x, "facteur_x est ouvert (06/12/2026)");
 
-  assert.equal(premiumRow.raw_response.narrative_i18n.facteur_x_i18n["es-mx"], VALID["es-mx"].facteur_x);
-  assert.equal(premiumRow.raw_response.narrative_i18n.verdict_shark_i18n.en, VALID.en.verdict_shark);
+    assert.equal(premiumRow.raw_response.narrative_i18n.verdict_shark_i18n.en, VALID.en.verdict_shark);
   assert.equal(premiumRow.raw_response.facteur_x, an.facteur_x, "la reponse brute francaise est conservee");
   assert.equal(an.narrative_i18n, undefined, "l'objet `an` n'est jamais modifie");
   for (const k of Object.keys(premiumRow)) assert.ok(!/_i18n$/.test(k), "aucune nouvelle colonne : " + k);
@@ -190,7 +190,7 @@ test("une langue invalide n'apparait dans aucun jumeau", () => {
   const { translations } = lib.parseTranslationResponse(JSON.stringify(r), src);
   const built = lib.buildNarrativeI18n(AN, translations);
   for (const k of Object.keys(built.public)) assert.equal(built.public[k].it, undefined);
-  assert.equal(built.premium.facteur_x_i18n.it, undefined);
+  assert.equal(built.public.facteur_x_i18n.it, undefined);
 });
 
 // -------------------------------------------------- choix a l'affichage

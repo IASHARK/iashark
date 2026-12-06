@@ -151,6 +151,6 @@ test("market_id et marche sont premium : retires du fichier public, ecrits dans 
   assert.match(wf, /lignePremiumSafePick\.market_id=matchCibleSafePick\.market_id;/);
   const fn = read("supabase/functions/match-data/index.ts");
   const bloc = fn.slice(fn.indexOf("const PREMIUM_FIELDS"), fn.indexOf("];", fn.indexOf("const PREMIUM_FIELDS")));
-  assert.match(bloc, /"market_id", "marche"/);
+  assert.match(bloc, /"market_id",\s+"marche"/);
   assert.match(fn, /market_id: premium\.market_id \?\? m\.market_id \?\? null/);
 });

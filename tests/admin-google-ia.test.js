@@ -227,7 +227,7 @@ function makeEl(id) {
   };
 }
 
-async function boot({ visits, geo, gsc, noFunctions }) {
+async function boot({ visits, geo, gsc, noFunctions, lolly, removed }) {
   const els = {};
   const document = { hidden: false, getElementById: (id) => (els[id] = els[id] || makeEl(id)), querySelectorAll: () => [], addEventListener() {} };
   const ls = (() => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; })();
@@ -240,6 +240,8 @@ async function boot({ visits, geo, gsc, noFunctions }) {
       calls.push([name, args]);
       if (name === "admin_google_ia") return Promise.resolve(visits);
       if (name === "admin_geo_citations") return Promise.resolve(geo);
+      if (name === "admin_lolly_clics" && lolly) return Promise.resolve(typeof lolly === "function" ? lolly(args) : lolly);
+      if (name === "admin_visites_retirees" && removed) return Promise.resolve(removed);
       if (name === "admin_recent_signups") return Promise.resolve({ data: [] });
       return Promise.resolve(miss);
     },
@@ -339,4 +341,82 @@ test("0083 : admin_telegram filtre les vues avec admin_internal_reason, comptes 
   assert.equal((vues.match(/not ilike 'qa%'/g) || []).length, 2);
   assert.equal((vues.match(/admin_internal_account\(u\.email, u\.role\)/g) || []).length, 2);
   assert.doesNotMatch(sql, /\bdrop table\b/i);
+});
+
+// ---------------------------------------------------------------------------
+// Point 1 et 5 : clics vers Lolly, visites retirees (migration 0084)
+// ---------------------------------------------------------------------------
+test("migration 0084 : deux fonctions admin, lecture seule, pas d'acces anon, aucun prix", () => {
+  const sql = read("supabase/migrations/0084_admin_lolly_retirees.sql");
+  for (const fn of ["admin_lolly_clics", "admin_visites_retirees"]) {
+    assert.match(sql, new RegExp("function public\\." + fn + "\\(p_days integer default 7\\)"));
+    assert.match(sql, new RegExp("revoke all on function public\\." + fn + "\\(integer\\) from public, anon"));
+    assert.match(sql, new RegExp("grant execute on function public\\." + fn + "\\(integer\\) to authenticated"));
+  }
+  assert.equal((sql.match(/security definer/g) || []).length, 2);
+  assert.equal((sql.match(/admin_is_admin\(\)/g) || []).length, 2);
+  assert.match(sql, /e\.metadata->>'kind' = 'go_lolly'/);
+  assert.match(sql, /admin_internal_reason\(e\.metadata\) is null/);
+  assert.match(sql, /signup_completed/);
+  assert.match(sql, /checkout_success_view/);
+  assert.doesNotMatch(sql, /\b(insert into|update public|delete from|drop table|create table)\b/i);
+  assert.doesNotMatch(sql, /\d+[.,]\d{2}\s*(€|eur)/i);
+  assert.match(sql, /'account'/, "meme nom de raison que l'ecran Fiabilite (REASONS.account)");
+});
+
+test("admin.html : blocs lollyClics (Réseaux) et removedVisits (Fiabilité)", () => {
+  assert.match(html, /data-screen="provenance"[^>]*aria-labelledby="lollyTitle"/);
+  assert.match(html, /id="lollyClics"/);
+  assert.match(html, /data-screen="fiabilite"[^>]*aria-labelledby="removedTitle"/);
+  assert.match(html, /id="removedVisits"/);
+});
+
+const LOLLY7 = { data: { range: { from: "2026-11-30", to: "2026-12-06", days: 7 }, humains: 5, robots: 3,
+  by_source: [{ source: "x", clics: 3 }, { source: "telegram", clics: 2 }],
+  by_emplacement: [{ emplacement: "match_banniere", clics: 4 }, { emplacement: "<img src=x onerror=alert(1)>", clics: 1 }] } };
+const LOLLY30 = { data: { range: { from: "2026-11-07", to: "2026-12-06", days: 30 }, humains: 20, robots: 9,
+  by_source: [{ source: "site", clics: 12 }, { source: "x", clics: 8 }], by_emplacement: [{ emplacement: "inconnu", clics: 20 }] } };
+const REMOVED = { data: { range: { from: "2026-11-30", to: "2026-12-06", days: 7 }, total: 14, signed_up: 1, paid: 0,
+  by_reason: [{ reason: "bot", sessions: 9, signed_up: 0, paid: 0 }, { reason: "headless", sessions: 4, signed_up: 1, paid: 0 }, { reason: "qa", sessions: 1, signed_up: 0, paid: 0 }] } };
+
+test("clics Lolly : 7 et 30 jours, source et emplacement, robots à part, rien d'injecté", async () => {
+  const d = await boot({ visits: VISITS_FULL, geo: GEO_FULL, gsc: { data: { connected: false } }, lolly: (a) => (a.p_days === 7 ? LOLLY7 : LOLLY30), removed: REMOVED });
+  const h = d.els.lollyClics.innerHTML;
+  assert.match(h, /7 derniers jours/);
+  assert.match(h, /30 derniers jours/);
+  assert.match(h, />5</);
+  assert.match(h, /clics de vraies personnes/);
+  assert.match(h, /3 robots ou aperçus de lien mis de côté/);
+  assert.match(h, /Bannière d&#39;un match|Bannière d'un match/);
+  assert.match(h, /Telegram/);
+  assert.match(h, /Emplacement non précisé/);
+  assert.ok(!h.includes("<img src=x"), "emplacement inconnu nettoyé");
+  assert.ok(d.calls.some((c) => c[0] === "admin_lolly_clics" && c[1].p_days === 7));
+  assert.ok(d.calls.some((c) => c[0] === "admin_lolly_clics" && c[1].p_days === 30));
+});
+
+test("clics Lolly : aucun clic = phrase claire, migration absente = message d'application", async () => {
+  const zero = { data: { range: { from: "a", to: "b", days: 7 }, humains: 0, robots: 0, by_source: [], by_emplacement: [] } };
+  const d = await boot({ visits: VISITS_FULL, geo: GEO_FULL, gsc: { data: { connected: false } }, lolly: zero, removed: { data: { total: 0, signed_up: 0, paid: 0, by_reason: [] } } });
+  assert.match(d.els.lollyClics.innerHTML, /Aucun clic de vraie personne/);
+  assert.match(d.els.removedVisits.innerHTML, /Aucune visite retirée/);
+  const miss = { error: { code: "PGRST202", message: "Could not find the function" }, kind: "missing" };
+  const d2 = await boot({ visits: VISITS_FULL, geo: GEO_FULL, gsc: { data: { connected: false } }, lolly: miss, removed: miss });
+  assert.match(d2.els.lollyClics.innerHTML, /0084_admin_lolly_retirees\.sql/);
+  assert.match(d2.els.removedVisits.innerHTML, /0084_admin_lolly_retirees\.sql/);
+});
+
+test("visites retirées : par raison, combien inscrites ou payantes, alerte si filtre trop large", async () => {
+  const d = await boot({ visits: VISITS_FULL, geo: GEO_FULL, gsc: { data: { connected: false } }, lolly: LOLLY7, removed: REMOVED });
+  const h = d.els.removedVisits.innerHTML;
+  assert.match(h, />14</);
+  assert.match(h, /visites retirées sur 7 jours/);
+  assert.match(h, /1 s&#39;est quand même inscrite|1 s'est quand même inscrite/);
+  assert.match(h, /0 a payé|0 ont payé|0 ont payé/);
+  assert.match(h, /Robot ou navigateur automatique/);
+  assert.match(h, /Robot déguisé en navigateur/);
+  assert.match(h, /filtre trop large/);
+  const clean = await boot({ visits: VISITS_FULL, geo: GEO_FULL, gsc: { data: { connected: false } }, lolly: LOLLY7,
+    removed: { data: { total: 3, signed_up: 0, paid: 0, by_reason: [{ reason: "bot", sessions: 3, signed_up: 0, paid: 0 }] } } });
+  assert.match(clean.els.removedVisits.innerHTML, /ne retirent que des robots et des tests/);
 });

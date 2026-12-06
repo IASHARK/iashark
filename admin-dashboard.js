@@ -986,6 +986,7 @@
     { key: "inscrits", label: "Les gens", title: "Qui vient, qui s'inscrit, qui relancer ?", sub: "Cherche une personne, ouvre sa fiche, et vois les listes prêtes : à relancer, Pro qui risquent de partir, nouveaux du jour." },
     { key: "argent", label: "Argent", title: "Combien ça rapporte, qui arrive, qui part ?", sub: "Abonnés du moment, chaque essai, paiement, désabonnement et départ, avec la raison quand elle est donnée." },
     { key: "provenance", label: "Réseaux", title: "Quel réseau amène des gens utiles ?", sub: "Tes abonnés Telegram, X et TikTok jour par jour, puis ce que chaque réseau et chaque publication amène sur le site." },
+    { key: "google", label: "Google & IA", title: "D'où viennent les visites de Google et des IA ?", sub: "Ce que Google dit de ton site (clics, mots tapés), les visites venues de ChatGPT et des autres IA, et si les IA parlent d'IASHARK." },
     { key: "paris", label: "Paris", title: "Comment vont les paris ?", sub: "Les mêmes chiffres que le site, gagnés et perdus, mis à jour chaque matin." },
     { key: "chat", label: "Chat", title: "Ce que les gens écrivent dans le chat", sub: "Toutes les conversations du chat du site. Quand quelqu'un demande un humain, tu reçois une alerte : réponds ici, il voit ta réponse en direct." },
     { key: "alertes", label: "Alertes", title: "Être prévenu sur ton téléphone", sub: "Choisis ce qui t'envoie une notification : nouveau Pro, désabonnement, paiement raté, site en panne…" },
@@ -1298,10 +1299,59 @@
     };
   }
 
+  // ---------- Google & IA (migrations 0079 a 0081, 06/12/2026) ----------
+  // Visites venues des IA et de Google (admin_google_ia), citations relevees a la main (admin_geo_citations),
+  // Search Console (fonction Edge admin-search-console). Que des phrases et des mises en forme : aucun chiffre
+  // n'est invente, une donnee absente donne « pas encore de donnees ».
+  var GOOGLE_FILE = "0079_google_ia.sql";
+  var GEO_FILE = "0080_geo_citations.sql";
+  var IA_LABELS = { chatgpt: "ChatGPT", perplexity: "Perplexity", gemini: "Gemini", copilot: "Copilot", claude: "Claude", autre: "Autres IA" };
+  function iaLabel(key) { return IA_LABELS[key] || "Autres IA"; }
+  // Google et Bing sont des moteurs de recherche : ils ne comptent pas dans « cité par les IA ».
+  function isEngine(name) { var n = String(name || "").toLowerCase(); return n === "google" || n === "bing"; }
+  // « Cité 1 fois sur 5 questions » pour la date la plus récente. kind = "ia" (par defaut) ou "moteur".
+  function geoSummary(rows, kind) {
+    var wantEngine = kind === "moteur";
+    var list = (Array.isArray(rows) ? rows : []).filter(function (r) { return r && /^\d{4}-\d{2}-\d{2}/.test(String(r.date)) && isEngine(r.ia) === wantEngine; });
+    if (!list.length) return { date: null, cited: 0, total: 0, text: "Pas encore de données." };
+    var last = list.reduce(function (m, r) { var d = String(r.date).slice(0, 10); return d > m ? d : m; }, "0000-00-00");
+    var day = list.filter(function (r) { return String(r.date).slice(0, 10) === last; });
+    var cited = day.filter(function (r) { return r.cite === true; }).length;
+    var total = day.length;
+    var text = wantEngine
+      ? "IASHARK trouvé " + cited + " fois sur " + total + (total > 1 ? " recherches" : " recherche")
+      : "Cité " + cited + " fois sur " + total + (total > 1 ? " questions" : " question");
+    return { date: last, cited: cited, total: total, text: text };
+  }
+  // Nombre a la francaise, 1 decimale (position moyenne).
+  function fmtDec(v, digits) {
+    var n = num(v);
+    return n === null ? "—" : new Intl.NumberFormat("fr-FR", { maximumFractionDigits: digits == null ? 1 : digits, minimumFractionDigits: digits == null ? 1 : digits }).format(n);
+  }
+  // Taux de clic : Google donne une part entre 0 et 1.
+  function gscCtr(v) { var n = num(v); return n === null ? "—" : fmtPct(n * 100, 1); }
+  // Adresse complete -> chemin lisible (« /fr/match/42 »), jamais l'adresse entiere.
+  function gscPath(url, site) {
+    var u = String(url || "");
+    var base = String(site || "");
+    if (base && u.indexOf(base) === 0) u = u.slice(base.length - 1);
+    else u = u.replace(/^https?:\/\/[^\/]+/i, "");
+    return u || "/";
+  }
+  // Pourquoi Search Console n'est pas affichee : titre + phrase, sans jargon.
+  function gscMissing(reason) {
+    if (reason === "no_access") return { title: "Google refuse l'accès au site", text: "La clé est bien là, mais Google ne laisse pas ce compte lire ton site. Dans Search Console, ajoute l'adresse e-mail du compte de service comme utilisateur de la propriété iashark.com, puis réessaie." };
+    if (reason === "token_refused") return { title: "Google a refusé la clé", text: "La clé a été rangée, mais Google ne l'accepte pas : elle est peut-être mal copiée, supprimée ou expirée. Demande à ton développeur de la remplacer." };
+    if (reason === "google_error") return { title: "Google ne répond pas pour le moment", text: "Réessaie dans quelques minutes. Rien n'est cassé de ton côté." };
+    if (reason === "secret_invalid") return { title: "Search Console à brancher", text: "Une clé est rangée mais elle est illisible (fichier incomplet ou mal copié). Demande à ton développeur de la remettre en entier." };
+    return { title: "Search Console à brancher", text: "Pour voir ici les clics, les affichages et les mots tapés sur Google, il faut relier Search Console à ton tableau de bord : un accès en lecture seule, à créer une fois. Ton développeur a la marche à suivre. En attendant, cette partie reste vide et rien d'autre n'est touché." };
+  }
+
   return {
     PARTNER_STATUS: PARTNER_STATUS, PARTNER_STYLES: PARTNER_STYLES, partnerStatus: partnerStatus, partnerStyle: partnerStyle, partnerLegal: partnerLegal,
     PRO_OFFERT_STATUT: PRO_OFFERT_STATUT, proOffertStatut: proOffertStatut, proOffertMemeEmail: proOffertMemeEmail, proOffertClic: proOffertClic, proOffertActions: proOffertActions, proOffertTri: proOffertTri, proOffertCompte: proOffertCompte,
     partnerActions: partnerActions, partnerUrl: partnerUrl, partnerLinks: partnerLinks, partnerSort: partnerSort, partnerCounts: partnerCounts, partnerMoney: partnerMoney,
+    GOOGLE_FILE: GOOGLE_FILE, GEO_FILE: GEO_FILE, IA_LABELS: IA_LABELS, iaLabel: iaLabel, isEngine: isEngine, geoSummary: geoSummary, fmtDec: fmtDec, gscCtr: gscCtr, gscPath: gscPath, gscMissing: gscMissing,
     SCREENS: SCREENS, screenKey: screenKey, DIAG_FILE: DIAG_FILE, pctOf: pctOf, msText: msText, VITALS: VITALS, vitalVerdict: vitalVerdict,
     vitalValue: vitalValue, langName: langName, siteLangText: siteLangText, landingName: landingName, failReason: failReason, todoActions: todoActions,
     DROP_FILE: DROP_FILE, DROP_STEPS: DROP_STEPS, DROP_SOURCES: DROP_SOURCES, DROP_DEVICES: DROP_DEVICES,
@@ -1354,7 +1404,8 @@
     unlocks: null,
     drop: { country: "", device: "", source: "" }, dropRes: null, dropSeq: 0,
     screen: "aujourdhui", diag: null, diagSeq: 0,
-    partners: null, partnersLoading: false, partnersAgain: false, partnerBusy: null
+    partners: null, partnersLoading: false, partnersAgain: false, partnerBusy: null,
+    gsc: null, gVisits: null, geo: null, googleAt: 0, googleLoading: false
   };
 
   function $(id) { return document.getElementById(id); }
@@ -3213,6 +3264,7 @@
       loadRevenue();
       loadPartners();
       loadProOffert();
+      loadGoogle(false);
       appHook("charger");
       if (!opts.silent) return loadLive().then(startTimers);
     }).catch(function (e) {
@@ -3240,6 +3292,169 @@
         if (S.diag && S.diag.data) renderMoney(S.diag.data);
       }
     }, function () { S.revenueLoading = false; if (S.diag && S.diag.data) renderMoney(S.diag.data); });
+  }
+
+  // ---------- Google & IA (migrations 0079 a 0081 + fonction admin-search-console, 06/12/2026) ----------
+  var UNAVAILABLE = { connected: false, reason: "unavailable" };
+  function loadGoogle(force) {
+    if (!sb || S.googleLoading) return Promise.resolve();
+    if (!force && S.googleAt && Date.now() - S.googleAt < 300000) return Promise.resolve();
+    S.googleLoading = true;
+    var gsc = sb.functions && typeof sb.functions.invoke === "function"
+      ? Promise.resolve(sb.functions.invoke("admin-search-console", { body: force ? { refresh: true } : {} })).then(function (r) {
+        return r && r.data && typeof r.data === "object" && "connected" in r.data ? r.data : UNAVAILABLE;
+      }, function () { return UNAVAILABLE; })
+      : Promise.resolve(UNAVAILABLE);
+    return Promise.all([rpc("admin_google_ia", { p_days: 30 }), rpc("admin_geo_citations", { p_limit: 200 }), gsc]).then(function (res) {
+      S.googleLoading = false;
+      if (res[0].kind === "denied" || res[1].kind === "denied") { showState("denied"); return; }
+      S.googleAt = Date.now();
+      S.gVisits = res[0]; S.geo = res[1]; S.gsc = res[2];
+      renderGoogle();
+    });
+  }
+  function renderGoogle() { renderGsc(); renderIaVisits(); renderGeo(); }
+  function fileMissing(el, file) {
+    el.innerHTML = '<p class="soft-msg"><b>Mise à jour de la base à appliquer</b>Cette partie s\'affichera quand la mise à jour ' + esc(file) + " sera appliquée dans Supabase. Le reste du tableau de bord fonctionne normalement.</p>";
+  }
+  function lineSvg(vals, cls, label) {
+    var n = vals.length, W = 600, Hh = 96, max = 0;
+    vals.forEach(function (v) { if (v > max) max = v; });
+    if (n < 2 || !max) return "";
+    var pts = vals.map(function (v, i) { return (i * W / (n - 1)).toFixed(1) + "," + (Hh - 4 - (v / max) * (Hh - 12)).toFixed(1); }).join(" ");
+    return '<svg class="gsc-line ' + cls + '" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none" role="img" aria-label="' + esc(label) + '"><polyline points="' + pts + '" fill="none" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  function gscRow(label, d) {
+    d = d || {};
+    return { cells: [label, esc(H.fmtInt(d.clicks)), esc(H.fmtInt(d.impressions)), esc(H.gscCtr(d.ctr)), esc(H.fmtDec(d.position, 1))] };
+  }
+  function gscTable(first, list, site) {
+    var cols = [{ label: first }, { label: "Clics", num: true }, { label: "Affichages", num: true }, { label: "Taux de clic", num: true }, { label: "Position moyenne", num: true }];
+    return tableHtml(cols, list.map(function (r) {
+      var name = first === "Page" ? H.gscPath(r.key, site) : r.key;
+      return gscRow(esc(name), r);
+    }));
+  }
+  function renderGsc() {
+    var el = $("gscBlock");
+    if (!el) return;
+    var g = S.gsc;
+    if (!g) return;
+    if (!g.connected) {
+      var m = H.gscMissing(g.reason);
+      el.innerHTML = '<p class="soft-msg"><b>' + esc(m.title) + "</b>" + esc(m.text) + "</p>";
+      return;
+    }
+    var hasAny = g.d7 || g.d28 || (g.queries && g.queries.length) || (g.pages && g.pages.length);
+    var head = '<p class="m-summary"><b>' + esc("Du " + H.fmtYmd(g.range.from) + " au " + H.fmtYmd(g.range.to)) + "</b>"
+      + "<span>" + esc("Google publie ses chiffres avec environ 2 jours de retard.") + "</span>"
+      + "<span>" + esc("Relevé le " + fmtDateTime(g.fetched_at) + (g.cached ? " (gardé en mémoire, renouvelé toutes les 6 heures)" : "")) + "</span></p>";
+    if (!hasAny) { el.innerHTML = head + emptyHtml("Pas encore de données", "Google n'a encore rien envoyé pour ce site sur cette période."); return; }
+    var cols = [{ label: "Période" }, { label: "Clics", num: true }, { label: "Affichages", num: true }, { label: "Taux de clic", num: true }, { label: "Position moyenne", num: true }];
+    var r7 = g.range7 ? "7 derniers jours (du " + H.fmtYmd(g.range7.from) + ")" : "7 derniers jours";
+    var html = head + tableHtml(cols, [gscRow(esc(r7), g.d7), gscRow(esc("28 derniers jours"), g.d28)]);
+    var daily = Array.isArray(g.daily) ? g.daily : [];
+    html += '<h3 class="micro gg-sub">Jour par jour</h3>';
+    if (daily.length >= 2) {
+      var cl = daily.map(function (d) { return H.num(d.clicks) || 0; }), im = daily.map(function (d) { return H.num(d.impressions) || 0; });
+      var mx = function (a) { return a.reduce(function (m, v) { return v > m ? v : m; }, 0); };
+      html += '<div class="gsc-chart">' + lineSvg(im, "imp", "Affichages par jour sur 28 jours") + lineSvg(cl, "clk", "Clics par jour sur 28 jours") + "</div>"
+        + '<p class="note"><span class="gsc-key clk" aria-hidden="true"></span>' + esc("Clics : jusqu'à " + H.fmtInt(mx(cl)) + " par jour. ")
+        + '<span class="gsc-key imp" aria-hidden="true"></span>' + esc("Affichages : jusqu'à " + H.fmtInt(mx(im)) + " par jour. Chaque courbe a sa propre échelle.") + "</p>";
+    } else html += emptyHtml("Pas encore assez de jours", "La courbe apparaît dès que Google a donné au moins deux jours de chiffres.");
+    html += '<h3 class="micro gg-sub">Les 15 mots les plus tapés sur Google (28 jours)</h3>';
+    html += g.queries && g.queries.length ? gscTable("Mot tapé", g.queries, g.site) : emptyHtml("Pas encore de données", "");
+    html += '<h3 class="micro gg-sub">Les 15 pages les plus vues sur Google (28 jours)</h3>';
+    html += g.pages && g.pages.length ? gscTable("Page", g.pages, g.site) : emptyHtml("Pas encore de données", "");
+    el.innerHTML = html;
+  }
+  function cmpRow(label, t) {
+    t = t || {};
+    return { cells: [esc(label), esc(H.fmtInt(t.sessions || 0)), cnt(t.engaged || 0, t.sessions || 0), esc(H.fmtInt(t.signups || 0)), esc(H.fmtInt(t.pay_clicks || 0)), esc(H.fmtInt(t.pay_success || 0))] };
+  }
+  function landingTable(list) {
+    var cols = [{ label: "Page d'arrivée" }, { label: "Visites", num: true }, { label: "Ont regardé", num: true }, { label: "Inscrits", num: true }, { label: "Ont payé", num: true }];
+    return tableHtml(cols, list.map(function (r) {
+      return { cells: [esc(H.landingName(r.page, null)), esc(H.fmtInt(r.sessions)), cnt(r.engaged, r.sessions), esc(H.fmtInt(r.signups)), esc(H.fmtInt(r.pay_success))] };
+    }));
+  }
+  function renderIaVisits() {
+    var el = $("iaVisits");
+    if (!el) return;
+    var x = S.gVisits;
+    if (!x) return;
+    if (!x.data) { if (x.kind === "missing") fileMissing(el, H.GOOGLE_FILE); else blockError(el, x, "Visites venues des IA"); return; }
+    var d = x.data, t = d.totals || {}, ia = t.ia || {}, go = t.google || {};
+    var days = (d.range && d.range.days) || 30;
+    var iaN = H.num(ia.sessions) || 0, goN = H.num(go.sessions) || 0;
+    var html = '<p class="m-summary"><b>' + esc("Les " + days + " derniers jours") + "</b><span>" + esc("Du " + H.fmtYmd(d.range.from) + " au " + H.fmtYmd(d.range.to) + " · robots, tests et ton appareil retirés") + "</span></p>";
+    var cards = [
+      { id: "ia-visits", label: "Visites venues des IA", icon: ICONS.star, cls: "violet", value: H.fmtInt(iaN),
+        mean: iaN === 0 ? "Aucune visite repérée venant d'une IA sur cette période." : H.fmtInt(iaN) + " " + plural(iaN, "visite est arrivée", "visites sont arrivées") + " depuis ChatGPT, Perplexity ou une autre IA.",
+        help: "Une visite est comptée « venue d'une IA » seulement quand l'IA transmet son nom (le lien porte son nom, ou le navigateur indique d'où la personne arrive). Quand elle ne le dit pas, la visite tombe dans « Direct » : le vrai chiffre est donc au moins celui-ci." },
+      { id: "google-visits", label: "Visites venues de Google", icon: ICONS.users, value: H.fmtInt(goN),
+        mean: goN === 0 ? "Aucune visite venant de la recherche Google sur cette période." : H.fmtInt(goN) + " " + plural(goN, "visite est arrivée", "visites sont arrivées") + " depuis la recherche Google (hors pub payante).",
+        help: "Recherche naturelle seulement : les liens de publicité payante ne sont pas comptés. Même règle de comptage que partout dans ce tableau de bord." },
+      { id: "ia-signups", label: "Inscrits venus des IA", icon: ICONS.signup, value: H.fmtInt(ia.signups || 0),
+        mean: iaN === 0 ? "Pas encore de données : aucune visite venue d'une IA." : H.fmtInt(ia.signups || 0) + " " + plural(ia.signups, "compte créé", "comptes créés") + " pendant une visite arrivée d'une IA.",
+        help: "Compte créé pendant la même visite que l'arrivée depuis l'IA. Un compte créé plus tard, un autre jour, n'est pas relié à l'IA." },
+      { id: "ia-pay", label: "Paiements venus des IA", icon: ICONS.money, cls: "green", value: H.fmtInt(ia.pay_success || 0),
+        mean: iaN === 0 ? "Pas encore de données : aucune visite venue d'une IA." : H.fmtInt(ia.pay_success || 0) + " " + plural(ia.pay_success, "paiement réussi", "paiements réussis") + " pendant une visite arrivée d'une IA.",
+        help: "Page de confirmation de paiement vue pendant la même visite que l'arrivée depuis l'IA." }
+    ];
+    html += '<div class="cards m-cards">' + cards.map(function (c) {
+      var hid = "help-card-" + c.id;
+      return '<article class="kcard ' + (c.cls || "") + '" aria-labelledby="lbl-' + c.id + '">'
+        + '<div class="kcard-top"><span class="kcard-icon" aria-hidden="true">' + c.icon + '</span><h3 class="kcard-label" id="lbl-' + c.id + '">' + esc(c.label) + "</h3>" + infoButton(hid, c.label) + "</div>"
+        + '<div class="kcard-value tnum">' + esc(c.value) + "</div>"
+        + helpPara(hid, c.help)
+        + '<p class="kcard-mean"><span class="micro">Ce que ça veut dire</span>' + esc(c.mean) + "</p></article>";
+    }).join("") + "</div>";
+    var cols = [{ label: "Provenance" }, { label: "Visites", num: true }, { label: "Ont regardé", num: true }, { label: "Inscrits", num: true }, { label: "Paiement ouvert", num: true }, { label: "Ont payé", num: true }];
+    html += '<h3 class="micro gg-sub">Les IA face à Google</h3>' + tableHtml(cols, [cmpRow("Toutes les IA", ia), cmpRow("Google (recherche naturelle)", go)])
+      + '<p class="note">« Ont regardé » = a ouvert un match ou vu au moins 2 pages. Les inscrits et les paiements sont ceux de la même visite.</p>';
+    var by = Array.isArray(d.by_ia) ? d.by_ia : [];
+    html += '<h3 class="micro gg-sub">Par IA</h3>';
+    html += by.length
+      ? tableHtml([{ label: "IA" }, { label: "Visites", num: true }, { label: "Ont regardé", num: true }, { label: "Inscrits", num: true }, { label: "Ont payé", num: true }],
+        by.map(function (r) { return { cells: [esc(H.iaLabel(r.name)), esc(H.fmtInt(r.sessions)), cnt(r.engaged, r.sessions), esc(H.fmtInt(r.signups)), esc(H.fmtInt(r.pay_success))] }; }))
+      : emptyHtml("Aucune visite venue d'une IA", "Le tableau se remplira dès la première visite repérée.");
+    var daily = (Array.isArray(d.daily) ? d.daily : []).slice().reverse();
+    html += '<h3 class="micro gg-sub">Jour par jour</h3>';
+    html += (iaN + goN) > 0
+      ? barsHtml(daily.map(function (r) {
+        var n = H.num(r.ia) || 0, g = H.num(r.google) || 0;
+        return { nameHtml: esc(H.fmtYmd(r.day)), title: H.fmtYmd(r.day), value: n, extra: "Google : " + H.fmtInt(g) };
+      }), { cls: "alt" })
+      + '<p class="note">La barre montre les visites venues des IA ; le chiffre de Google est écrit à côté.</p>'
+      : emptyHtml("Pas encore de données", "Aucune visite venue d'une IA ni de Google sur cette période.");
+    html += '<h3 class="micro gg-sub">Pages d\'arrivée depuis les IA</h3>';
+    html += d.landing_ia && d.landing_ia.length ? landingTable(d.landing_ia) : emptyHtml("Pas encore de données", "");
+    html += '<h3 class="micro gg-sub">Pages d\'arrivée depuis Google</h3>';
+    html += d.landing_google && d.landing_google.length ? landingTable(d.landing_google) : emptyHtml("Pas encore de données", "");
+    el.innerHTML = html;
+  }
+  function renderGeo() {
+    var el = $("geoBlock");
+    if (!el) return;
+    var x = S.geo;
+    if (!x) return;
+    if (!x.data) { if (x.kind === "missing") fileMissing(el, H.GEO_FILE); else blockError(el, x, "Citations par les IA"); return; }
+    var rows = Array.isArray(x.data) ? x.data : [];
+    if (!rows.length) { el.innerHTML = emptyHtml("Pas encore de données", "Chaque test (une question posée à une IA) apparaîtra ici avec sa date."); return; }
+    var ia = H.geoSummary(rows, "ia"), moteur = H.geoSummary(rows, "moteur");
+    var html = '<p class="m-summary">';
+    if (ia.date) html += "<b>" + esc(ia.text) + "</b><span>" + esc("relevé du " + H.fmtYmd(ia.date)) + "</span>";
+    else html += "<b>Pas encore de test sur les IA</b>";
+    if (moteur.date) html += "<span>" + esc("Moteurs de recherche : " + moteur.text + " (" + H.fmtYmd(moteur.date) + ")") + "</span>";
+    html += "</p>";
+    var cols = [{ label: "Date" }, { label: "Où" }, { label: "Question posée" }, { label: "Cité ?" }, { label: "Place" }, { label: "Concurrents cités" }, { label: "À retenir" }];
+    html += tableHtml(cols, rows.map(function (r) {
+      var badge = r.cite === true ? '<span class="badge ok">Cité</span>' : '<span class="badge warn">Pas cité</span>';
+      return { cells: [esc(H.fmtYmd(String(r.date).slice(0, 10))), esc(r.ia), esc(r.question) + (r.langue ? '<small class="dt-sub">' + esc("langue : " + r.langue) + "</small>" : ""), badge, esc(r.position || "—"), esc(r.concurrents || "—"), esc(r.note || "—")] };
+    }));
+    html += '<p class="note">Ce tableau se remplit à la main après chaque test : on pose la question à l\'IA, sans compte, et on note la réponse. « Pas cité » ne veut pas dire que le site est mal vu : l\'IA ne l\'a simplement pas nommé ce jour-là.</p>';
+    el.innerHTML = html;
   }
 
   function loadLive() {
@@ -3351,7 +3566,7 @@
     document.addEventListener("click", function (ev) {
       var t = ev.target;
       if (!t.closest) return;
-      if (t.closest("button[data-retry]")) { loadAll({ silent: true }); loadLive(); return; }
+      if (t.closest("button[data-retry]")) { S.googleAt = 0; loadAll({ silent: true }); loadLive(); return; }
       var pa = t.closest("button[data-pa-to]");
       if (pa) { if (!pa.disabled) askPartner(pa.getAttribute("data-pa-id"), pa.getAttribute("data-pa-to")); return; }
       var po = t.closest("button[data-po-to]");

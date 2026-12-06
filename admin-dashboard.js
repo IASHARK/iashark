@@ -1744,6 +1744,10 @@
       : "Ce que rapportent les abonnements en cours chaque mois si rien ne change.";
     if (rev && failed30 > 0) mrrMean += " Attention : " + H.fmtInt(failed30) + " paiement" + (failed30 > 1 ? "s" : "") + " en échec sur 30 jours.";
     if (rev && cancelPending > 0) mrrMean += " " + H.fmtInt(cancelPending) + " résiliation" + (cancelPending > 1 ? "s" : "") + " programmée" + (cancelPending > 1 ? "s" : "") + ".";
+    // 06/12 : les essais ne sont pas du revenu (admin-revenue les met dans mrr_trial) : dits a part, jamais additionnes.
+    var trialN = rev ? H.num(rev.counts && rev.counts.trialing) || 0 : 0;
+    var trialTxt = rev && rev.mrr_trial && H.mrrText({ mrr: rev.mrr_trial });
+    if (rev && trialN > 0 && rev.mrr_trial && Object.keys(rev.mrr_trial).length) mrrMean += " À part, non compté : " + H.fmtInt(trialN) + " essai" + (trialN > 1 ? "s" : "") + " gratuit" + (trialN > 1 ? "s" : "") + " en cours, soit " + trialTxt + " par mois s'ils restent.";
     // 07/11 : une seule source (ecran Argent, admin_abonnements) : ceux qui paient vraiment, sans les essais ni tes comptes.
     var appArgent = null;
     try { appArgent = window.IasharkAdminApp && window.IasharkAdminApp.parMois ? window.IasharkAdminApp.parMois() : null; } catch (e) { appArgent = null; }

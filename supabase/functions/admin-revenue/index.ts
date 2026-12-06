@@ -7,6 +7,7 @@
 // renvoyee en clair : les emails sont tronques comme dans admin.html.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@22.3.0";
+import { computeMrr } from "./mrr.ts";
 
 const SUPA_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPA_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -16,14 +17,6 @@ const headers = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Content-Type": "application/json",
 };
-
-// MRR : montant mensuel equivalent d'un abonnement, par devise.
-// semaine -> x 52/12, annee -> / 12, mois -> tel quel.
-function monthly(amount: number, interval: string): number {
-  if (interval === "week") return (amount * 52) / 12;
-  if (interval === "year") return amount / 12;
-  return amount;
-}
 
 function maskEmail(email: string | null | undefined): string {
   const s = String(email || "");
@@ -47,42 +40,36 @@ Deno.serve(async (req: Request) => {
     const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2026-07-29.dahlia" });
     const since30d = Math.floor(Date.now() / 1000) - 30 * 86400;
 
-    const [subsRes, invoicesRes] = await Promise.all([
-      stripe.subscriptions.list({ status: "all", limit: 100, expand: ["data.items.data.price"] }),
-      stripe.invoices.list({ created: { gte: since30d }, limit: 100 }),
+    // Pagination automatique (Stripe rend 100 elements par page au plus) : avant, tout ce qui depassait la
+    // premiere page etait ignore. autoPagingToArray exige une limite : 10 000 elements au plus.
+    const [allSubs, allInvoices] = await Promise.all([
+      stripe.subscriptions.list({ status: "all", limit: 100, expand: ["data.items.data.price"] }).autoPagingToArray({ limit: 10000 }),
+      stripe.invoices.list({ created: { gte: since30d }, limit: 100 }).autoPagingToArray({ limit: 10000 }),
     ]);
 
-    // Abonnements : etat, duree, devise, montant mensuel equivalent.
-    const mrrByCurrency: Record<string, number> = {};
-    const counts = { active: 0, trialing: 0, past_due: 0, canceled: 0, cancel_at_period_end: 0 };
-    const subs = subsRes.data.map((s) => {
+    // Abonnements : etat, duree, devise, montant mensuel equivalent (voir mrr.ts : essais exclus du MRR).
+    const subs = allSubs.map((s) => {
       const item = s.items?.data?.[0];
       const price = item?.price as Stripe.Price | undefined;
-      const amount = (price?.unit_amount ?? 0) / 100;
-      const interval = price?.recurring?.interval ?? "month";
-      const currency = (price?.currency ?? "eur").toUpperCase();
-      const live = s.status === "active" || s.status === "trialing" || s.status === "past_due";
-      if (s.status in counts) (counts as Record<string, number>)[s.status]++;
-      if (live && s.cancel_at_period_end) counts.cancel_at_period_end++;
-      if (live && !s.cancel_at_period_end) mrrByCurrency[currency] = (mrrByCurrency[currency] || 0) + monthly(amount, interval);
       return {
         status: s.status,
-        interval,
-        currency,
-        amount,
+        interval: price?.recurring?.interval ?? "month",
+        currency: (price?.currency ?? "eur").toUpperCase(),
+        amount: (price?.unit_amount ?? 0) / 100,
+        quantity: item?.quantity ?? 1,
         cancel_at_period_end: !!s.cancel_at_period_end,
         created: s.created,
         current_period_end: item?.current_period_end ?? null,
       };
     });
-    for (const c of Object.keys(mrrByCurrency)) mrrByCurrency[c] = Math.round(mrrByCurrency[c] * 100) / 100;
+    const { mrr: mrrByCurrency, mrrTrial, counts } = computeMrr(subs);
 
     // Factures des 30 derniers jours : encaisse (nouveaux vs renouvellements)
     // et paiements en echec (facture ouverte deja tentee, ou irrecuperable).
     const inv30 = { paid: 0, paid_new: 0, paid_renewal: 0, failed: 0 };
     const paidByCurrency: Record<string, number> = {};
     const recent: Array<Record<string, unknown>> = [];
-    for (const inv of invoicesRes.data) {
+    for (const inv of allInvoices) {
       const amount = (inv.amount_paid ?? 0) / 100;
       const currency = (inv.currency ?? "eur").toUpperCase();
       const isNew = inv.billing_reason === "subscription_create";
@@ -110,6 +97,7 @@ Deno.serve(async (req: Request) => {
       ok: true,
       generated_at: new Date().toISOString(),
       mrr: mrrByCurrency,
+      mrr_trial: mrrTrial,
       counts,
       last30d: { ...inv30, paid_amount: paidByCurrency },
       recent,

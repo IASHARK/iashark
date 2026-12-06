@@ -41,7 +41,8 @@ test("lecture_publique : 5 mots, seuils 0,30 et 0,10, pourcentages ou fractions"
   assert.equal(SPLIT.lecturePublique({ id: 1, model_output_available: false, p1: 70, p2: 10, pn: 20 }), null, "sans analyse fiable");
   const pub = PREMIUM.stripPremium(SPLIT.withProbBand({ id: 5, home: { n: "A" }, away: { n: "B" }, pari_rec: "Over 2.5", model_probability: 71, p1: 50, pn: 20, p2: 30 }));
   assert.equal(pub.lecture_publique, "home_slight");
-  assert.equal(pub.p1, undefined, "p1 retire du fichier public");
+  assert.equal(pub.p1, 50, "p1 est ouvert depuis le 06/12/2026 (seul le pari est reserve)");
+  assert.equal(pub.pari_rec, undefined, "le pari reste retire");
   assert.ok(!PREMIUM.PREMIUM_FIELDS.includes("lecture_publique"));
 });
 

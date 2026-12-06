@@ -202,20 +202,16 @@ test("premier buteur (c3) : titulaires probables, 3 au plus, % entier, jamais en
   assert.equal(VERDICTS.match.premier_buteur, "GO");
 });
 
-test("acces : sim_resume, jumeaux, premier_but et premier buteur jamais publics ; sur le match offert, servis au compte connecte (04/10/2026)", () => {
-  for (const k of ["sim_resume", "premier_but", "v3_premiers_buteurs", "jumeaux"]) assert.ok(PREMIUM.PREMIUM_PAYLOAD_FIELDS.includes(k), k);
-  // Decision de Clement du 04/10/2026 : sur le match offert, le compte gratuit connecte voit TOUT sauf le panneau
-  // Marches ; rien de payant dans le fichier public (le visiteur sans compte ne voit qu'un apercu flou).
+test("acces : sim_resume, jumeaux, premier_but et premier buteur OUVERTS a tous depuis le 06/12/2026 (seul le pari est reserve)", () => {
+  for (const k of ["sim_resume", "premier_but", "v3_premiers_buteurs", "jumeaux"]) {
+    assert.ok(PREMIUM.OPEN_MODEL_FIELDS.includes(k), k);
+    assert.ok(!PREMIUM.PREMIUM_FIELDS.includes(k), k + " n'est plus reserve");
+  }
   assert.deepEqual(PREMIUM.PRO_ONLY_FIELDS, ["marches_panneau", "v3_marches", "marches_flux"]);
-  for (const k of ["premier_but", "v3_premiers_buteurs", "sim_resume", "jumeaux"]) assert.ok(!PREMIUM.PRO_ONLY_FIELDS.includes(k), k);
   const m = Object.assign(matchDe(AVEC_GRILLE[0]), { id: 9, sim_resume: { base: 10000 }, premier_but: { dom: 50 }, v3_premiers_buteurs: [{ joueur: "X", chance: 12 }] });
   const pub = PREMIUM.stripPremium(m);
-  for (const k of ["sim_resume", "premier_but", "v3_premiers_buteurs"]) assert.equal(pub[k], undefined, k);
+  for (const k of ["sim_resume", "premier_but", "v3_premiers_buteurs"]) assert.deepEqual(pub[k], m[k], k + " reste dans le fichier public");
   assert.deepEqual(PREMIUM.deepPremiumLeaks(pub), []);
-  const offert = PREMIUM.stripPremium(Object.assign({}, m, { is_free: true }));
-  assert.equal(offert.sim_resume, undefined);
-  assert.equal(offert.premier_but, undefined);
-  assert.equal(offert.v3_premiers_buteurs, undefined);
   // Fonction match-data : meme liste Pro seulement (copie litterale).
   const fn = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "match-data", "index.ts"), "utf8");
   const bloc = /const CHAMPS_PRO_SEULEMENT = \[([^\]]*)\];/.exec(fn);

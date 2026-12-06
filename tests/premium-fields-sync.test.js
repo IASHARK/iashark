@@ -36,7 +36,10 @@ test("la liste unique : colonnes + traductions + premium_fields, sans doublon", 
   assert.deepEqual(cols.sort(), [...PREMIUM.PREMIUM_COLUMN_FIELDS].sort());
   // Traductions : premium ET "publiques" de lib/narrative-i18n.js (textes d'analyse).
   const N = require("../lib/narrative-i18n.js");
-  for (const f of N.PREMIUM_I18N_FIELDS.concat(N.PUBLIC_I18N_FIELDS)) assert.ok(all.includes(f), f);
+  // 06/12/2026 : les traductions premium sont reservees ; les "publiques" sont ouvertes ou deja retirees par la liste
+  // (conseil_public_i18n = le pari redige).
+  for (const f of N.PREMIUM_I18N_FIELDS) assert.ok(all.includes(f), f);
+  for (const f of ["analyse_card_i18n", "contexte_i18n", "scenario_i18n", "facteur_x_i18n"]) assert.ok(!all.includes(f), f + " est ouvert");
 });
 
 test("amorces et faits publics : jamais classes premium", () => {
@@ -62,7 +65,7 @@ test("stripPremium : tout retire, match offert compris (04/10/2026), has_signal 
   assert.deepEqual(PREMIUM.premiumLeaks(pubOffert), []);
   assert.deepEqual([pubOffert.is_free, pubOffert.has_signal, pubOffert.pari_rec], [true, true, undefined]);
   assert.deepEqual(PREMIUM.premiumLeaks(offert).length > 0, true, "le match offert complet est une fuite dans un fichier public");
-  assert.deepEqual(Object.keys(PREMIUM.premiumPayload(complet)).sort(), ["btts", "conf", "p1", "paris_safe", "top_scorers"]);
+  assert.deepEqual(Object.keys(PREMIUM.premiumPayload(complet)).sort(), ["conf", "paris_safe"]);
 });
 
 test("deepPremiumLeaks detecte un champ premium imbrique ou de premier niveau", () => {
@@ -73,10 +76,11 @@ test("deepPremiumLeaks detecte un champ premium imbrique ou de premier niveau", 
   ] };
   const leaks = PREMIUM.deepPremiumLeaks(fichier);
   // Match offert compris depuis le 04/10/2026.
-  assert.equal(leaks.length, 4, leaks.join(" | "));
+  // 06/12/2026 : p1 est ouvert (seul le pari est reserve) ; le pari_rec du match offert et goal_threat_score restent.
+  assert.equal(leaks.length, 1, leaks.join(" | "));
   assert.ok(leaks.some((l) => /#3\.pari_rec$/.test(l)));
-  assert.ok(leaks.some((l) => /#1\.p1$/.test(l)));
-  assert.ok(leaks.some((l) => /#2\.extra\.nested\[0\]\.goal_threat_score$/.test(l)));
+  assert.ok(!leaks.some((l) => /#1\.p1$/.test(l)), "les probabilites du modele sont ouvertes");
+  assert.ok(!leaks.some((l) => /goal_threat_score$/.test(l)), "les buteurs probables sont ouverts");
 });
 
 test("historique : pari en attente masque, match offert compris, et pari d'un match reporte ; relu depuis l'archive sans rien inventer", () => {

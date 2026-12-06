@@ -174,7 +174,8 @@ function etatAnalyse(raw){
 // 04/10/2026 : marches_panneau, sim_resume, jumeaux, premier_but, v3_premiers_buteurs).
 // prob_band, has_signal, no_signal
 // et nb_marches restent : ils sont publics.
-const CHAMPS_PREMIUM=["pari_rec","cote_rec","model_probability","markets_compared","market_id","marche","kelly","edge","verdict_shark","facteur_x","dropping_odds","player_markets","facteur_x_i18n","verdict_shark_i18n","conf","p1","pn","p2","po15","po25","btts","lambda_h","lambda_a","market_aware_p1","market_aware_pN","market_aware_p2","market_consensus_p1","market_consensus_pN","market_consensus_p2","mc_scores","scores","simulation_count","paris_safe","paris_risque","vbet","val","hot","risque","mise","pick_downgrade","odds_available","is_canonical_pick","reliability","model_agreement","crit_home","crit_away","elo_signal","analyse_card","analyse_card_i18n","conseil_public","conseil_public_i18n","contexte","contexte_i18n","scenario","scenario_i18n","scenario_15min","sim_15min","decision_factors","risk_principal","top_scorers","v3_fiabilite","v3_pari","v3_marches","v3_suivi","v3_buteurs","chance_iashark","chance_iashark_source","cote_bookmaker","cote_source","cote_releve_a","sans_marge_anj","stats_iashark","lecture_match","pronostic","marches_flux","option_cote","chance_correction","marches_panneau","sim_resume","jumeaux","premier_but","v3_premiers_buteurs"];
+// 06/12/2026 : copie de lib/premium-fields.js, SEUL LE PARI recommande est reserve (chiffres et analyses du modele ouverts).
+const CHAMPS_PREMIUM=["pari_rec","cote_rec","model_probability","markets_compared","market_id","marche","kelly","edge","verdict_shark","dropping_odds","player_markets","verdict_shark_i18n","conf","paris_safe","paris_risque","vbet","val","hot","risque","mise","pick_downgrade","odds_available","is_canonical_pick","conseil_public","conseil_public_i18n","v3_pari","v3_marches","v3_suivi","chance_iashark","chance_iashark_source","cote_bookmaker","cote_source","cote_releve_a","sans_marge_anj","pronostic","marches_flux","option_cote","chance_correction","marches_panneau"];
 function publicCopy(raw){
   const copie={};
   Object.keys(raw||{}).forEach(k=>{if(CHAMPS_PREMIUM.indexOf(k)===-1)copie[k]=raw[k];});
@@ -1495,9 +1496,14 @@ const ORDRE_PAGE=['sim','modele','probas','film','scenario','premier','jumeaux',
 const GROUPES_NAV={modele:'sim',scenario:'film',forme:'equipes',classement:'equipes',comparatif:'equipes',compos:'equipes',buteurs:'joueurs'};
 function render(raw,o){
   o=o||{};
-  const vm=viewModel(raw);
+  // PARI RESERVE (06/12/2026) : le visiteur sans abonnement lit les chiffres et analyses du modele (fichiers
+  // publics) ; seul le pari recommande (marche, choix, cote, chance) reste derriere le composant de paiement.
+  // La copie publique est faite AVANT tout calcul : aucune lecture d'un champ du pari.
+  const vm=viewModel(o.pariReserve?publicCopy(raw):raw);
   const MS=window.IasharkMatchSections;
-  const secs=[['avis',signalCard(vm),t('match_v4.nav_avis','Avis'),false]];
+  const secs=o.pariReserve
+    ?[['offre',`<div id="offreMatch" class="gate"><section class="op op--vitrine"><h2 class="op-title">${esc(t('offre_pro.title_match','Passe Pro pour ouvrir ce match'))}</h2>${boutonAction(lien('abonnement.html?duree=month&next='+encodeURIComponent(cheminMatch(raw))),t('match_v4.panel_cta','Passe Pro'),suivi('match_gate_unlock').trim(),'mk-cta')}</section></div>`,null,true]]
+    :[['avis',signalCard(vm),t('match_v4.nav_avis','Avis'),false]];
   // Blocs de l'ancienne page qui ne dependent d'aucune section V4.
   const par={
     probas:[probasCarte(vm),t('match_v4.nav_odds','Cotes')],
@@ -1540,10 +1546,15 @@ function render(raw,o){
     vus[g]=true;
   });
   // Haut de page : chance, pari et cote de CE compte (connu ici : vue complete). Compte gratuit : la ligne Pro.
-  const r0=vm.model.recommendation;
-  const pick=r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
+  const r0=o.pariReserve?null:vm.model.recommendation;
+  const pick=o.pariReserve?pickB({verrou:'pro'}):r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
     pro:o.verrouPro?ligneProB(cheminMatch(raw),raw.nb_marches,suivi('match_hero_pro')):''}):'';
-  paint(vm,secs,{panneau,sticky:signalSticky(vm),pick,duel:duelB(vm,false)});
+  paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick,duel:duelB(vm,false)});
+  if(o.pariReserve){
+    // Composant de paiement (meme que sur le mur) a la place du bouton de repli, des que le module est la.
+    const box=document.getElementById('offreMatch'),pub=vm._raw;
+    if(window.IasharkOffrePro&&box)IasharkOffrePro.mount(box,{mode:'vitrine',contexte:'match',next:cheminMatch(raw),connecte:!!(o.ctx&&o.ctx.session),sousTitre:enTeteOffre(pub),suivi:'match_gate_unlock',contenus:Array.isArray(pub.pro_sections)?pub.pro_sections:[],nbMarches:n(pub.nb_marches),pari:etatAnalyse(pub)!=='none',sortie:sortieGratuite(raw,listeDuJour)});
+  }
 }
 
 // « L'echantillon, puis la demande » (decision de Clement du 21/10/2026) : sur le match offert,
@@ -1869,7 +1880,13 @@ async function init(){
     // du panneau prix abonnement ») : depuis le 20/09, un match TERMINE s'ouvrait a tous (sections publiques,
     // sans mur), alors que la decision du 28/09 (match-data) remet le mur payant sur les matchs termines.
     // Desormais : tout match non offert -> mur Pro pour un non-abonne, termine ou non.
-    if(!isFree&&!vuePro){renderProWall(raw,ctx);return;}
+    // 06/12/2026 (Clement : « tu caches juste le marche qu'on donne, c'est tout ») : si le fichier public porte
+    // les chiffres du modele (p1...), la page s'ouvre a tous avec le pari seul derriere le paiement ; sinon
+    // (ancien fichier sans chiffres) le mur d'avant.
+    if(!isFree&&!vuePro){
+      if(raw.p1!=null||raw.analyse_card||raw.sim_resume){render(raw,{vuePro:false,pariReserve:true,panneau:false,ctx});return;}
+      renderProWall(raw,ctx);return;
+    }
     // Compte gratuit sur le match offert : toutes les sections, panneau Marches flou
     // (cadenas Pro sur le panneau seulement). Match termine : aucun panneau (plus rien a jouer).
     render(raw,{vuePro,verrouPro:!vuePro&&isFree&&!termine,panneau:termine?false:undefined});

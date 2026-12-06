@@ -43,26 +43,41 @@ Deno.serve(async (req: Request) => {
     // Pagination automatique (Stripe rend 100 elements par page au plus) : avant, tout ce qui depassait la
     // premiere page etait ignore. autoPagingToArray exige une limite : 10 000 elements au plus.
     const [allSubs, allInvoices] = await Promise.all([
-      stripe.subscriptions.list({ status: "all", limit: 100, expand: ["data.items.data.price"] }).autoPagingToArray({ limit: 10000 }),
+      stripe.subscriptions.list({ status: "all", limit: 100, expand: ["data.items.data.price", "data.customer"] }).autoPagingToArray({ limit: 10000 }),
       stripe.invoices.list({ created: { gte: since30d }, limit: 100 }).autoPagingToArray({ limit: 10000 }),
     ]);
 
     // Abonnements : etat, duree, devise, montant mensuel equivalent (voir mrr.ts : essais exclus du MRR).
     const subs = allSubs.map((s) => {
-      const item = s.items?.data?.[0];
-      const price = item?.price as Stripe.Price | undefined;
+      // Toutes les lignes de l'abonnement (avant : seulement la premiere).
+      const lines = (s.items?.data ?? []).map((item) => {
+        const price = item.price as Stripe.Price | undefined;
+        return {
+          interval: price?.recurring?.interval ?? "month",
+          interval_count: price?.recurring?.interval_count ?? 1,
+          amount: (price?.unit_amount ?? 0) / 100,
+          quantity: item.quantity ?? 1,
+        };
+      });
+      const first = s.items?.data?.[0];
+      const price0 = first?.price as Stripe.Price | undefined;
+      const cust = typeof s.customer === "object" && s.customer && !("deleted" in s.customer && s.customer.deleted)
+        ? (s.customer as Stripe.Customer) : null;
       return {
         status: s.status,
-        interval: price?.recurring?.interval ?? "month",
-        currency: (price?.currency ?? "eur").toUpperCase(),
-        amount: (price?.unit_amount ?? 0) / 100,
-        quantity: item?.quantity ?? 1,
+        items: lines,
+        currency: (price0?.currency ?? "eur").toUpperCase(),
         cancel_at_period_end: !!s.cancel_at_period_end,
         created: s.created,
-        current_period_end: item?.current_period_end ?? null,
+        current_period_end: first?.current_period_end ?? null,
+        email: cust?.email ?? null,
       };
     });
-    const { mrr: mrrByCurrency, mrrTrial, counts } = computeMrr(subs);
+    // Comptes internes et de test : meme liste que l'ecran Argent (fonction SQL admin_internal_emails, migration 0085).
+    // Si la fonction n'est pas encore appliquee, la liste est vide (seules les adresses de test e2e/example sont ecartees).
+    const { data: internalList } = await supabase.rpc("admin_internal_emails");
+    const internalEmails = new Set<string>(Array.isArray(internalList) ? internalList.map((e: string) => String(e).toLowerCase()) : []);
+    const { mrr: mrrByCurrency, mrrTrial, counts } = computeMrr(subs, { internalEmails });
 
     // Factures des 30 derniers jours : encaisse (nouveaux vs renouvellements)
     // et paiements en echec (facture ouverte deja tentee, ou irrecuperable).
@@ -101,7 +116,7 @@ Deno.serve(async (req: Request) => {
       counts,
       last30d: { ...inv30, paid_amount: paidByCurrency },
       recent,
-      subs,
+      subs: subs.map(({ email: _email, ...rest }) => rest), // jamais d'adresse en clair dans la reponse
     }), { headers });
   } catch (error) {
     console.error("[admin-revenue]", (error as Error).message);

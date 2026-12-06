@@ -286,6 +286,15 @@
     </section>
 
     <!-- Écran 3 : provenance -->
+    <section class="card section" data-screen="provenance" aria-labelledby="lollyTitle">
+      <div class="card-head">
+        <div><h2 class="card-title" id="lollyTitle">Clics vers Lolly</h2><p class="card-sub">Personnes qui ont cliqué sur notre lien Lolly, d'où et sur quel bouton</p></div>
+        <button type="button" class="info" aria-expanded="false" aria-controls="helpLolly" aria-label="Aide : clics vers Lolly">i</button>
+      </div>
+      <p class="help" id="helpLolly" hidden>Chaque passage par notre lien Lolly est compté une fois. Les robots, les aperçus de lien (X, Telegram, WhatsApp), les tests et tes propres clics sont retirés : ce sont des clics de vraies personnes. « Source » = où le lien était posé (site, X, Telegram, e-mail). « Emplacement » = le bouton ou la bannière précis sur le site.</p>
+      <div id="lollyClics"><div class="skel skel-block"></div></div>
+    </section>
+
     <section class="card section" data-screen="provenance" aria-labelledby="channelsTitle">
       <div class="card-head">
         <div><h2 class="card-title" id="channelsTitle">Chaque réseau</h2><p class="card-sub">Visiteurs, visiteurs utiles, inscriptions et paiements, par provenance</p></div>
@@ -502,6 +511,15 @@
       </div>
       <p class="help" id="helpQuality" hidden>Si une mesure est récente, ses chiffres ne couvrent pas toute la période : c'est indiqué. Si plus rien n'arrive depuis des heures alors que des gens visitent le site, le suivi est cassé : préviens ton développeur.</p>
       <div id="quality"><div class="skel skel-block"></div></div>
+    </section>
+
+    <section class="card section" data-screen="fiabilite" aria-labelledby="removedTitle">
+      <div class="card-head">
+        <div><h2 class="card-title" id="removedTitle">Visites retirées</h2><p class="card-sub">Les 7 derniers jours : pourquoi elles sont retirées, et si certaines se sont quand même inscrites ou ont payé</p></div>
+        <button type="button" class="info" aria-expanded="false" aria-controls="helpRemoved" aria-label="Aide : visites retirées">i</button>
+      </div>
+      <p class="help" id="helpRemoved" hidden>Une visite retirée n'est comptée nulle part dans le tableau de bord. Si l'une d'elles s'est inscrite ou a payé, c'est le signe d'un filtre trop large (une vraie personne retirée par erreur) : regarde la raison indiquée.</p>
+      <div id="removedVisits"><div class="skel skel-block"></div></div>
     </section>
 
     <div class="grid g2 section" id="filtres" data-screen="fiabilite">

@@ -51,7 +51,7 @@ const MATCH_LIFECYCLE = require("./match-lifecycle.js");
 const PAGE_FILES = PAGES.map(function (p) { return p.file; });
 // Pages retirees du site public : jamais generees, supprimees des repertoires
 // generes, redirigees vers l'accueil du repertoire (_redirects).
-const RETIRED_FILES = ["historique.html"];
+const RETIRED_FILES = ["historique.html", "lolly.html"];
 // Shells modulaires rendus par des scripts partages : aucune substitution
 // inline heritee ne doit s'y appliquer.
 const MODULAR_SHELLS = ["match.html", "pro.html", "compte.html"];
@@ -757,6 +757,16 @@ function redirectsContent() {
   DIR_CODES.forEach(function (d) {
     out.push(rule("/" + d + "/historique.html", "/" + d + "/", "301!"));
     out.push(rule("/" + d + "/historique", "/" + d + "/", "301!"));
+  });
+
+  // Page Lolly Bet « Pro offert 1 mois » retiree le 06/12/2026 (decision de Clement) : accueil de la version.
+  // La banniere Lolly Bet des pages de match et les liens /go/lolly/* restent.
+  out.push("", "# --- Page Lolly Bet / Pro offert retiree : accueil du repertoire.");
+  out.push(rule("/lolly.html", "/" + X_DEFAULT_DIR + "/", "301!"));
+  out.push(rule("/lolly", "/" + X_DEFAULT_DIR + "/", "301!"));
+  DIR_CODES.forEach(function (d) {
+    out.push(rule("/" + d + "/lolly.html", "/" + d + "/", "301!"));
+    out.push(rule("/" + d + "/lolly", "/" + d + "/", "301!"));
   });
 
   // Competitions retirees (config/leagues.json#competitions_retirees) : anciennes pages

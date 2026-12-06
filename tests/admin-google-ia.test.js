@@ -426,3 +426,13 @@ test("0082 : un remplacement de liste de sources introuvable est signalé (RAISE
   assert.match(sql, /raise warning 'admin_sources 0082/);
   assert.match(sql, /position\(\$q\$'moteurs'\$q\$ in d\) = 0/);
 });
+
+test("session expirée : « reconnecte-toi » et le chargement se débloque ; période absente sans plantage", async () => {
+  const exp = { error: { code: "PGRST301", message: "JWT expired" } };
+  const d = await boot({ visits: exp, geo: exp, gsc: { data: { connected: false } } });
+  assert.equal(d.els.stateErrorMsg.textContent, "Ta session a expiré : reconnecte-toi, puis touche Réessayer.");
+  assert.equal(d.els.stateError.hidden, false);
+  // Réponse sans « range » : pas de plantage.
+  const d2 = await boot({ visits: { data: { totals: { ia: {}, google: {} }, by_ia: [], daily: [], landing_ia: [], landing_google: [] } }, geo: { data: [] }, gsc: { data: { connected: false } } });
+  assert.match(d2.els.iaVisits.innerHTML, /Période récente/);
+});

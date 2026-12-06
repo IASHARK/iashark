@@ -3314,6 +3314,10 @@
 
   // ---------- Google & IA (migrations 0079 a 0081 + fonction admin-search-console, 06/12/2026) ----------
   var UNAVAILABLE = { connected: false, reason: "unavailable" };
+  function sessionExpired(r) {
+    var e = r && r.error;
+    return !!e && (e.code === "PGRST301" || e.code === "PGRST303" || /JWT expired|invalid JWT/i.test([e.message, e.details, e.hint].join(" ")));
+  }
   function loadGoogle(force) {
     if (!sb || S.googleLoading) return Promise.resolve();
     if (!force && S.googleAt && Date.now() - S.googleAt < 300000) return Promise.resolve();
@@ -3324,12 +3328,13 @@
       }, function () { return UNAVAILABLE; })
       : Promise.resolve(UNAVAILABLE);
     return Promise.all([rpc("admin_google_ia", { p_days: 30 }), rpc("admin_geo_citations", { p_limit: 200 }), gsc]).then(function (res) {
-      S.googleLoading = false;
+      // Session expiree (jeton refuse) : message clair « reconnecte-toi », et non « accès refusé ».
+      if (res.slice(0, 2).some(sessionExpired)) { showState("error", "Ta session a expiré : reconnecte-toi, puis touche Réessayer."); return; }
       if (res[0].kind === "denied" || res[1].kind === "denied") { showState("denied"); return; }
       S.googleAt = Date.now();
       S.gVisits = res[0]; S.geo = res[1]; S.gsc = res[2];
       renderGoogle();
-    });
+    }).then(function () { S.googleLoading = false; }, function (e) { S.googleLoading = false; throw e; });
   }
   function renderGoogle() { renderGsc(); renderIaVisits(); renderGeo(); }
   // ---------- Clics vers Lolly (provenance) et Visites retirees (fiabilite), migration 0084 ----------
@@ -3456,7 +3461,7 @@
     var d = x.data, t = d.totals || {}, ia = t.ia || {}, go = t.google || {};
     var days = (d.range && d.range.days) || 30;
     var iaN = H.num(ia.sessions) || 0, goN = H.num(go.sessions) || 0;
-    var html = '<p class="m-summary"><b>' + esc("Les " + days + " derniers jours") + "</b><span>" + esc("Du " + H.fmtYmd(d.range.from) + " au " + H.fmtYmd(d.range.to) + " · robots, tests et ton appareil retirés") + "</span></p>";
+    var html = '<p class="m-summary"><b>' + esc("Les " + days + " derniers jours") + "</b><span>" + esc((d.range && d.range.from && d.range.to ? "Du " + H.fmtYmd(d.range.from) + " au " + H.fmtYmd(d.range.to) : "Période récente") + " · robots, tests et ton appareil retirés") + "</span></p>";
     var cards = [
       { id: "ia-visits", label: "Visites venues des IA", icon: ICONS.star, cls: "violet", value: H.fmtInt(iaN),
         mean: iaN === 0 ? "Aucune visite repérée venant d'une IA sur cette période." : H.fmtInt(iaN) + " " + plural(iaN, "visite est arrivée", "visites sont arrivées") + " depuis ChatGPT, Perplexity ou une autre IA.",

@@ -67,6 +67,8 @@ test("FAQ : titres de section en question, reponse courte, FAQPage valide", () =
     });
     assert.ok(ldBlocks(html).some((b) => b["@type"] === "BreadcrumbList"), d + " : fil d'Ariane absent");
     assert.doesNotMatch(html, EMOJI, d + " : emoji");
+    // Mention interdite par le proprietaire (06/12/2026) : « les paris comportent des risques... ».
+    assert.doesNotMatch(text(html), /comportent des risques|carries risks|conllevan riesgos|envolvem riscos|ne misez jamais|never bet money|no apuestes nunca|nunca aposte/i, d + " : mention « les paris comportent des risques »");
   });
 });
 

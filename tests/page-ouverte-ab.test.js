@@ -30,7 +30,9 @@ test('les deux murs (Pro et compte gratuit) ajoutent les blocs publics au groupe
     const debut = mp.indexOf(nom);
     const f = mp.slice(debut, mp.indexOf('\n}', debut));
     assert.match(f, /const vm=viewModel\(publicCopy\(raw\)\)/, nom);
-    assert.match(f, /if\(groupeAB\(\)==='B'\)secs\.push\(\.\.\.blocsPublics\(vm\)\)/, nom);
+    // 06/12/2026 : le test A/B est termine, la page est ouverte pour tous (plus de groupe B, plus d'apercu flou).
+    assert.match(f, /secs\.push\(\.\.\.blocsPublics\(vm\)\)/, nom);
+    assert.doesNotMatch(f, /groupeAB\(\)|apercuFlou/, nom);
   }
 });
 

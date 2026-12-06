@@ -44,7 +44,7 @@ test("match offert : le panneau « compte gratuit » ne montre aucun prix, le mu
   assert.match(ligne, /IASHARK_MARKET[\s\S]*proOffer/, "prix lu dans la source des prix");
   assert.equal((ligne.match(/abonnement\.html/g) || []).length, 1, "un seul lien vers l'abonnement");
   assert.match(mur, /IasharkOffrePro\.mount\(box,\{mode:'vitrine',contexte:'match'/);
-  assert.match(js, /if\(isFree&&!ctx\.session\)\{\n\s*\/\/ Le pari du match offert[\s\S]{0,700}renderAuthWall\(raw,appel\);return;/, "match offert -> carte compte gratuit, jamais le mur Pro");
+  assert.match(js, /if\(isFree&&!ctx\.session\)\{\n\s*\/\/ Le pari du match offert[\s\S]{0,1400}renderAuthWall\(raw,appel\);return;/, "match offert -> carte compte gratuit, jamais le mur Pro");
   assert.match(js, /if\(!isFree&&!vuePro\)\{renderProWall\(raw,ctx\);return;\}/, "match non offert, termine ou non -> mur Pro (15/11/2026)");
   assert.match(auth, /lien\('inscription\.html\?next='\+retour\)/);
 });
@@ -201,7 +201,7 @@ test("match offert : celui du jour jusqu'a minuit, jamais un jour passe ni un ma
 
 test("match offert sans compte : l'accueil suit la regle de la page match (compte gratuit exige)", () => {
   const accueil = read("index.html");
-  assert.match(read("match-page.js"), /if\(isFree&&!ctx\.session\)\{\n\s*\/\/ Le pari du match offert[\s\S]{0,700}renderAuthWall\(raw,appel\);return;/);
+  assert.match(read("match-page.js"), /if\(isFree&&!ctx\.session\)\{\n\s*\/\/ Le pari du match offert[\s\S]{0,1400}renderAuthWall\(raw,appel\);return;/);
   assert.match(accueil, /var ouvert=!!\(authCtx&&authCtx\.session\);/);
   assert.match(accueil, /home_app\.free_gate_text/);
   assert.match(read("home-list.js"), /if\(free&&!ctx\.isPro&&!ctx\.hasAccount\)return \{state:'gated',free:true\};/);

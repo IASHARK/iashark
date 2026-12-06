@@ -85,9 +85,9 @@ test("la page match assemble les sections dans l'ordre demande",()=>{
   dansLOrdre(rendu,["MS.sections(c)","par.modele=[modeleCarte(vm,dit)","par.buteurs=[marchesJoueursCarte(vm,dit)","par.questions=[faqCarte(vm)","ORDRE_PAGE.forEach","paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick,duel:duelB(vm,false)})"],"blocs remis apres les sections (registre rempli)");
   // Match bloque : le composant de paiement juste sous l'en-tete, l'apercu flou dessous.
   // Apercu HONNETE (controle UX du 04/10, tour 2) : seulement ce que le visiteur aura (pro_sections).
-  dansLOrdre(blocDe("function renderProWall(raw,ctx)","function renderAuthWall"),["['offre',","MS.apercuFlou({contenus,pari:","['apercu',ap","IasharkOffrePro.mount(box"],"mur Pro");
+  dansLOrdre(blocDe("function renderProWall(raw,ctx)","function renderAuthWall"),["['offre',","secs.push(...blocsPublics(vm))","IasharkOffrePro.mount(box"],"mur Pro");
   // 30/11/2026 (haut de page, proposition B) : le pari offert (servi par match-data) est dans l'en-tete (anneau, pari, cote), puis la demande de compte.
-  dansLOrdre(blocDe("function renderAuthWall(raw,appel)","function renderApercu"),["pickB({chance:donnees","['offre',carte","MS.apercuFlou({offert:true,contenus,pari","['apercu',ap","paint(vm,secs,{sansStats:true,pick,duel:duelB(vm,true)})"],"match offert sans compte");
+  dansLOrdre(blocDe("function renderAuthWall(raw,appel)","function renderApercu"),["pickB({chance:donnees","['offre',carte","secs.push(...blocsPublics(vm))","paint(vm,secs,{sansStats:true,pick,duel:duelB(vm,true)})"],"match offert sans compte (ancien mur, fichiers sans chiffres)");
   assert.match(js,/hero\(viewModel\(raw\),\{sansStats:true\}\)/,"apercu de chargement sans stats non plus");
   // 04/10/2026, soir : la barre du pari (signalSticky) revient, dans le sommaire collant, vue complete seulement.
   for(const parti of ["rappelCta","analyseVisiteur","ctaBar","bindCtaBar"])assert.doesNotMatch(js,new RegExp("function\\s+"+parti+"\\s*\\("),parti+" reintroduit");
@@ -107,8 +107,11 @@ test("les blocs retires a la demande de l'utilisateur ne reviennent pas",()=>{
 // anciens emplacements (rappel, analyse, FAQ, barre mobile) ont disparu.
 test("vue visiteur : un seul bouton Debloquer par vue, avec son identifiant de suivi",()=>{
   assert.match(js,/const suivi=kind=>` data-track="\$\{kind\}" data-track-kind="\$\{kind\}"`;/);
-  // Match offert sans compte : un bouton « compte gratuit ».
-  assert.equal((js.match(/suivi\('match_avis_unlock'\)/g)||[]).length,1);
+  // Match offert sans compte (06/12/2026) : un seul VERROU (le pari), repris en-tete, bloc et bas de page avec le meme suivi ;
+  // jamais d'apercu flou (il ne montrait que le film).
+  assert.ok((js.match(/suivi\('match_avis_unlock'\)/g)||[]).length>=1);
+  assert.ok(!js.includes("MS.apercuFlou("),"apercu flou retire de la page match");
+  assert.match(js,/function blocFin\(o,raw,compte\)/);
   // Match bloque : LE composant de paiement porte le suivi et le seul bouton ; le panneau
   // Marches flou de l'ordinateur n'a plus de bouton (controle UX du 04/10 : un deuxieme
   // « Passe Pro ↑ » montait vers un bloc place a droite).

@@ -1768,9 +1768,9 @@
     var mrr = appArgent || (rev ? H.mrrText(rev) : "—");
     cards.push({
       id: "mrr", label: "Chaque mois", icon: ICONS.money, cls: "violet", value: mrr, long: mrr.length > 10,
-      delta: '<span class="delta-cap">abonnements en cours, Stripe</span>',
+      delta: '<span class="delta-cap">' + "avant remises · abonnements en cours, Stripe" + "</span>",
       mean: mrrMean,
-      help: "La somme de ce que paient les abonnés en cours, ramenée au mois (semaine × 52 ÷ 12, année ÷ 12). Ni les essais gratuits, ni les abonnés qui ont demandé à arrêter, ni tes comptes ne sont comptés."
+      help: "La somme de ce que paient les abonnés en cours, ramenée au mois (une semaine × 52 ÷ 12, trois mois ÷ 3, un an ÷ 12). Montant « avant remises » : les codes promo ne sont pas déduits. Ni les essais gratuits, ni tes comptes ne sont comptés ; un abonné qui a demandé à arrêter reste compté jusqu'à la fin de sa période payée."
     });
 
     var now = liveHumans();

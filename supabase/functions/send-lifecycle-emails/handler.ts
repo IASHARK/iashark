@@ -105,7 +105,7 @@ const TRACKING_PAGE = 500;
 const TRACKING_MAX_PAGES = 5;
 // Essai Pro : meme regle que create-checkout-session/trial.ts (fonction en ligne) :
 // TRIAL_DAYS absent = 7 jours, "0" = coupe, borne a 1..30.
-export const TRIAL_DAYS_DEFAULT = 7;
+export const TRIAL_DAYS_DEFAULT = 0; // plus d'essai gratuit (decision du 06/12/2026)
 // E-mails qui peuvent annoncer l'essai Pro (comptes qui ont accepte nos e-mails seulement).
 // Jamais la bienvenue (controle de l'avocat du diable du 27/10/2026) : elle part a tous et
 // ne compte pas dans la limite d'un e-mail marketing tous les 3 jours.
@@ -136,6 +136,8 @@ function timeoutSignal(ms: number): AbortSignal | undefined {
 }
 
 export function trialDaysFromEnv(getEnv: GetEnv): number {
+  // Plus d'essai gratuit (06/12/2026) : toujours 0, quelle que soit la variable TRIAL_DAYS.
+  return 0;
   const raw = getEnv("TRIAL_DAYS");
   if (raw === undefined || raw === null || String(raw).trim() === "") return TRIAL_DAYS_DEFAULT;
   const n = Number(String(raw).trim());

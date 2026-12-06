@@ -82,9 +82,10 @@ export type StripePriceLike = {
   active?: boolean; type?: string; currency?: string; unit_amount?: number | null; tax_behavior?: string | null;
   recurring?: { interval?: string; interval_count?: number } | null;
 };
+// Les deux formules (pronos, month) sont facturees au mois : periodicite Stripe toujours "month".
 export function priceMatches(price: StripePriceLike, expected: { currency: string; unitAmount: number; interval: IntervalKey }): boolean {
   return price.active === true && price.type === "recurring" &&
     String(price.currency || "").toUpperCase() === expected.currency &&
-    price.recurring?.interval === expected.interval && (price.recurring?.interval_count ?? 1) === 1 &&
+    price.recurring?.interval === "month" && (price.recurring?.interval_count ?? 1) === 1 &&
     price.unit_amount === expected.unitAmount && price.tax_behavior !== "exclusive";
 }

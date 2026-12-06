@@ -17,15 +17,17 @@ const ROOT = path.join(__dirname, "..");
 
 // Fichiers publics : le match offert (1) et un match payant (2), sans aucun champ payant.
 const PUBLIC_LISTE = { generated_at: "2026-10-04T05:00:00Z", detail_fields: [], matchs: [
-  { id: 1, home: { n: "A" }, away: { n: "B" }, date: "2026-10-04 20:45", is_free: true, has_signal: true },
+  // 06/12/2026 : chiffres du modele et analyses ouverts (dans le fichier public) ; seul le pari est reserve.
+  { id: 1, home: { n: "A" }, away: { n: "B" }, date: "2026-10-04 20:45", is_free: true, has_signal: true,
+    p1: 55, pn: 25, p2: 20, sim_resume: { base: 10000 }, sim_15min: { tr: [0.1] }, premier_but: { dom: 50 },
+    stats_iashark: { arbitre: { nom: "X", n: 12 } }, jumeaux: { resultat: { n: 250 } }, lecture_match: "texte" },
   { id: 2, home: { n: "C" }, away: { n: "D" }, date: "2026-10-04 21:00", is_free: false, has_signal: true },
 ] };
 // Lignes match_premium_data (ce que le calcul a persiste).
 const LIGNES = {
   1: { fixture_id: 1, pari_rec: "Victoire Domicile", cote_rec: 1.62, model_probability: 58, market_id: "home-win", marche: "1X2",
-    kelly: 0.02, edge: 3, verdict_shark: "v", facteur_x: "f", dropping_odds: null, player_markets: null, markets_compared: null,
-    raw_response: {}, premium_fields: { conf: 5.8, chance_iashark: 58, sim_resume: { base: 10000 }, sim_15min: { tr: [0.1] }, premier_but: { dom: 50 },
-      stats_iashark: { arbitre: { nom: "X", n: 12 } }, jumeaux: { resultat: { n: 250 } }, lecture_match: "texte",
+    kelly: 0.02, edge: 3, verdict_shark: "v", dropping_odds: null, player_markets: null, markets_compared: null,
+    raw_response: {}, premium_fields: { conf: 5.8, chance_iashark: 58,
       marches_panneau: { nb: 40 }, v3_marches: [{ cle: "PREMIER_BUT:dom" }], marches_flux: { x: 1 }, mise: 2 } },
   2: { fixture_id: 2, pari_rec: "Over 2.5", cote_rec: 1.55, model_probability: 61, market_id: "over-25", marche: "TOTAL_BUTS",
     raw_response: {}, premium_fields: { conf: 6.1, sim_resume: { base: 10000 }, marches_panneau: { nb: 30 } } },
@@ -84,6 +86,8 @@ test("match-data : match offert sans compte = pari, cote et chance seulement ; c
     assert.equal(anonyme.isPro, false);
     const appel = anonyme.matchs.find((m) => m.id === 1);
     assert.deepEqual(PREMIUM.premiumLeaks(appel), [], "anonyme, match offert : aucun champ payant");
+    for (const k of ["p1", "sim_resume", "lecture_match"]) assert.ok(appel[k] != null, "anonyme : " + k + " est ouvert (06/12/2026)");
+    for (const k of ["pari_rec", "cote_rec", "chance_iashark", "market_id"]) assert.equal(appel[k], undefined, "anonyme : " + k + " reste reserve");
     assert.equal(appel.appel_sans_compte, undefined);
     assert.deepEqual(PREMIUM.premiumLeaks(anonyme.matchs.find((m) => m.id === 2)), [], "anonyme, match payant");
     assert.deepEqual(f.lus, [], "sans compte : match_premium_data jamais lu");
@@ -96,7 +100,7 @@ test("match-data : match offert sans compte = pari, cote et chance seulement ; c
     const offert = gratuit.matchs.find((m) => m.id === 1);
     const paye = gratuit.matchs.find((m) => m.id === 2);
     assert.deepEqual([offert.pari_rec, offert.cote_rec, offert.model_probability, offert.chance_iashark], ["Victoire Domicile", 1.62, 58, 58]);
-    for (const k of ["sim_resume", "sim_15min", "premier_but", "stats_iashark", "jumeaux", "lecture_match", "conf"]) assert.ok(offert[k] != null, "compte gratuit : " + k);
+    for (const k of ["sim_resume", "sim_15min", "premier_but", "stats_iashark", "jumeaux", "lecture_match", "p1", "conf"]) assert.ok(offert[k] != null, "compte gratuit : " + k);
     for (const k of ["marches_panneau", "v3_marches", "marches_flux", "mise", "kelly", "vbet"]) assert.equal(offert[k], undefined, "Pro seulement : " + k);
     assert.deepEqual(PREMIUM.premiumLeaks(paye), [], "match payant : rien pour un compte gratuit");
     assert.deepEqual(f.lus, [["1"]], "seule la ligne du match offert est lue");

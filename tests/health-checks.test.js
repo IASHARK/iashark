@@ -43,7 +43,7 @@ const fixtures = {
     const f = fixtures.fresh();
     f.matchs[1].pari_rec = "1X";
     f.matchs[1].odds_available = true; // champ premium : sa presence est une fuite
-    f.matchs[2].top_scorers_home = [{ name: "X", goal_threat_score: 0.8 }];
+    f.matchs[2].top_scorers_home = [{ name: "X", model_probability_pct: 0.8 }];
     return f;
   },
 };
@@ -97,7 +97,7 @@ test("fixture fuite premium : alerte critique avec champs et match", () => {
   assert.match(leak.detail, /FUITE PREMIUM : 2 match\(s\)/);
   assert.match(leak.detail, /pari_rec/);
   assert.match(leak.detail, /odds_available/);
-  assert.match(leak.detail, /top_scorers_home\[\]\.goal_threat_score/);
+  assert.match(leak.detail, /top_scorers_home\[\]\.model_probability_pct/);
   assert.ok(leak.leak_paths.length >= 3);
   assert.ok(checks.isGateFailure(leak));
   assert.ok(alerts.hasLeak(r));
@@ -137,12 +137,12 @@ test("repli data.json : fuite, safe_pick et date du run_output", () => {
 });
 
 test("fichiers match/<id>.json : fuite detectee, fichiers manquants signales", () => {
-  const detail = Object.assign(pub(2), { h2h: [], top_scorers_home: [{ goal_threat_score: 1 }] });
+  const detail = Object.assign(pub(2), { h2h: [], top_scorers_home: [{ model_probability_pct: 1 }] });
   const r = evaluate(fixtures.fresh(), { details: { "match/1.json": pub(1, { is_free: true, verdict_shark: "ok" }), "match/2.json": detail }, detailsMissing: ["3 (HTTP 404)"] });
   const leak = byId(r, "fuite-match-detail");
   assert.equal(leak.status, "fail");
   // 04/10/2026 : le match offert (verdict_shark) est aussi une fuite.
-  assert.match(leak.detail, /2 match\(s\).*goal_threat_score.*verdict_shark/);
+  assert.match(leak.detail, /2 match\(s\).*model_probability_pct.*verdict_shark/);
   assert.equal(byId(r, "source-match-detail").status, "warn");
 });
 

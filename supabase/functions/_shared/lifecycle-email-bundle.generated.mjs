@@ -4132,21 +4132,17 @@ export const BUNDLE = {
       },
       "prices": {
         "pro": {
-          "week": {
-            "amount": 4.99
+          "pronos": {
+            "amount": 6.95
           },
           "month": {
-            "amount": 14.99
-          },
-          "year": {
-            "amount": 99
+            "amount": 9.95
           }
         }
       },
       "checkoutOpen": [
-        "week",
-        "month",
-        "year"
+        "pronos",
+        "month"
       ]
     },
     "gb": {
@@ -4162,18 +4158,16 @@ export const BUNDLE = {
       },
       "prices": {
         "pro": {
-          "week": {
-            "amount": 4.99
+          "pronos": {
+            "amount": 6.95
           },
           "month": {
-            "amount": 14.99
-          },
-          "year": {
-            "amount": 149
+            "amount": 9.95
           }
         }
       },
       "checkoutOpen": [
+        "pronos",
         "month"
       ]
     },
@@ -4190,17 +4184,16 @@ export const BUNDLE = {
       },
       "prices": {
         "pro": {
-          "week": {
-            "amount": 69
+          "pronos": {
+            "amount": 139
           },
           "month": {
             "amount": 199
-          },
-          "year": null
+          }
         }
       },
       "checkoutOpen": [
-        "week",
+        "pronos",
         "month"
       ]
     },
@@ -4211,17 +4204,16 @@ export const BUNDLE = {
       "helpline": null,
       "prices": {
         "pro": {
-          "week": {
-            "amount": 4.99
+          "pronos": {
+            "amount": 6.95
           },
           "month": {
-            "amount": 19.99
-          },
-          "year": null
+            "amount": 9.95
+          }
         }
       },
       "checkoutOpen": [
-        "week",
+        "pronos",
         "month"
       ]
     },
@@ -4239,21 +4231,17 @@ export const BUNDLE = {
       },
       "prices": {
         "pro": {
-          "week": {
-            "amount": 69
+          "pronos": {
+            "amount": 139
           },
           "month": {
             "amount": 199
-          },
-          "year": {
-            "amount": 1990
           }
         }
       },
       "checkoutOpen": [
-        "week",
-        "month",
-        "year"
+        "pronos",
+        "month"
       ]
     }
   }

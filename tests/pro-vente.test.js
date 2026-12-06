@@ -27,48 +27,6 @@ const PV = require("../lib/pro-vente.js");
 const html = read("pro.html");
 const vente = html.slice(html.indexOf('<div id="proVente"'), html.indexOf('<div id="proOutils"'));
 
-test("page de vente courte : titre, Pro offert, Pro par abonnement, deux liens, dans cet ordre", () => {
-  const reperes = [
-    'data-i18n="pro_vente.short_title"',
-    'data-i18n="pro_vente.short_sub"',
-    'class="po-carte" data-pv-offert',
-    '<div id="offrePro">',
-    'href="/exemple-analyse.html"',
-    'id="pvGratuit" href="/inscription.html"'
-  ];
-  let avant = -1;
-  for (const r of reperes) {
-    const i = vente.indexOf(r);
-    assert.ok(i > avant, "ordre ou partie manquante : " + r);
-    avant = i;
-  }
-  assert.equal((vente.match(/<h1[\s>]/g) || []).length, 1, "un seul h1 dans la page de vente");
-  assert.doesNotMatch(html.slice(html.indexOf('<div id="proOutils"')), /<h1[\s>]/, "l'en-tete des outils (h1) n'est rendu que pour un abonne");
-  // Ce qui a ete retire le 12/11 ne revient pas : comparatif, catalogue, etapes, bouton intermediaire, questions.
-  assert.doesNotMatch(vente, /pv-cmp|pv-liste|pv-fiche|pv-etapes|pv-faq|<details|pv-hero-cta|href="#offre"/);
-  assert.ok(vente.length < 4500, "la page de vente reste courte (" + vente.length + " caracteres)");
-});
-
-test("Pro offert 1 mois : la carte du cadenas, Lolly Bet nomme comme partenaire, vers la page Lolly", () => {
-  const carte = vente.slice(vente.indexOf('class="po-carte"'), vente.indexOf('<section class="pv-offre"'));
-  for (const k of ["pro_offert_title", "pro_offert_cta"]) assert.match(carte, new RegExp('data-i18n="match_page\\.' + k + '"'), k);
-  assert.match(carte, /Lolly Bet, notre partenaire/, "repli sans JS : le partenaire est nomme");
-  assert.match(carte, /<a class="po-btn" href="\/lolly\.html#pro-offert" data-track="lolly_pro_offert_pro"/);
-  // Avec JS : le meme texte que le cadenas (match_page.pro_offert_text), le logo a la place du nom.
-  const ligne = PV.ligneOffert();
-  assert.match(ligne, /^<span>Inscris-toi chez <\/span><img class="po-logo" src="\/assets\/bk\/lolly\.svg" alt="Lolly Bet" width="62" height="14"><span>, notre partenaire, avec notre lien<\/span>$/);
-  assert.ok(fs.existsSync(path.join(ROOT, "assets/bk/lolly.svg")));
-  const mp = read("match-page.js");
-  assert.match(mp, /'lolly':\{f:'lolly\.svg',w:62,h:14\}/, "meme logo que match-page.js");
-  assert.match(mp, /tf\('match_page\.pro_offert_text'/);
-  for (const l of LOCALES) assert.match(DICTS[l].match_page.pro_offert_text, /\{book\}/, l);
-  // Une seule carte, deux feuilles : les regles .po-* sont recopiees telles quelles de match-page.css.
-  const regles = (css) => css.split("\n").filter((x) => /^\.po-/.test(x));
-  const ref = regles(read("assets/match-page.css"));
-  assert.ok(ref.length >= 6);
-  assert.deepEqual(regles(read("assets/pro-vente.css")), ref, "carte « Pro offert » : memes regles que le cadenas");
-});
-
 test("prix et bouton : LE composant de paiement, aucun prix ecrit dans la page", () => {
   assert.doesNotMatch(vente, /\d+[,.]\d{2}\s?(€|£)|(€|£|MX\$|US\$)\s?\d|\bR\s?\d{2,}|data-market-price/, "aucun prix en dur");
   const js = read("lib/pro-vente.js");
@@ -126,20 +84,12 @@ test("direction visuelle : ni majuscules a chasse fixe, ni vert ni rouge, mouvem
   assert.match(css, /prefers-reduced-motion:no-preference/);
 });
 
-test("pages generees : la page de vente traduite dans chaque version publique", () => {
-  const get = (d, k) => k.split(".").reduce((o, p) => (o ? o[p] : undefined), d);
-  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  for (const dir of DIRS) {
-    const page = read(dir + "/pro.html");
-    const loc = MARKETS._dirs[dir].locale;
-    for (const k of ["pro_vente.short_title", "pro_vente.short_sub", "pro_vente.free_link", "match_page.pro_offert_title", "match_page.pro_offert_cta"]) {
-      const v = get(DICTS[loc], k);
-      assert.ok(page.includes('data-i18n="' + k + '">' + esc(v) + "<"), dir + " : " + k + " non traduit");
-    }
-    assert.match(page, new RegExp('href="/' + dir + '/exemple-analyse\\.html"'), dir + " : lien vers l'exemple de la version");
-    assert.match(page, new RegExp('href="/' + dir + '/lolly\\.html#pro-offert"'), dir + " : lien vers la page Lolly de la version");
-    assert.match(page, new RegExp('id="pvGratuit" href="/' + dir + '/inscription\\.html"'), dir + " : lien vers l'inscription de la version");
-    assert.doesNotMatch(page, /Calculateur de mise|Simulateur de capital|data-tool="(stake|bankroll)"/, dir);
-    assert.doesNotMatch(page, /pv-cmp|pv-faq|pv-etapes/, dir + " : ancienne page longue");
+
+test("page Pro (06/12/2026) : le composant de paiement des deux formules, plus de carte Pro offert, dans chaque version", () => {
+  const fs = require("fs"), path = require("path");
+  for (const f of ["pro.html", "fr/pro.html", "en/pro.html", "es/pro.html", "pt/pro.html", "gb/pro.html", "mx/pro.html", "za/pro.html"]) {
+    const html = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+    assert.ok(!/data-pv-offert|po-carte/.test(html), f + " : plus de Pro offert");
+    assert.ok(/data-pv-plans|pro-vente\.js|offre-pro/.test(html), f + " : composant de paiement present");
   }
 });

@@ -2,7 +2,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
 import { validateConsent } from "./consent.ts";
 import { availability, priceMatches, resolvePriceId } from "./pricing.ts";
-import { isLiveStatus, needsPaymentFix, TRIAL_INTERVALS, trialAllowedForInterval, trialDays, trialForAccount, trialSessionParams } from "./trial.ts";
+import { isLiveStatus, needsPaymentFix, TRIAL_INTERVALS, trialDays } from "./trial.ts";
 import { normalizeCode } from "../_shared/affiliation.ts";
 
 // Creation de session de paiement — MASTER V2.1 §3.2/§21/§23. Meme
@@ -93,16 +93,6 @@ function pickLocale(req: Request, hint?: unknown): string {
   }
   return "fr";
 }
-// Sur la page Stripe, juste au-dessus du bouton, pendant l'essai (04/11/2026) : 12 ouvertures
-// sur 16 s'arretaient la, sans aucun rappel que rien n'est preleve aujourd'hui.
-const ESSAI_STRIPE: Record<string, Record<string, string>> = { submit: {
-  fr: "Rien n'est prélevé aujourd'hui. Annulation en ligne à tout moment depuis ton compte.",
-  en: "Nothing is charged today. Cancel online anytime from your account.",
-  es: "Hoy no se cobra nada. Cancela en línea cuando quieras desde tu cuenta.",
-  de: "Heute wird nichts abgebucht. Du kannst jederzeit online in deinem Konto kündigen.",
-  it: "Oggi non viene addebitato nulla. Puoi disdire online quando vuoi dal tuo account.",
-  pt: "Hoje não é cobrado nada. Cancela online quando quiseres a partir da tua conta.",
-} };
 function msg(table: Record<string, Record<string, string>>, key: string, locale: string): string {
   const row = table[key];
   return (row && (row[locale] || row[locale.split("-")[0]] || row.fr)) || key;
@@ -235,7 +225,7 @@ Deno.serve(async (req: Request) => {
   // duree, essai et impaye compris) change de duree dans le portail client,
   // jamais par un nouveau paiement. Lecture sous RLS (policy
   // subscriptions_select_own) de TOUTES ses lignes : la meme lecture decide
-  // de l'essai (trial.ts#trialForAccount : une seule fois par personne).
+  // (plus d'essai gratuit depuis le 06/12/2026).
   const { data: pastRows, error: pastError } = await supabaseAuth
     .from("subscriptions")
     .select("status")
@@ -330,8 +320,8 @@ Deno.serve(async (req: Request) => {
       // Trace durable du consentement (CGV, execution immediate, version des
       // CGV, langue, repertoire, horodatages client et serveur) sur la session
       // ET sur l'abonnement Stripe, qui survit a la session.
-      metadata: { market: usedMarket, plan: "pro", interval: usedInterval, ...consent.metadata },
-      subscription_data: { metadata: { market: usedMarket, plan: "pro", interval: usedInterval, ...consent.metadata } },
+      metadata: { market: usedMarket, plan: "pro", iashark_plan: usedInterval === "pronos" ? "pronos" : "combines", interval: usedInterval, ...consent.metadata },
+      subscription_data: { metadata: { market: usedMarket, plan: "pro", iashark_plan: usedInterval === "pronos" ? "pronos" : "combines", interval: usedInterval, ...consent.metadata } },
     };
     // Programme de partenaires : l'affilie (trace) sur la session ET sur l'abonnement.
     Object.assign(baseSession.metadata, affiliateMeta);
@@ -345,7 +335,7 @@ Deno.serve(async (req: Request) => {
     const CAMPAIGN_CODES = ["BLEUS", "CAIRO5"];
     const promoCode = typeof requestedPromo === "string" ? requestedPromo.trim().toUpperCase() : "";
     let promotionCodeId = "";
-    if (usedInterval === "month" && CAMPAIGN_CODES.includes(promoCode)) {
+    if (CAMPAIGN_CODES.includes(promoCode)) {
       try {
         const found = await stripe.promotionCodes.list({ code: promoCode, active: true, limit: 1 });
         promotionCodeId = found.data[0]?.id || "";
@@ -353,48 +343,8 @@ Deno.serve(async (req: Request) => {
         console.error("[create-checkout-session] lecture du code promo " + promoCode + " impossible:", (e as Error).message);
       }
     }
-    // Essai : la personne a-t-elle deja eu un abonnement chez Stripe ?
-    // ATTENTION : supprimer son compte efface aussi le lien vers son client
-    // Stripe (billing_customers, suppression en cascade) et ses lignes de
-    // subscriptions. Le seul lien restant est l'adresse e-mail : on regarde
-    // donc le client relie ET tous les clients Stripe de la meme adresse.
-    // Limite connue : une autre adresse e-mail donne un nouvel essai.
-    // Erreur de lecture = on ne donne pas l'essai (jamais deux essais par erreur).
-    let stripeHasHistory: boolean | null = false;
-    if (trialDays(getEnv) > 0 && trialAllowedForInterval(usedInterval) && statuses && statuses.length === 0) {
-      try {
-        const clients = new Set<string>();
-        if (mapping?.stripe_customer_id) clients.add(mapping.stripe_customer_id);
-        if (user.email) {
-          const memeAdresse = await stripe.customers.list({ email: user.email, limit: 20 });
-          for (const c of memeAdresse.data) clients.add(c.id);
-        }
-        for (const id of clients) {
-          const past = await stripe.subscriptions.list({ customer: id, status: "all", limit: 1 });
-          if (past.data.length > 0) { stripeHasHistory = true; break; }
-        }
-      } catch (e) {
-        console.error("[create-checkout-session] lecture de l'historique Stripe impossible:", (e as Error).message);
-        stripeHasHistory = true;
-      }
-    }
-    // Essai de 7 jours : abonnement MENSUEL seulement (duree resolue ici, jamais
-    // un champ libre du navigateur), nouveau compte ou compte gratuit jamais
-    // abonne ; semaine, annee, ancien abonne / ancien essai (base OU Stripe) :
-    // paiement immediat. Carte toujours demandee (Stripe Checkout en mode
-    // abonnement la demande toujours ; en essai : payment_method_collection
-    // "always").
-    const trial = trialForAccount({ days: trialDays(getEnv), interval: usedInterval, statuses, stripeHasHistory });
-    if (trial.trial) {
-      const tp = trialSessionParams(trial.days, baseSession.subscription_data.metadata as Record<string, string>);
-      Object.assign(baseSession, {
-        payment_method_collection: tp.payment_method_collection,
-        subscription_data: tp.subscription_data,
-        custom_text: { submit: { message: msg(ESSAI_STRIPE, "submit", pickLocale(req, requestedLocale)) } },
-      });
-      (baseSession.metadata as Record<string, string>).trial_days = String(trial.days);
-    }
-    const fieldOnly = usedInterval === "month" ? { allow_promotion_codes: true } : {};
+    // Plus d'essai gratuit (decision du 06/12/2026) : paiement immediat, carte demandee par Stripe Checkout.
+    const fieldOnly = { allow_promotion_codes: true };
     let session;
     if (promotionCodeId) {
       try {
@@ -404,7 +354,7 @@ Deno.serve(async (req: Request) => {
       }
     }
     if (!session) session = await stripe.checkout.sessions.create({ ...baseSession, ...fieldOnly });
-    return new Response(JSON.stringify({ ok: true, processed: true, url: session.url, trial_days: trial.trial ? trial.days : 0 }), {
+    return new Response(JSON.stringify({ ok: true, processed: true, url: session.url, trial_days: 0 }), {
       status: 200,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });

@@ -167,22 +167,8 @@
   document.head.appendChild(s);
 })();
 
-/* Panneau Lolly Bet (lib/lolly-panneau.js, 15/11/2026) : charge sur les pages
-   non exclues (jamais connexion, inscription, compte, paiement, Pro, page Lolly ni
-   admin). Le script le montre jusqu'a ce qu'il soit ferme, une fois par jour
-   (version 2 du 15/11 soir : la v1 ne l'ouvrait que sur la premiere page de la
-   visite et le comptait vu des l'affichage, Clement ne l'a jamais vu). */
-(function(){
-  try{
-    if(window.__iasharkLangRedirecting) return;
-    if(/\/(connexion|inscription|mot-de-passe-oublie|reinitialiser-mot-de-passe|compte|abonnement|checkout-annule|checkout-succes|desinscription-email|pro|lolly|partenaires-conditions|admin|maintenance|404)(\.html)?$/.test(location.pathname)) return;
-    if(navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly/i.test(navigator.userAgent || '')) return;
-    var s = document.createElement('script');
-    s.src = '/lib/lolly-panneau.js';
-    s.defer = true;
-    document.head.appendChild(s);
-  }catch(e){}
-})();
+/* Panneau Lolly Bet : RETIRE le 06/12/2026 (decision de Clement). Plus aucun script n'est charge ici ;
+   lib/lolly-panneau.js n'est plus qu'un fichier vide pour les pages gardees en cache. */
 
 /* « Nous contacter » (pied de page) et fenetre d'essai gratuit des comptes
    gratuits connectes : lib/contact-essai.js (30/10/2026), charge sur TOUTES

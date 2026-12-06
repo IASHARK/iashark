@@ -198,25 +198,6 @@
     if (bloc) bloc.setAttribute('data-ins-pro', 'non');
   }
 
-  /* ---------- Inscription venue de la page Lolly (12/11/2026) ----------
-     « Pro offert 1 mois » : sans compte, la page Lolly envoie ici avec ?next=/fr/lolly.html#pro-offert
-     (lib/lolly-page.js). Le titre dit pourquoi on cree le compte, le bouton dit qu'on continue, et
-     l'inscription ramene sur la demande. ?next= lu en LISTE BLANCHE (chemin interne lolly.html). */
-  function venuDeLolly(brut) {
-    if (!brut || brut.charAt(0) !== '/' || brut.charAt(1) === '/' || brut.indexOf('\\') !== -1) return false;
-    return /^\/(?:[a-z]{2}\/)?lolly\.html(?:[?#]|$)/.test(brut);
-  }
-  function titreVenuDeLolly() {
-    if (!/\/inscription(\.html)?$/.test(location.pathname)) return;
-    if (!venuDeLolly(new URLSearchParams(location.search).get('next') || '')) return;
-    var poser = function (el, cle, texte) { if (!el) return; el.setAttribute('data-i18n', cle); el.textContent = t(cle, texte); };
-    poser(document.querySelector('[data-i18n="auth.signup_h1"]'), 'auth.signup_h1_lolly', 'Crée ton compte pour recevoir ton mois Pro');
-    poser(document.querySelector('[data-i18n="auth.signup_intro"]'), 'auth.signup_intro_lolly', 'Utilise le même e-mail que chez Lolly Bet : c’est avec lui qu’on retrouve ton inscription.');
-    poser(document.querySelector('[data-i18n="auth.signup_submit"]'), 'auth.pay_step_submit', 'Créer mon compte et continuer');
-    retirerPropositionPro();
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', titreVenuDeLolly); else titreVenuDeLolly();
-
   /* ---------- Inscription sans ?next= : retour sur le match offert (correction C5 du 27/10/2026) ----------
      Apres l'inscription, le visiteur arrive donc sur le match
      offert DU JOUR (lib/free-match.js#offertDuJour, liste data-home.json : la meme source que l'accueil),

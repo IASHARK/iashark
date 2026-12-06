@@ -82,7 +82,7 @@ test("la page match assemble les sections dans l'ordre demande",()=>{
   // Sommaire : une puce par theme (blocs d'un meme theme sous la puce de leur premiere section).
   const groupes=JSON.parse(js.match(/const GROUPES_NAV=(\{[^}]*\});/)[1].replace(/'/g,'"').replace(/(\w+):/g,'"$1":'));
   assert.deepEqual(groupes,{modele:'sim',scenario:'film',forme:'equipes',classement:'equipes',comparatif:'equipes',compos:'equipes',buteurs:'joueurs'});
-  dansLOrdre(rendu,["MS.sections(c)","par.modele=[modeleCarte(vm,dit)","par.buteurs=[marchesJoueursCarte(vm,dit)","par.questions=[faqCarte(vm)","ORDRE_PAGE.forEach","paint(vm,secs,{panneau,sticky:signalSticky(vm),pick,duel:duelB(vm,false)})"],"blocs remis apres les sections (registre rempli)");
+  dansLOrdre(rendu,["MS.sections(c)","par.modele=[modeleCarte(vm,dit)","par.buteurs=[marchesJoueursCarte(vm,dit)","par.questions=[faqCarte(vm)","ORDRE_PAGE.forEach","paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick,duel:duelB(vm,false)})"],"blocs remis apres les sections (registre rempli)");
   // Match bloque : le composant de paiement juste sous l'en-tete, l'apercu flou dessous.
   // Apercu HONNETE (controle UX du 04/10, tour 2) : seulement ce que le visiteur aura (pro_sections).
   dansLOrdre(blocDe("function renderProWall(raw,ctx)","function renderAuthWall"),["['offre',","MS.apercuFlou({contenus,pari:","['apercu',ap","IasharkOffrePro.mount(box"],"mur Pro");

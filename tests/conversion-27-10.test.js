@@ -153,46 +153,30 @@ test("C5 : inscription, ce qu'on recoit, tutoiement, retour sur le match offert"
   for (const l of Object.keys(CTA)) assert.equal(JSON.parse(read("i18n/dict/" + l + ".json")).auth.pay_step_submit, CTA[l], l);
 });
 
-test("inscription du 12/11 : formulaire tout de suite, match offert nomme, proposition Pro offert, arrivee depuis Lolly", () => {
+test("inscription du 12/11 : formulaire tout de suite, match offert nomme ; plus de proposition Pro offert Lolly (06/12)", () => {
   const html = read("inscription.html");
   const corps = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
-  // Ordre : le titre et sa ligne, le match du jour, le formulaire, puis la proposition secondaire.
-  const ordre = ['data-i18n="auth.signup_h1"', 'data-i18n="auth.signup_intro"', "data-ins-jour hidden", '<form id="form"', 'data-i18n="auth.already_member_prompt"', 'data-i18n="auth.signup_pro_title"'];
+  const ordre = ['data-i18n="auth.signup_h1"', 'data-i18n="auth.signup_intro"', "data-ins-jour hidden", '<form id="form"', 'data-i18n="auth.already_member_prompt"'];
   let avant = -1;
   for (const r of ordre) { const i = corps.indexOf(r); assert.ok(i > avant, "ordre ou partie manquante : " + r); avant = i; }
-  // Plus de puces generiques ni de titre au-dessus du formulaire.
-  assert.doesNotMatch(corps, /signup_bullet_|signup_form_heading|✓/);
-  assert.match(corps, /Lolly Bet, notre partenaire/);
-  assert.match(corps, /data-ins-pro>[\s\S]*?href="\/lolly\.html" data-href="lolly\.html"/);
+  assert.doesNotMatch(corps, /signup_bullet_|signup_form_heading|\u2713/);
+  assert.doesNotMatch(corps, /signup_pro_title|lolly\.html/, "plus de proposition Pro offert Lolly");
   assert.ok(html.indexOf('src="/lib/noms-equipes-fr.js"') > 0 && html.indexOf('src="/lib/noms-equipes-fr.js"') < html.indexOf('src="/auth-pages.js"'));
   const js = read("auth-pages.js");
-  // Le match offert du jour : seulement son nom, la meme source que l'accueil.
   assert.match(js, /if \(m && \/\^\\d\+\$\/\.test\(String\(m\.id\)\)\) \{ offertDuJour = String\(m\.id\); nommerOffert\(m\); \}/);
   const nommer = js.slice(js.indexOf("function nommerOffert("), js.indexOf("/* ---------- Chemin de paiement"));
   assert.match(nommer, /t\('auth\.signup_today'/);
   assert.doesNotMatch(nommer, /pari_rec|cote|prob/i, "aucun pari ni cote dans la ligne du jour");
-  // Arrivee depuis la page Lolly : ?next= en liste blanche, titre et bouton adaptes, proposition retiree.
-  assert.match(js, /\/\^\\\/\(\?:\[a-z\]\{2\}\\\/\)\?lolly\\\.html\(\?:\[\?#\]\|\$\)\/\.test\(brut\)/);
-  const lolly = js.slice(js.indexOf("function titreVenuDeLolly()"), js.indexOf("DOMContentLoaded', titreVenuDeLolly"));
-  assert.match(lolly, /'auth\.signup_h1_lolly'/);
-  assert.match(lolly, /'auth\.pay_step_submit', 'Créer mon compte et continuer'/);
-  assert.match(lolly, /retirerPropositionPro\(\);/);
+  assert.doesNotMatch(js, /titreVenuDeLolly|venuDeLolly/, "plus de titre special venu de la page Lolly");
   const etape = js.slice(js.indexOf("function etapePaiement()"), js.indexOf("DOMContentLoaded', etapePaiement"));
   assert.match(etape, /retirerPropositionPro\(\);/, "venu du paiement : pas de deuxieme offre");
-  // Textes dans les 7 langues, sans emoji ; Lolly Bet toujours nomme comme partenaire.
-  const CLES = ["signup_h1", "signup_intro", "signup_today", "signup_submit", "signup_pro_title", "signup_pro_text", "signup_pro_link", "signup_h1_lolly", "signup_intro_lolly", "pay_step_h1"];
-  const PARTENAIRE = { fr: /notre partenaire/, en: /our partner/, es: /nuestro socio/, "es-mx": /nuestro socio/, de: /unserem Partner/, it: /nostro partner/, pt: /nossa parceira/ };
-  for (const l of Object.keys(PARTENAIRE)) {
+  for (const l of ["fr", "en", "es", "es-mx", "de", "it", "pt"]) {
     const d = JSON.parse(read("i18n/dict/" + l + ".json")).auth;
-    const part = JSON.parse(read("i18n/parts/vente." + l + ".json")).auth;
-    for (const k of CLES) {
+    for (const k of ["signup_h1", "signup_intro", "signup_today", "signup_submit", "pay_step_h1"]) {
       assert.ok(typeof d[k] === "string" && d[k].trim(), l + " auth." + k);
-      assert.equal(part[k], d[k], l + " : part et dictionnaire identiques pour auth." + k);
       assert.doesNotMatch(d[k], /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, l + " auth." + k + " : aucun emoji");
     }
     assert.match(d.signup_today, /\{match\}/, l);
-    assert.match(d.signup_pro_text, /Lolly Bet/, l);
-    assert.match(d.signup_pro_text, PARTENAIRE[l], l + " : Lolly Bet, notre partenaire");
   }
 });
 

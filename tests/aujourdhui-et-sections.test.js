@@ -111,10 +111,10 @@ test("Copier le ticket : match annule ou reporte nomme, ligne « Sans ce match �
 // CGV du 04/10/2026 a l'appui ; ecrit seulement si le serveur l'accorde sur le mois.
 // 04/10/2026, 18 h : migration 0050 et fonction tickets-du-jour deployees -> tickets OUVERTS.
 test("interrupteurs : essai ouvert (si le serveur l'accorde), tickets ouverts ; bloc « Aujourd'hui » seulement ouvert ET marche francais", () => {
-  assert.equal(OP.OUVERT.essai, true);
+  assert.equal(OP.OUVERT.essai, false);
   assert.equal(OP.OUVERT.tickets, true);
   OP.OUVERT.tickets = false;
-  assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 7);
+  assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 0, "interrupteur essai ferme : jamais d'essai annonce");
   assert.equal(OP.essaiOuvert({ trial_days: 0, trial_intervals: [] }), 0, "le serveur ne l'accorde pas : rien d'ecrit");
   assert.equal(AJ.enLigne({}), false, "interrupteur ferme : rien");
   assert.equal(AJ.enLigne({ ouvert: true }), true);
@@ -282,17 +282,18 @@ test("panneau Marches : marches_panneau seulement, pari de l'Avis et issues deja
 });
 
 test("composant de paiement : textes sans mot interdit ni fausse urgence", () => {
-  const plans = [{ interval: "week", amount: 6.99, text: "6,99 €" }, { interval: "month", amount: 19.95, text: "19,95 €", weeklyEquivalentText: "4,61 €" }, { interval: "year", amount: 199, text: "199 €", weeklyEquivalentText: "3,83 €", savingsPct: 16 }];
-  for (const [mode, connecte, choisi, jours] of [["vitrine", false, "month", 7], ["paiement", true, "year", 0], ["paiement", false, "week", 7]]) {
+  const plans = [{ interval: "pronos", amount: 6.95, text: "6,95 €" }, { interval: "month", amount: 9.95, text: "9,95 €" }];
+  for (const [mode, connecte, choisi, jours] of [["vitrine", false, "month", 0], ["paiement", true, "pronos", 0], ["paiement", false, "month", 0]]) {
     const h = OP.html({ mode, contexte: "match", plans, choisi, jours, connecte, uid: "u" });
     assert.doesNotMatch(h, INTERDITS, mode);
     assert.doesNotMatch(h, /plus que|dernières heures|compte à rebours|expire/i, "aucune fausse urgence");
     assert.match(h, /Passe Pro pour ouvrir ce match/);
   }
-  // Correction C4 du 27/10/2026 : le montant d'aujourd'hui dans le bouton, la date du premier prelevement dessous.
-  const essai = OP.html({ mode: "vitrine", contexte: "general", plans, choisi: "month", jours: 7, connecte: false, uid: "v" });
-  assert.match(essai, /Démarrer mes 7 jours gratuits/);
-  for (const re of [/Avant le \d{1,2} \S+, tu peux résilier/, /Le \d{1,2} \S+/, />19,95 €</, /Puis chaque mois, si tu n’as pas résilié/, /Carte demandée\. Essai réservé à un premier abonnement\./]) assert.match(essai, re);
+  // Prix du 06/12/2026 : plus d'essai gratuit, le bouton annonce le prix mensuel, aucune mention d'essai.
+  const vit = OP.html({ mode: "vitrine", contexte: "general", plans, choisi: "month", jours: 0, connecte: false, uid: "v" });
+  assert.doesNotMatch(vit, /jours gratuits|Essai réservé|Puis chaque mois/);
+  assert.match(vit, /9,95 €/);
+  assert.match(vit, /6,95 €/);
 });
 
 // Controle UX du 04/10/2026 : aucune repetition (le nombre de buts et le film), « Et si » ecrit

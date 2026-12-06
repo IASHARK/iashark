@@ -453,14 +453,13 @@ const renderAnnual = (dir, over, opts) => lib.renderEmail(TEMPLATES, "annual_ren
   Object.assign({ planName: "IASHARK Pro", amountMinor: ANNUAL[dir] ? ANNUAL[dir][1] : 19900, currency: ANNUAL[dir] ? ANNUAL[dir][0] : "EUR", renewalDate: "2026-10-29T10:00:00Z", customerEmail: "client@example.com", reference: "sub_Y1" }, over || {}),
   Object.assign({ now: NOW }, opts || {}));
 
-test("rappel annuel : un repertoire par version vendant l'annuel (ZA exclu), textes complets en 7 langues", () => {
+test("rappel annuel : un repertoire par version qui vendait l'annuel (ZA exclu), textes complets en 7 langues", () => {
   const dirs = Object.keys(lib.REMINDER_DIRS).sort();
-  const soldYear = Object.keys(CONFIG_MARKETS._dirs).filter((d) => {
-    const pro = CONFIG_MARKETS[CONFIG_MARKETS._dirs[d].market].prices.pro;
-    return pro.year && pro.year.amount;
-  }).sort();
-  assert.deepEqual(dirs, soldYear, "un repertoire par version du site qui vend l'annuel");
-  assert.ok(!dirs.includes("za"), "ZA : annuel non ouvert, aucun gabarit de rappel");
+  // 06/12/2026 : plus aucune formule annuelle en vente, mais les abonnes annuels deja la gardent
+  // (aucune bascule forcee) : le rappel d'avant reconduction (L215-1) reste donc necessaire pour
+  // chaque version qui a vendu l'annuel (fr, es, de, it, pt, mx, gb).
+  assert.deepEqual(dirs, ["de", "es", "fr", "gb", "it", "mx", "pt"], "un repertoire par version du site qui a vendu l'annuel");
+  assert.ok(!dirs.includes("za"), "ZA : annuel jamais ouvert, aucun gabarit de rappel");
   for (const d of dirs) {
     const conf = CONFIG_MARKETS._dirs[d], r = lib.REMINDER_DIRS[d];
     assert.deepEqual([r.market, r.locale, r.htmlLang, r.intlLocale], [conf.market, conf.locale, conf.htmlLang, conf.intlLocale], d);

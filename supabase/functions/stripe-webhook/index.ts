@@ -144,6 +144,7 @@ function pastDueGraceDays(billingInterval: string | null): number {
   return billingInterval === "week" ? PAST_DUE_GRACE_DAYS_WEEKLY : PAST_DUE_GRACE_DAYS;
 }
 
+
 function grantsProAccess(status: string, periodEnd: string | null, billingInterval: string | null): boolean {
   if (ACTIVE_LIKE_STATUSES.has(status)) return true;
   if (status === "past_due" && periodEnd) {
@@ -151,6 +152,18 @@ function grantsProAccess(status: string, periodEnd: string | null, billingInterv
   }
   return false;
 }
+
+// Formule « Pronos » (06/12/2026) : produit Stripe prod_VlDI9Nq1O5QTA1 ou metadata iashark_plan=pronos.
+// Tout autre abonnement Pro = acces complet (comme avant). Copie identique dans stripe-webhook et
+// sync-subscription (tests/pro-formules.test.js).
+const PRODUIT_PRONOS = "prod_VlDI9Nq1O5QTA1";
+function pronosSeulement(sub: Stripe.Subscription): boolean {
+  const price = sub.items?.data?.[0]?.price as unknown as { product?: unknown } | undefined;
+  const p = price?.product;
+  const productId = typeof p === "string" ? p : (p && typeof (p as { id?: unknown }).id === "string" ? (p as { id: string }).id : "");
+  return productId === PRODUIT_PRONOS || sub.metadata?.iashark_plan === "pronos";
+}
+
 
 // `current_period_end` a change d'emplacement selon la version d'API Stripe :
 // sur l'abonnement avant, sur chaque item depuis les versions "dahlia".
@@ -356,7 +369,7 @@ Deno.serve(async (req: Request) => {
     const newPlan = !unpaidAfterTrial(sub, status) && grantsProAccess(status, periodEnd, billing.billing_interval) ? "pro" : "free";
     const { data: updated, error: planError } = await supabase
       .from("users")
-      .update({ plan: newPlan })
+      .update({ plan: newPlan, pronos_seulement: newPlan === "pro" && pronosSeulement(sub) })
       .eq("id", userId)
       .select("id");
     if (planError) throw new Error("mise a jour users.plan: " + planError.message);
@@ -367,7 +380,7 @@ Deno.serve(async (req: Request) => {
       const { data: authUser } = await supabase.auth.admin.getUserById(userId);
       const { error: insertError } = await supabase
         .from("users")
-        .insert({ id: userId, email: authUser?.user?.email ?? null, plan: newPlan });
+        .insert({ id: userId, email: authUser?.user?.email ?? null, plan: newPlan, pronos_seulement: newPlan === "pro" && pronosSeulement(sub) });
       if (insertError) throw new Error("creation ligne users manquante: " + insertError.message);
     }
     console.log("[stripe-webhook] abonnement " + sub.id + " -> statut " + status + ", plan " + newPlan + " applique.");

@@ -29,6 +29,8 @@ export function estPro(row) {
 export function niveauDe(session) {
   if (!session || !session.utilisateur) return "anonyme";
   if (session.erreurPlan) return "gratuit";
+  // Formule « Pronos » (06/12/2026) : le pari de chaque match, pas les combines -> niveau gratuit ici.
+  if (session.ligne && session.ligne.pronos_seulement === true) return "gratuit";
   return estPro(session.ligne) ? "pro" : "gratuit";
 }
 

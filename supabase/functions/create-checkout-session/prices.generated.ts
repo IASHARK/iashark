@@ -1,109 +1,91 @@
 // GENERE par scripts/build-locales.js depuis config/markets.json - ne pas modifier a la main.
-export type IntervalKey = "week" | "month" | "year";
+export type IntervalKey = "pronos" | "month";
 export type PriceRow = { unitAmount: number; envKey: string; legacyEnvKey: string | null; priceId: string | null };
-export const PRO_INTERVALS: IntervalKey[] = ["week","month","year"];
+export const PRO_INTERVALS: IntervalKey[] = ["pronos","month"];
 export const PRO_DEFAULT_INTERVAL: IntervalKey = "month";
 export const PRO_PRICES: Record<string, { currency: string; intervals: Partial<Record<IntervalKey, PriceRow>> }> = {
   "fr": {
     "currency": "EUR",
     "intervals": {
-      "week": {
-        "unitAmount": 499,
-        "envKey": "STRIPE_PRICE_ID_FR_WEEK",
+      "pronos": {
+        "unitAmount": 695,
+        "envKey": "STRIPE_PRICE_ID_FR_PRONOS",
         "legacyEnvKey": null,
-        "priceId": "price_1UUSrtCz0CerLuxwQrsfqMCT"
+        "priceId": "price_1UjgrhCz0CerLuxw7qmh4Dc6"
       },
       "month": {
-        "unitAmount": 1499,
-        "envKey": "STRIPE_PRICE_ID_FR_MONTH",
-        "legacyEnvKey": "STRIPE_PRICE_ID",
-        "priceId": "price_1UUSrtCz0CerLuxwBRfjYjZB"
-      },
-      "year": {
-        "unitAmount": 9900,
-        "envKey": "STRIPE_PRICE_ID_FR_YEAR",
+        "unitAmount": 995,
+        "envKey": "STRIPE_PRICE_ID_FR_COMBINES",
         "legacyEnvKey": null,
-        "priceId": "price_1UUSruCz0CerLuxwdaafXZTc"
+        "priceId": "price_1UjgseCz0CerLuxwNVmNSdRy"
       }
     }
   },
   "gb": {
     "currency": "GBP",
     "intervals": {
-      "week": {
-        "unitAmount": 499,
-        "envKey": "STRIPE_PRICE_ID_GB_WEEK",
+      "pronos": {
+        "unitAmount": 695,
+        "envKey": "STRIPE_PRICE_ID_GB_PRONOS",
         "legacyEnvKey": null,
-        "priceId": null
+        "priceId": "price_1UjgrzCz0CerLuxwnAsa4k1Q"
       },
       "month": {
-        "unitAmount": 1499,
-        "envKey": "STRIPE_PRICE_ID_GB_MONTH",
+        "unitAmount": 995,
+        "envKey": "STRIPE_PRICE_ID_GB_COMBINES",
         "legacyEnvKey": null,
-        "priceId": "price_1UHPIRCz0CerLuxwwMv0zpmY"
-      },
-      "year": {
-        "unitAmount": 14900,
-        "envKey": "STRIPE_PRICE_ID_GB_YEAR",
-        "legacyEnvKey": null,
-        "priceId": null
+        "priceId": "price_1UjgsnCz0CerLuxwH1Y9TNMf"
       }
     }
   },
   "mx": {
     "currency": "MXN",
     "intervals": {
-      "week": {
-        "unitAmount": 6900,
-        "envKey": "STRIPE_PRICE_ID_MX_WEEK",
+      "pronos": {
+        "unitAmount": 13900,
+        "envKey": "STRIPE_PRICE_ID_MX_PRONOS",
         "legacyEnvKey": null,
-        "priceId": "price_1UHPKuCz0CerLuxwIFBrhhxf"
+        "priceId": "price_1UjgsJCz0CerLuxwF11Ig4BN"
       },
       "month": {
         "unitAmount": 19900,
-        "envKey": "STRIPE_PRICE_ID_MX_MONTH",
+        "envKey": "STRIPE_PRICE_ID_MX_COMBINES",
         "legacyEnvKey": null,
-        "priceId": "price_1UHPKtCz0CerLuxwQHegdC33"
-      },
-      "year": {
-        "unitAmount": 199000,
-        "envKey": "STRIPE_PRICE_ID_MX_YEAR",
-        "legacyEnvKey": null,
-        "priceId": "price_1UHPKvCz0CerLuxwMfX8KdmC"
+        "priceId": "price_1Ujgt9Cz0CerLuxwtQ4IeZbd"
       }
     }
   },
   "za": {
     "currency": "ZAR",
     "intervals": {
-      "week": {
-        "unitAmount": 6900,
-        "envKey": "STRIPE_PRICE_ID_ZA_WEEK",
+      "pronos": {
+        "unitAmount": 13900,
+        "envKey": "STRIPE_PRICE_ID_ZA_PRONOS",
         "legacyEnvKey": null,
-        "priceId": "price_1UHPKyCz0CerLuxwOHUtjn4i"
+        "priceId": "price_1UjgsUCz0CerLuxwPcLGj8tJ"
       },
       "month": {
         "unitAmount": 19900,
-        "envKey": "STRIPE_PRICE_ID_ZA_MONTH",
+        "envKey": "STRIPE_PRICE_ID_ZA_COMBINES",
         "legacyEnvKey": null,
-        "priceId": "price_1UHPKxCz0CerLuxw9cieICvO"
+        "priceId": "price_1UjgtJCz0CerLuxwaOmTsy5f"
       }
     }
   },
   "us": {
     "currency": "USD",
     "intervals": {
-      "week": {
-        "unitAmount": 499,
-        "envKey": "STRIPE_PRICE_ID_US_WEEK",
+      "pronos": {
+        "unitAmount": 695,
+        "envKey": "STRIPE_PRICE_ID_US_PRONOS",
         "legacyEnvKey": null,
-        "priceId": "price_1UHvRtCz0CerLuxwTshGPr8P"
+        "priceId": "price_1UjgsBCz0CerLuxwWPP1DOme"
       },
       "month": {
-        "unitAmount": 1999,
-        "envKey": "STRIPE_PRICE_ID_US_MONTH",
+        "unitAmount": 995,
+        "envKey": "STRIPE_PRICE_ID_US_COMBINES",
         "legacyEnvKey": null,
-        "priceId": "price_1UHPIGCz0CerLuxwjBlGekGk"
+        "priceId": "price_1UjgszCz0CerLuxwfTdevg3w"
       }
     }
   }

@@ -11,11 +11,10 @@
     "free",
     "pro"
   ],
-  "_proIntervals_readme": "Offre unique Pro vendue sous 3 durees (decision du proprietaire du 16/09/2026 ; l'ancienne offre a deux niveaux est abandonnee). prices.pro.<week|month|year>.amount = prix TTC du marche. Duree absente ou null = non vendue dans ce marche : option non affichee, jamais de prix invente. Duree vendue mais non payable (checkoutOpen, ou secret Stripe absent cote serveur) = option MASQUEE (decision du proprietaire du 19/09/2026 : « Bientot disponible » faisait hesiter), jamais facturee a un autre prix ; aucune duree payable = ligne « paiement pas encore ouvert » a la place du bouton (lib/pro-plan-picker.js). Duree par defaut du selecteur : _proDefaultInterval. data-market-price=\"pro\" reste un alias du prix mensuel (retro-compatibilite). stripeEnvKeys.<duree> = nom du secret Supabase contenant l'id du Price Stripe ; stripeEnvKeyLegacyMonth = ancien secret accepte uniquement comme repli du mensuel de CE marche ; stripePriceIds.<duree> (facultatif) = id du Price Stripe ecrit ici (pas un secret : inutilisable sans la cle Stripe), dernier recours de create-checkout-session apres le secret puis l'ancien secret (pricing.ts), toujours pour CE marche et CETTE duree, Price relu chez Stripe et compare au prix affiche avant toute session. Un id ne rend pas une duree payable : checkoutOpen decide de l'affichage.",
+  "_proIntervals_readme": "Deux formules mensuelles identiques dans tous les pays (decision du proprietaire du 06/12/2026) : « pronos » = le pari retenu de chaque match, « month » = « Pronos + Combinés » (le pari de chaque match et tous les combinés ; c'est l'ancien produit Pro, la cle reste month pour ses abonnes et pour l'alias data-market-price=\"pro\"). Plus de semaine, d'annee ni d'essai gratuit. prices.pro.<formule>.amount = prix TTC du marche ; formule absente = non vendue. Les deux sont facturees au mois (Stripe interval=month) ; stripeEnvKeys.<formule> = nom du secret Supabase contenant l'id du Price (nouveaux noms *_PRONOS et *_COMBINES : les anciens secrets *_MONTH, qui portent les anciens prix, ne sont plus lus) ; stripePriceIds.<formule> = id du Price Stripe ecrit ici (pas un secret), dernier recours apres le secret ; le Price est relu chez Stripe et compare au prix affiche avant toute session (create-checkout-session/pricing.ts). Droits : un abonnement du produit « Pronos » (metadata iashark_plan=pronos) = pronos seulement ; tout autre abonnement Pro actif = acces complet.",
   "_proIntervals": [
-    "week",
-    "month",
-    "year"
+    "pronos",
+    "month"
   ],
   "_proDefaultInterval": "month",
   "_legalFiles": {
@@ -138,7 +137,7 @@
   "_usdSwitch": {
     "_dirs.en.market": "us",
     "us.checkoutOpen": [
-      "week",
+      "pronos",
       "month"
     ]
   },
@@ -158,21 +157,18 @@
       "pt"
     ],
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_FR_WEEK",
-      "month": "STRIPE_PRICE_ID_FR_MONTH",
-      "year": "STRIPE_PRICE_ID_FR_YEAR"
+      "pronos": "STRIPE_PRICE_ID_FR_PRONOS",
+      "month": "STRIPE_PRICE_ID_FR_COMBINES"
     },
-    "stripeEnvKeyLegacyMonth": "STRIPE_PRICE_ID",
+    "stripeEnvKeyLegacyMonth": null,
     "stripePriceIds": {
-      "week": "price_1UUSrtCz0CerLuxwQrsfqMCT",
-      "month": "price_1UUSrtCz0CerLuxwBRfjYjZB",
-      "year": "price_1UUSruCz0CerLuxwdaafXZTc"
+      "pronos": "price_1UjgrhCz0CerLuxw7qmh4Dc6",
+      "month": "price_1UjgseCz0CerLuxwNVmNSdRy"
     },
     "checkoutMarket": null,
     "checkoutOpen": [
-      "week",
-      "month",
-      "year"
+      "pronos",
+      "month"
     ],
     "checkoutOpen_readme": "Durees REELLEMENT payables en production. Decision du proprietaire du 19/09/2026 : semaine, mois et annee ouvertes (Price Stripe dans stripePriceIds ; CGV FR et versions EUR du 19/09/2026). PRE-REQUIS : la version du depot de create-checkout-session doit etre deployee (l'ancienne ignore la duree et facture le mensuel ; lib/pro-plan-picker.js ne propose alors que le mensuel, faute de mode \"availability\"). Ajouter une duree ici UNIQUEMENT quand elle est payable en ligne. Champ absent = toutes les durees vendues sont considerees ouvertes (le serveur tranche).",
     "paidAdsEnabled": false,
@@ -185,18 +181,15 @@
         "interval": "month"
       },
       "pro": {
-        "week": {
-          "amount": 4.99
+        "pronos": {
+          "amount": 6.95
         },
         "month": {
-          "amount": 14.99
-        },
-        "year": {
-          "amount": 99
+          "amount": 9.95
         }
       }
     },
-    "pricesSource": "Decision du proprietaire du 25/10/2026 : baisse a 4,99 EUR/semaine, 14,99 EUR/mois (essai de 7 jours inchange), 99 EUR/an. Nouveaux Price Stripe sur le meme produit ; les anciens (6,99 / 19,95 / 199 EUR, decision du 16/09/2026) ne sont ni archives ni modifies : les abonnes deja souscrits gardent leur prix.",
+    "pricesSource": "Decision du proprietaire du 06/12/2026 : deux formules mensuelles, Pronos 6.95 et Pronos + Combines 9.95 (EUR), memes montants dans tous les pays, ni semaine, ni annee, ni essai. Nouveaux Price Stripe (Pronos : produit prod_VlDI9Nq1O5QTA1 ; Pronos + Combines : produit Pro existant) ; les anciens Price ne sont ni archives ni modifies : les abonnes deja souscrits gardent leur prix et tout leur acces.",
     "helpline": {
       "name": "Joueurs Info Service",
       "phone": "09 74 75 13 13",
@@ -221,16 +214,17 @@
       "gb"
     ],
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_GB_WEEK",
-      "month": "STRIPE_PRICE_ID_GB_MONTH",
-      "year": "STRIPE_PRICE_ID_GB_YEAR"
+      "pronos": "STRIPE_PRICE_ID_GB_PRONOS",
+      "month": "STRIPE_PRICE_ID_GB_COMBINES"
     },
     "stripeEnvKeyLegacyMonth": null,
     "stripePriceIds": {
-      "month": "price_1UHPIRCz0CerLuxwwMv0zpmY"
+      "pronos": "price_1UjgrzCz0CerLuxwnAsa4k1Q",
+      "month": "price_1UjgsnCz0CerLuxwH1Y9TNMf"
     },
     "checkoutMarket": "gb",
     "checkoutOpen": [
+      "pronos",
       "month"
     ],
     "checkoutOpen_readme": "Decision du proprietaire du 19/09/2026 : mensuel seul payable (GBP 14.99, Price Stripe dans stripePriceIds.month) ; semaine et annee gardent leur prix ci-dessous mais aucun Price Stripe n'existe pour elles : masquees sur les pages, absentes des CGV /gb/ (version du 19/09/2026) et des emails. PRE-REQUIS : version du depot de create-checkout-session deployee (l'ancienne refuse ou facture mal un marche pays). POUR OUVRIR SEMAINE OU ANNEE : 1) creer le Price Stripe (prix TTC ci-dessous) ; 2) l'ajouter a stripePriceIds (ou secret Supabase, voir stripeEnvKeys) ; 3) reecrire les CGV /gb/ (durees, rappel annuel, changement de duree) et gb/landing.html ; 4) lister la duree ici puis relancer node scripts/build-locales.js et node scripts/build-public.js.",
@@ -244,18 +238,15 @@
         "interval": "month"
       },
       "pro": {
-        "week": {
-          "amount": 4.99
+        "pronos": {
+          "amount": 6.95
         },
         "month": {
-          "amount": 14.99
-        },
-        "year": {
-          "amount": 149
+          "amount": 9.95
         }
       }
     },
-    "pricesSource": "Decision du proprietaire du 16/09/2026 : GBP 4.99/week, 14.99/month (06_IAShark_UK_Launch_Kit), 149/year. Ancienne offre a 24.99/mois et 199/an abandonnee.",
+    "pricesSource": "Decision du proprietaire du 06/12/2026 : deux formules mensuelles, Pronos 6.95 et Pronos + Combines 9.95 (GBP), memes montants dans tous les pays, ni semaine, ni annee, ni essai. Nouveaux Price Stripe (Pronos : produit prod_VlDI9Nq1O5QTA1 ; Pronos + Combines : produit Pro existant) ; les anciens Price ne sont ni archives ni modifies : les abonnes deja souscrits gardent leur prix et tout leur acces.",
     "helpline": {
       "name": "National Gambling Helpline (GamCare / BeGambleAware)",
       "phone": "0808 8020 133",
@@ -280,21 +271,18 @@
       "mx"
     ],
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_MX_WEEK",
-      "month": "STRIPE_PRICE_ID_MX_MONTH",
-      "year": "STRIPE_PRICE_ID_MX_YEAR"
+      "pronos": "STRIPE_PRICE_ID_MX_PRONOS",
+      "month": "STRIPE_PRICE_ID_MX_COMBINES"
     },
     "stripeEnvKeyLegacyMonth": null,
     "stripePriceIds": {
-      "week": "price_1UHPKuCz0CerLuxwIFBrhhxf",
-      "month": "price_1UHPKtCz0CerLuxwQHegdC33",
-      "year": "price_1UHPKvCz0CerLuxwMfX8KdmC"
+      "pronos": "price_1UjgsJCz0CerLuxwF11Ig4BN",
+      "month": "price_1Ujgt9Cz0CerLuxwtQ4IeZbd"
     },
     "checkoutMarket": "mx",
     "checkoutOpen": [
-      "week",
-      "month",
-      "year"
+      "pronos",
+      "month"
     ],
     "checkoutOpen_readme": "Decision du proprietaire du 19/09/2026 : semaine, mois et annee payables (Price Stripe dans stripePriceIds ; CGV /mx/ du 19/09/2026). PRE-REQUIS : version du depot de create-checkout-session deployee (l'ancienne refuse ou facture mal un marche pays). Les CGV /mx/ promettent un aviso par email avant chaque cobro (anual J-30 et J-7, mensual J-7, semanal J-2 ; LFPC art. 76 Bis) : envoi a activer (Resend + taches planifiees) en meme temps que l'ouverture. Ajouter une duree ici UNIQUEMENT quand elle est payable en ligne, puis relancer node scripts/build-locales.js et node scripts/build-public.js.",
     "paidAdsEnabled": false,
@@ -307,18 +295,15 @@
         "interval": "month"
       },
       "pro": {
-        "week": {
-          "amount": 69
+        "pronos": {
+          "amount": 139
         },
         "month": {
           "amount": 199
-        },
-        "year": {
-          "amount": 1990
         }
       }
     },
-    "pricesSource": "Decision du proprietaire du 16/09/2026 : MX$69/semana, MX$199/mes (07_IAShark_Mexico_Launch_Kit), MX$1 990/ano. Ancienne offre a MX$299/mes abandonnee.",
+    "pricesSource": "Decision du proprietaire du 06/12/2026 : deux formules mensuelles, Pronos 139 et Pronos + Combines 199 (MXN), memes montants dans tous les pays, ni semaine, ni annee, ni essai. Nouveaux Price Stripe (Pronos : produit prod_VlDI9Nq1O5QTA1 ; Pronos + Combines : produit Pro existant) ; les anciens Price ne sont ni archives ni modifies : les abonnes deja souscrits gardent leur prix et tout leur acces.",
     "helpline": {
       "name": "Línea de la Vida (CONASAMA)",
       "phone": "800 911 2000",
@@ -344,17 +329,17 @@
       "za"
     ],
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_ZA_WEEK",
-      "month": "STRIPE_PRICE_ID_ZA_MONTH"
+      "pronos": "STRIPE_PRICE_ID_ZA_PRONOS",
+      "month": "STRIPE_PRICE_ID_ZA_COMBINES"
     },
     "stripeEnvKeyLegacyMonth": null,
     "stripePriceIds": {
-      "week": "price_1UHPKyCz0CerLuxwOHUtjn4i",
-      "month": "price_1UHPKxCz0CerLuxw9cieICvO"
+      "pronos": "price_1UjgsUCz0CerLuxwPcLGj8tJ",
+      "month": "price_1UjgtJCz0CerLuxwaOmTsy5f"
     },
     "checkoutMarket": "za",
     "checkoutOpen": [
-      "week",
+      "pronos",
       "month"
     ],
     "checkoutOpen_readme": "Decision du proprietaire du 19/09/2026 : semaine et mois payables (Price Stripe dans stripePriceIds ; CGV /za/ du 19/09/2026) ; aucun annuel (year null, CPA s14). PRE-REQUIS : version du depot de create-checkout-session deployee (l'ancienne refuse ou facture mal un marche pays). Ajouter une duree ici UNIQUEMENT quand elle est payable en ligne, puis relancer node scripts/build-locales.js et node scripts/build-public.js.",
@@ -368,16 +353,15 @@
         "interval": "month"
       },
       "pro": {
-        "week": {
-          "amount": 69
+        "pronos": {
+          "amount": 139
         },
         "month": {
           "amount": 199
-        },
-        "year": null
+        }
       }
     },
-    "pricesSource": "Decision du proprietaire du 16/09/2026 : R69/week, R199/month (08_IAShark_South_Africa_Launch_Kit). Ancienne offre a R299/mois abandonnee. Annuel (R1 999/an) NON OUVERT au lancement : contrat a duree determinee CPA s14 (legal/README.md point 18) -> year null, aucune option Annee affichee (ni prix, ni 'bientot disponible'), aucun secret STRIPE_PRICE_ID_ZA_YEAR lu. Pour l'ouvrir plus tard : prix ici + stripeEnvKeys.year + CGV ZA + notice s14.",
+    "pricesSource": "Decision du proprietaire du 06/12/2026 : deux formules mensuelles, Pronos 139 et Pronos + Combines 199 (ZAR), memes montants dans tous les pays, ni semaine, ni annee, ni essai. Nouveaux Price Stripe (Pronos : produit prod_VlDI9Nq1O5QTA1 ; Pronos + Combines : produit Pro existant) ; les anciens Price ne sont ni archives ni modifies : les abonnes deja souscrits gardent leur prix et tout leur acces.",
     "helpline": {
       "name": "National Responsible Gambling Programme (NRGP)",
       "phone": "0800 006 008",
@@ -405,17 +389,17 @@
     ],
     "dirs_readme": "Repertoire PREVU pour ce marche. Le marche effectivement servi par un repertoire est _dirs.<dir>.market (seule source) : 'fr' tant que _usdSwitch n'est pas applique. Pas de repertoire /us/ : /en/ reste la version anglaise internationale, les Etats-Unis y sont routes par pays (lib/lang-routing.js, bloc COUNTRY_DIRS), pas comme marche pays (/gb/ /za/ /mx/).",
     "stripeEnvKeys": {
-      "week": "STRIPE_PRICE_ID_US_WEEK",
-      "month": "STRIPE_PRICE_ID_US_MONTH"
+      "pronos": "STRIPE_PRICE_ID_US_PRONOS",
+      "month": "STRIPE_PRICE_ID_US_COMBINES"
     },
     "stripeEnvKeyLegacyMonth": null,
     "stripePriceIds": {
-      "week": "price_1UHvRtCz0CerLuxwTshGPr8P",
-      "month": "price_1UHPIGCz0CerLuxwjBlGekGk"
+      "pronos": "price_1UjgsBCz0CerLuxwWPP1DOme",
+      "month": "price_1UjgszCz0CerLuxwfTdevg3w"
     },
     "checkoutMarket": "us",
     "checkoutOpen": [
-      "week",
+      "pronos",
       "month"
     ],
     "checkoutOpen_readme": "Bascule _usdSwitch appliquee le 19/09/2026 (decision du proprietaire) : mensuel USD payable, Price Stripe dans stripePriceIds.month (a defaut du secret STRIPE_PRICE_ID_US_MONTH). Avant la bascule : AUCUNE duree payable (voir _usdSwitch_readme). POUR OUVRIR CE MARCHE (procedure suivie, pre-requis a verifier avant publication) : 1) creer le Price Stripe (19,99 USD par mois, tax inclusive) ; 2) poser les secrets Supabase (STRIPE_PRICE_ID_US_MONTH, voir stripeEnvKeys) ; 3) appliquer la migration 0030 puis deployer la version du depot de create-checkout-session, stripe-webhook et sync-subscription ; 4) lister ici les durees reellement payables ([\"month\"]) ET passer _dirs.en.market a \"us\" (les deux champs de _usdSwitch), puis relancer node scripts/build-locales.js et node scripts/build-public.js.",
@@ -429,16 +413,15 @@
         "interval": "month"
       },
       "pro": {
-        "week": {
-          "amount": 4.99
+        "pronos": {
+          "amount": 6.95
         },
         "month": {
-          "amount": 19.99
-        },
-        "year": null
+          "amount": 9.95
+        }
       }
     },
-    "pricesSource": "Decision du proprietaire du 19/09/2026 : 19,99 USD par mois, TTC (Price Stripe tax inclusive), pour la version /en/. 21/09/2026 : ajout de l'hebdomadaire a 4,99 USD (Price Stripe iashark_pro_us_week) comme porte d'entree - seul le mensuel etait propose, et un visiteur pour qui 19,99 USD est hors de portee n'avait aucune option (constat sur une inscription venue d'Egypte le 21/09). Annuel toujours null = non vendu (aucune option affichee, aucun secret STRIPE_PRICE_ID_US_YEAR lu).",
+    "pricesSource": "Decision du proprietaire du 06/12/2026 : deux formules mensuelles, Pronos 6.95 et Pronos + Combines 9.95 (USD), memes montants dans tous les pays, ni semaine, ni annee, ni essai. Nouveaux Price Stripe (Pronos : produit prod_VlDI9Nq1O5QTA1 ; Pronos + Combines : produit Pro existant) ; les anciens Price ne sont ni archives ni modifies : les abonnes deja souscrits gardent leur prix et tout leur acces.",
     "helpline": null,
     "helpline_readme": "null = aucune ressource propre au marche : /en/ affiche _helplines.international (surcharge _dirs.en.helpline), comme avant la bascule. Jamais de numero invente.",
     "compliance": {

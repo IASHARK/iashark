@@ -281,14 +281,15 @@ test("essai a blanc : nombres par campagne sans adresse ; details = adresses mas
   assert.ok(!JSON.stringify(body).includes(EMAIL) && !JSON.stringify(body).includes(USER));
 });
 
-test("langue du compte et essai Pro : repertoire de la langue, essai seulement si jamais abonne", async () => {
+test("langue du compte et essai Pro : repertoire de la langue, plus aucun essai annonce (06/12/2026)", async () => {
   const { handleRequest } = await loadSend();
   const routes = { [BREVO]: { status: 201, body: { messageId: "m" } } };
   let t = makeDeps({ env: BREVO_ENV, rows: [row({ language: "es", ever_subscribed: false })], routes });
   await handleRequest(post({}), t.deps);
   let p = JSON.parse(t.calls.find((c) => c.url === BREVO).init.body);
   assert.equal(p.subject, "Tu partido gratis: Barcelona – Racing Santander");
-  assert.ok(p.textContent.includes("Pro, con 7 días de prueba. Primer cobro:"), p.textContent);
+  // Plus d'essai gratuit depuis le 06/12/2026 : jamais annonce, quel que soit le compte.
+  assert.ok(!/días de prueba|Primer cobro/.test(p.textContent), p.textContent);
   assert.deepEqual(t.db.reserved[0].market, "es");
   t = makeDeps({ env: BREVO_ENV, rows: [row({ ever_subscribed: true })], routes });
   await handleRequest(post({}), t.deps);
@@ -298,6 +299,10 @@ test("langue du compte et essai Pro : repertoire de la langue, essai seulement s
   await handleRequest(post({}), t.deps);
   p = JSON.parse(t.calls.find((c) => c.url === BREVO).init.body);
   assert.ok(!p.textContent.includes("jours d'essai"), "TRIAL_DAYS=0 : essai coupe");
+  t = makeDeps({ env: Object.assign({}, BREVO_ENV, { TRIAL_DAYS: "7" }), rows: [row({ ever_subscribed: false })], routes });
+  await handleRequest(post({}), t.deps);
+  p = JSON.parse(t.calls.find((c) => c.url === BREVO).init.body);
+  assert.ok(!/jours d'essai|días de prueba|Primer cobro/.test(p.textContent), "TRIAL_DAYS=7 : ignore, plus d'essai");
 });
 
 test("identite : COMPANY_ADDRESS absente -> LIFECYCLE_SENDER_CONTACT (contact publie), jamais inventee", async () => {

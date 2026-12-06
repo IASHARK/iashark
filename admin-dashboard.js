@@ -150,6 +150,8 @@
   // dans supabase/migrations/0052_admin_diagnostics.sql (test de parite ;
   // 0019 avant le 19/10/2026 : YouTube, Snapchat, IA, Reddit, Telegram ajoutes).
   var SOURCE_RULES = [
+    ["lolly", "lolly"],
+    ["email", "^e-?mail$|brevo|sendinblue|newsletter|^mail\\."],
     ["whatsapp", "whatsapp|^wa\\.me$"],
     ["tiktok", "tiktok|musical\\.ly|bytedance|^tt$"],
     ["instagram", "instagram|^ig$"],
@@ -160,14 +162,15 @@
     ["ia", "chatgpt|openai|perplexity|gemini\\.google|copilot|claude\\.ai|^ia$"],
     ["google", "(^|\\.)google(\\.|$)|googlequicksearchbox"],
     ["bing", "(^|\\.)bing(\\.|$)"],
+    ["moteurs", "(^|\\.)(duckduckgo|yahoo|ecosia|yandex)(\\.|$)"],
     ["reddit", "reddit"],
-    ["telegram", "telegram|^t\\.me$"]
+    ["telegram", "telegram|^t\\.me$|^tg$"]
   ];
   var SOURCE_RES = SOURCE_RULES.map(function (r) { return [r[0], new RegExp(r[1])]; });
   var SOURCE_LABELS = {
     tiktok: "TikTok", instagram: "Instagram", facebook: "Facebook", google: "Google", bing: "Bing",
     x: "X / Twitter", whatsapp: "WhatsApp", youtube: "YouTube", snapchat: "Snapchat", ia: "ChatGPT et autres IA",
-    reddit: "Reddit", telegram: "Telegram", direct: "Direct", other: "Autres sites"
+    reddit: "Reddit", telegram: "Telegram", email: "E-mail", lolly: "Lolly Bet", moteurs: "Autres moteurs", direct: "Direct", other: "Autres sites"
   };
   function trimOrNull(v) {
     if (v === null || v === undefined) return null;

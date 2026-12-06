@@ -59,8 +59,8 @@
     "checkout-succes.html","404.html","landing.html",
     "mentions-legales.html","cgv.html","confidentialite.html","cookies.html","jeu-responsable.html",
     "methodologie.html",
-    // 06/12/2026 : Questions frequentes et Historique (track-record absent de gb, za, mx).
-    "faq.html","track-record.html",
+    // 06/12/2026 : Page Questions frequentes .
+    "faq.html",
     // 28/10/2026 : pages traduites oubliees ; depuis /gb/ ou /en/, leurs liens partaient
     // a la racine, redirigee vers /fr/ (un abonne anglophone a atterri sur /fr/partenaires.html).
     "combines.html","partenaires.html","partenaires-conditions.html","desinscription-email.html",

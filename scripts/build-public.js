@@ -142,7 +142,6 @@ if (CHECK_ONLY) {
     }
   }
   console.log("dist/ : " + files.size + " fichier(s) publics copies.");
-  refreshTrackRecord(OUT, files);
   noindexMatchJson(OUT, files);
   optimizeDist(OUT, files);
 }
@@ -152,21 +151,6 @@ if (CHECK_ONLY) {
 // data-home.json. Une regle PAR FICHIER, ajoutee a dist/_headers : la regle
 // large /match/* couvre aussi les pages HTML indexables, elle ne porte que le
 // cache. Netlify applique toutes les regles qui correspondent a une adresse.
-// Pages Historique (<dir>/track-record.html) : le decompte est recalcule a chaque mise en
-// ligne depuis preuves/bandeau.json (fichier public), pour ne jamais afficher un chiffre
-// perime. Rien n'est ecrit a la main (scripts/info-pages.js).
-function refreshTrackRecord(outDir, published) {
-  const pages = Array.from(published).filter(function (r) { return /^[a-z]{2}\/track-record\.html$/.test(r); });
-  if (!pages.length || !published.has("preuves/bandeau.json")) return;
-  const INFO = require("./info-pages.js");
-  const bandeau = JSON.parse(fs.readFileSync(path.join(ROOT, "preuves/bandeau.json"), "utf8"));
-  pages.forEach(function (r) {
-    const file = path.join(outDir, r);
-    const html = fs.readFileSync(file, "utf8");
-    fs.writeFileSync(file, INFO.refreshTrackHtml(html, r.slice(0, 2), bandeau));
-  });
-}
-
 function noindexMatchJson(outDir, published) {
   if (!published.has("_headers")) return;
   const jsons = Array.from(published).filter(function (r) { return /^match\/[^/]+\.json$/.test(r); }).sort();

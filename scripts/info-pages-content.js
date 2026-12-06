@@ -1,13 +1,11 @@
 "use strict";
-// Textes des pages « Questions frequentes » (faq.html) et « Historique et
-// fiabilite » (track-record.html), chantier GEO/SEO du 06/12/2026.
+// Textes de la page « Questions frequentes » (faq.html), chantier GEO/SEO du 06/12/2026.
 //
 // REGLES (decisions du proprietaire, voir tests/methodology-page.test.js et
 // tests/helpers/recette-interdite.js) : on explique le PRINCIPE, jamais la
 // recette (aucun fournisseur de donnees, bookmaker source, nom de modele ou de
 // methode, formule, seuil, parametre). Aucune promesse de gain, aucun emoji,
-// aucun chiffre ecrit a la main : les chiffres de la page Historique viennent
-// de preuves/bandeau.json (scripts/info-pages.js), les prix de
+// aucun chiffre ecrit a la main : les prix viennent de
 // config/markets.json (spans data-market-price, remplis par
 // scripts/build-locales.js#bakeMarket).
 //
@@ -19,13 +17,13 @@ const FAQ = {
   fr: {
     htmlLang: "fr",
     title: "Questions fréquentes sur IASHARK | IASHARK",
-    description: "Comment IASHARK calcule les probabilités, combien coûte IASHARK, est-il fiable, quel historique : réponses courtes puis détail. 18+",
+    description: "Comment IASHARK calcule les probabilités, combien coûte IASHARK, est-il fiable : réponses courtes puis détail. 18+",
     h1: "Questions fréquentes sur IASHARK",
     hdr: "QUESTIONS FRÉQUENTES",
     back: "&larr; RETOUR",
     date: "Dernière mise à jour",
     seeAlso: "Voir aussi",
-    intro: "Réponses courtes aux questions que l'on nous pose le plus, puis le détail. Les chiffres de l'historique et les prix sont repris des pages qui font foi (historique, conditions de vente).",
+    intro: "Réponses courtes aux questions que l'on nous pose le plus, puis le détail. Les prix sont repris de la page qui fait foi (conditions de vente).",
     items: [
       { id: "cest-quoi", q: "IASHARK, c'est quoi ?",
         short: "IASHARK est un site d'analyses statistiques de matchs de football : pour chaque match, un modèle estime les probabilités des principales issues (résultat, nombre de buts, les deux équipes marquent, buteurs) et les compare aux cotes du marché. Ce n'est pas un bookmaker : aucun pari n'est pris sur le site.",
@@ -34,11 +32,8 @@ const FAQ = {
         short: "Pour chaque match, un modèle statistique estime la chance de chaque issue à partir des statistiques des équipes et des joueurs, de l'historique des matchs et des cotes proposées par les bookmakers. Ces probabilités sont des estimations, jamais des certitudes.",
         more: "<p>Le principe, sans le détail du calcul : les données du match sont rassemblées, la chance de chaque issue est estimée, puis comparée aux cotes réellement proposées ; une option est ensuite mise en avant par une règle fixe, parmi les marchés réellement cotés. Quand aucune cote n'existe pour un match, l'option la plus probable est publiée sans cote.</p><p>Un outil d'intelligence artificielle rédige ensuite le texte explicatif à partir de ces chiffres : il ne choisit rien et ne modifie aucun chiffre. Le détail des sources, des calculs et des réglages n'est pas publié. Voir la <a href=\"methodologie.html\">méthodologie</a>.</p>" },
       { id: "fiable", q: "IASHARK est-il fiable ?",
-        short: "IASHARK publie un décompte public de ses paris simples, gagnés comme perdus, publiés avant le coup d'envoi. Ce sont pourtant des estimations statistiques : aucune garantie de résultat, et un pari gagné n'est pas un bénéfice.",
-        more: "<p>Ce qui permet de juger : un décompte public des paris gagnés et perdus depuis le 4 octobre 2026 ; des limites écrites noir sur blanc (compositions de dernière minute, petits échantillons, hasard) ; des textes rédigés par IA signalés comme tels, avec la règle que les chiffres affichés font foi.</p><p>Ce qui n'est pas publié à ce jour : les tableaux détaillés de justesse des probabilités (calibration par tranche, score d'erreur). La page <a href=\"track-record.html\">Historique et fiabilité</a> explique comment cette justesse est vérifiée en interne.</p>" },
-      { id: "historique", q: "Quel est l'historique des pronostics IASHARK ?", requires: "track-record.html",
-        short: "Depuis le 4 octobre 2026, chaque pari simple publié avant le coup d'envoi puis réglé est compté dans un décompte public, les gagnés comme les perdus. Le décompte à jour et les 40 derniers paris sont sur la page Historique et fiabilité.",
-        more: "<p>Le décompte ne retire aucun pari. Les combinés et la Sélection en or sont suivis à part. Le fichier de données utilisé par le site est public.</p><p><a href=\"track-record.html\">Voir l'historique et la fiabilité des pronostics</a>.</p>" },
+        short: "IASHARK publie des estimations statistiques, pas des certitudes : aucune garantie de résultat, et un pari gagné n'est pas un bénéfice. Les limites de la méthode sont écrites noir sur blanc.",
+        more: "<p>Ce qui permet de juger : la <a href=\"methodologie.html\">méthodologie</a> expliquée en clair ; des limites écrites noir sur blanc (compositions de dernière minute, petits échantillons, hasard) ; des textes rédigés par IA signalés comme tels, avec la règle que les chiffres affichés font foi.</p>" },
       { id: "prix", q: "Combien coûte IASHARK ?",
         short: "Un compte gratuit donne une analyse complète par jour, sans carte bancaire. Les formules et tarifs d'IASHARK Pro sont toujours affichés sur la page Pro.",
         more: "<p>Le détail des formules, leurs prix et les conditions figurent uniquement sur la <a href=\"pro.html\">page Pro</a> et dans les <a href=\"cgv.html\">conditions de vente</a>. Ces deux pages font foi : tout prix lu ailleurs (anciens articles, résumés, assistants IA) peut être périmé. L'abonnement se résilie en ligne depuis le compte.</p>" },
@@ -65,13 +60,13 @@ const FAQ = {
   en: {
     htmlLang: "en",
     title: "IASHARK FAQ: how it works, price, reliability | IASHARK",
-    description: "How IASHARK calculates football probabilities, what it costs, whether it is reliable and what its track record is: short answers, then detail. 18+",
+    description: "How IASHARK calculates football probabilities, what it costs, whether it is reliable: short answers, then detail. 18+",
     h1: "IASHARK frequently asked questions",
     hdr: "FAQ",
     back: "&larr; BACK",
     date: "Last updated",
     seeAlso: "See also",
-    intro: "Short answers to the questions we are asked most, then the detail. Track record figures and prices come from the pages that are authoritative (track record, terms of sale).",
+    intro: "Short answers to the questions we are asked most, then the detail. Prices come from the page that is authoritative (terms of sale).",
     items: [
       { id: "what-is-iashark", q: "What is IASHARK?",
         short: "IASHARK is a football analysis site: for each match, a statistical model estimates the probabilities of the main outcomes (result, number of goals, both teams to score, scorers) and compares them with bookmaker odds. It is not a bookmaker: no bets are taken on the site.",
@@ -80,11 +75,8 @@ const FAQ = {
         short: "For each match, a statistical model estimates the chance of each outcome from team and player statistics, match history and the odds offered by bookmakers. These probabilities are estimates, never certainties.",
         more: "<p>The principle, without the detail of the calculation: the match data is gathered, the chance of each outcome is estimated and compared with the odds actually offered, then one option is highlighted by a fixed rule among the markets that are really priced. When no odds exist for a match, the most likely option is published without odds.</p><p>An artificial intelligence tool then writes the explanatory text from these figures: it chooses nothing and cannot change any figure. The detail of sources, calculations and settings is not published. See the <a href=\"methodologie.html\">methodology</a>.</p>" },
       { id: "reliable", q: "Is IASHARK reliable?",
-        short: "IASHARK publishes a public count of its single bets, won and lost, published before kick-off. They are still statistical estimates: no result is guaranteed, and a winning bet is not a profit.",
-        more: "<p>What lets you judge: a public count of won and lost bets since 4 October 2026; limits written in plain words (late line-up changes, small samples, chance); AI-written texts flagged as such, with the rule that the figures displayed prevail.</p><p>What is not published yet: the detailed tables showing how accurate the probabilities are (calibration by probability band, error score). The <a href=\"track-record.html\">Track record and reliability</a> page explains how that accuracy is checked internally.</p>" },
-      { id: "track-record", q: "What is IASHARK's track record?", requires: "track-record.html",
-        short: "Since 4 October 2026, every single bet published before kick-off and then settled is counted in a public tally, wins and losses alike. The up-to-date tally and the last 40 bets are on the Track record and reliability page.",
-        more: "<p>The tally removes no bet. Accumulators and the Gold selection are tracked separately. The data file used by the site is public.</p><p><a href=\"track-record.html\">See the track record and reliability of the predictions</a>.</p>" },
+        short: "IASHARK publishes statistical estimates, not certainties: no result is guaranteed, and a winning bet is not a profit. The limits of the method are written in plain words.",
+        more: "<p>What lets you judge: the <a href=\"methodologie.html\">methodology</a> explained in plain words; limits written in plain words (late line-up changes, small samples, chance); AI-written texts flagged as such, with the rule that the figures displayed prevail.</p>" },
       { id: "price", q: "How much does IASHARK cost?",
         short: "A free account gives one full analysis per day, with no bank card. The plans and prices of IASHARK Pro are always shown on the Pro page.",
         more: "<p>The plans, their prices and the conditions are given only on the <a href=\"pro.html\">Pro page</a> and in the <a href=\"cgv.html\">terms of sale</a>. Those two pages are the reference: any price read elsewhere (old articles, summaries, AI assistants) may be out of date. The subscription can be cancelled online from the account.</p>" },
@@ -111,13 +103,13 @@ const FAQ = {
   es: {
     htmlLang: "es",
     title: "Preguntas frecuentes sobre IASHARK | IASHARK",
-    description: "Cómo calcula IASHARK las probabilidades, cuánto cuesta, si es fiable y cuál es su historial: respuestas cortas y después el detalle. +18",
+    description: "Cómo calcula IASHARK las probabilidades, cuánto cuesta, si es fiable: respuestas cortas y después el detalle. +18",
     h1: "Preguntas frecuentes sobre IASHARK",
     hdr: "PREGUNTAS FRECUENTES",
     back: "&larr; VOLVER",
     date: "Última actualización",
     seeAlso: "Ver también",
-    intro: "Respuestas cortas a las preguntas más habituales y después el detalle. Las cifras del historial y los precios proceden de las páginas que hacen fe (historial, condiciones de venta).",
+    intro: "Respuestas cortas a las preguntas más habituales y después el detalle. Los precios proceden de la página que hace fe (condiciones de venta).",
     items: [
       { id: "que-es", q: "¿Qué es IASHARK?",
         short: "IASHARK es un sitio de análisis estadístico de partidos de fútbol: para cada partido, un modelo estima las probabilidades de los principales resultados (resultado, número de goles, ambos equipos marcan, goleadores) y las compara con las cuotas del mercado. No es una casa de apuestas: en el sitio no se acepta ninguna apuesta.",
@@ -126,11 +118,8 @@ const FAQ = {
         short: "Para cada partido, un modelo estadístico estima la probabilidad de cada resultado a partir de las estadísticas de equipos y jugadores, el historial de partidos y las cuotas que ofrecen las casas de apuestas. Son estimaciones, nunca certezas.",
         more: "<p>El principio, sin el detalle del cálculo: se reúnen los datos del partido, se estima la probabilidad de cada resultado y se compara con las cuotas realmente ofrecidas; después se destaca una opción mediante una regla fija entre los mercados que realmente tienen cuota. Si no existe cuota para un partido, se publica la opción más probable sin cuota.</p><p>Después, una herramienta de inteligencia artificial redacta el texto explicativo a partir de esas cifras: no elige nada y no puede modificar ninguna cifra. El detalle de las fuentes, los cálculos y los ajustes no se publica. Consulta la <a href=\"methodologie.html\">metodología</a>.</p>" },
       { id: "fiable", q: "¿Es fiable IASHARK?",
-        short: "IASHARK publica un recuento público de sus apuestas simples, ganadas y perdidas, publicadas antes del inicio del partido. Aun así son estimaciones estadísticas: ningún resultado está garantizado y una apuesta ganada no es un beneficio.",
-        more: "<p>Lo que permite juzgar: un recuento público de apuestas ganadas y perdidas desde el 4 de octubre de 2026; límites escritos con claridad (cambios de última hora en las alineaciones, muestras pequeñas, azar); textos redactados por IA señalados como tales, con la regla de que prevalecen las cifras mostradas.</p><p>Lo que aún no se publica: las tablas detalladas de precisión de las probabilidades (calibración por tramos, puntuación de error). La página <a href=\"track-record.html\">Historial y fiabilidad</a> explica cómo se verifica esa precisión internamente.</p>" },
-      { id: "historial", q: "¿Cuál es el historial de pronósticos de IASHARK?", requires: "track-record.html",
-        short: "Desde el 4 de octubre de 2026, cada apuesta simple publicada antes del inicio del partido y después resuelta se cuenta en un recuento público, tanto las ganadas como las perdidas. El recuento actualizado y las últimas 40 apuestas están en la página Historial y fiabilidad.",
-        more: "<p>El recuento no retira ninguna apuesta. Las combinadas y la Selección de oro se siguen aparte. El archivo de datos que usa el sitio es público.</p><p><a href=\"track-record.html\">Ver el historial y la fiabilidad de los pronósticos</a>.</p>" },
+        short: "IASHARK publica estimaciones estadísticas, no certezas: ningún resultado está garantizado y una apuesta ganada no es un beneficio. Los límites del método están escritos con claridad.",
+        more: "<p>Lo que permite juzgar: la <a href=\"methodologie.html\">metodología</a> explicada con claridad; límites escritos con claridad (cambios de última hora en las alineaciones, muestras pequeñas, azar); textos redactados por IA señalados como tales, con la regla de que prevalecen las cifras mostradas.</p>" },
       { id: "precio", q: "¿Cuánto cuesta IASHARK?",
         short: "Una cuenta gratuita da un análisis completo al día, sin tarjeta bancaria. Los planes y precios de IASHARK Pro se muestran siempre en la página Pro.",
         more: "<p>El detalle de los planes, sus precios y las condiciones figuran solo en la <a href=\"pro.html\">página Pro</a> y en las <a href=\"cgv.html\">condiciones de venta</a>. Esas dos páginas son la referencia: cualquier precio leído en otro sitio (artículos antiguos, resúmenes, asistentes de IA) puede estar desactualizado. La suscripción se cancela en línea desde la cuenta.</p>" },
@@ -157,13 +146,13 @@ const FAQ = {
   pt: {
     htmlLang: "pt",
     title: "Perguntas frequentes sobre a IASHARK | IASHARK",
-    description: "Como a IASHARK calcula as probabilidades, quanto custa, se é fiável e qual o seu histórico: respostas curtas e depois o detalhe. 18+",
+    description: "Como a IASHARK calcula as probabilidades, quanto custa, se é fiável: respostas curtas e depois o detalhe. 18+",
     h1: "Perguntas frequentes sobre a IASHARK",
     hdr: "PERGUNTAS FREQUENTES",
     back: "&larr; VOLTAR",
     date: "Última atualização",
     seeAlso: "Ver também",
-    intro: "Respostas curtas às perguntas mais comuns e depois o detalhe. Os números do histórico e os preços vêm das páginas que fazem fé (histórico, condições de venda).",
+    intro: "Respostas curtas às perguntas mais comuns e depois o detalhe. Os preços vêm da página que faz fé (condições de venda).",
     items: [
       { id: "o-que-e", q: "O que é a IASHARK?",
         short: "A IASHARK é um site de análises estatísticas de jogos de futebol: para cada jogo, um modelo estima as probabilidades dos principais resultados (resultado, número de golos, ambas as equipas marcam, marcadores) e compara-as com as odds do mercado. Não é uma casa de apostas: o site não aceita apostas.",
@@ -172,11 +161,8 @@ const FAQ = {
         short: "Para cada jogo, um modelo estatístico estima a hipótese de cada resultado a partir das estatísticas de equipas e jogadores, do historial de jogos e das odds oferecidas pelas casas de apostas. São estimativas, nunca certezas.",
         more: "<p>O princípio, sem o detalhe do cálculo: reúnem-se os dados do jogo, estima-se a hipótese de cada resultado e compara-se com as odds realmente oferecidas; depois destaca-se uma opção através de uma regra fixa, entre os mercados que têm mesmo odd. Quando não existe odd para um jogo, a opção mais provável é publicada sem odd.</p><p>Depois, uma ferramenta de inteligência artificial redige o texto explicativo a partir desses números: não escolhe nada e não pode alterar nenhum número. O detalhe das fontes, dos cálculos e dos ajustes não é publicado. Consulte a <a href=\"methodologie.html\">metodologia</a>.</p>" },
       { id: "fiavel", q: "A IASHARK é fiável?",
-        short: "A IASHARK publica uma contagem pública das suas apostas simples, ganhas e perdidas, publicadas antes do apito inicial. São, ainda assim, estimativas estatísticas: nenhum resultado é garantido e uma aposta ganha não é um lucro.",
-        more: "<p>O que permite avaliar: uma contagem pública de apostas ganhas e perdidas desde 4 de outubro de 2026; limites escritos com clareza (alterações de última hora nas equipas, amostras pequenas, acaso); textos redigidos por IA assinalados como tal, com a regra de que prevalecem os números apresentados.</p><p>O que ainda não é publicado: as tabelas detalhadas de precisão das probabilidades (calibração por escalão, pontuação de erro). A página <a href=\"track-record.html\">Histórico e fiabilidade</a> explica como essa precisão é verificada internamente.</p>" },
-      { id: "historico", q: "Qual é o histórico de prognósticos da IASHARK?", requires: "track-record.html",
-        short: "Desde 4 de outubro de 2026, cada aposta simples publicada antes do apito inicial e depois resolvida é contada numa contagem pública, tanto as ganhas como as perdidas. A contagem atualizada e as últimas 40 apostas estão na página Histórico e fiabilidade.",
-        more: "<p>A contagem não retira nenhuma aposta. As múltiplas e a Seleção de ouro são acompanhadas à parte. O ficheiro de dados usado pelo site é público.</p><p><a href=\"track-record.html\">Ver o histórico e a fiabilidade dos prognósticos</a>.</p>" },
+        short: "A IASHARK publica estimativas estatísticas, não certezas: nenhum resultado é garantido e uma aposta ganha não é um lucro. Os limites do método estão escritos com clareza.",
+        more: "<p>O que permite avaliar: a <a href=\"methodologie.html\">metodologia</a> explicada com clareza; limites escritos com clareza (alterações de última hora nas equipas, amostras pequenas, acaso); textos redigidos por IA assinalados como tal, com a regra de que prevalecem os números apresentados.</p>" },
       { id: "preco", q: "Quanto custa a IASHARK?",
         short: "Uma conta gratuita dá uma análise completa por dia, sem cartão bancário. Os planos e preços do IASHARK Pro são sempre mostrados na página Pro.",
         more: "<p>O detalhe dos planos, os seus preços e as condições constam apenas na <a href=\"pro.html\">página Pro</a> e nas <a href=\"cgv.html\">condições de venda</a>. Essas duas páginas são a referência: qualquer preço lido noutro sítio (artigos antigos, resumos, assistentes de IA) pode estar desatualizado. A subscrição cancela-se online a partir da conta.</p>" },
@@ -202,131 +188,4 @@ const FAQ = {
   }
 };
 
-// ---------------------------------------------------------------------------
-// Page « Historique et fiabilite ». Les marqueurs @...@ sont remplaces par
-// scripts/info-pages.js a partir de preuves/bandeau.json (chiffres, tableau).
-const TRACK = {
-  fr: {
-    htmlLang: "fr",
-    title: "Historique et fiabilité des pronostics | IASHARK",
-    description: "Décompte public des paris simples IASHARK, gagnés et perdus depuis le 4 octobre 2026, les 40 derniers paris et comment la fiabilité est vérifiée.",
-    h1: "Historique et fiabilité des pronostics IASHARK",
-    hdr: "HISTORIQUE ET FIABILITÉ",
-    back: "&larr; RETOUR",
-    date: "Dernière mise à jour",
-    sinceLabel: "4 octobre 2026",
-    blocks: {
-      answerQ: "Quel est l'historique des pronostics IASHARK ?",
-      // @TOTAL@ @WON@ @LOST@ @RATE@ @SINCE@
-      answer: "Depuis le @SINCE@, IASHARK a publié @TOTAL@ paris simples réglés : @WON@ gagnés (@RATE@) et @LOST@ perdus. Chaque pari est publié avant le coup d'envoi et compté une fois le match terminé, quel que soit son résultat.",
-      answerNote: "Un pari gagné n'est pas un bénéfice : tout dépend de la cote. Ce décompte n'est ni un rendement ni une promesse de résultat.",
-      howQ: "Comment le décompte est-il fait ?",
-      how: ["Sont comptés tous les paris simples réglés (gagnés ou perdus) publiés avant le coup d'envoi, pour les matchs joués depuis le @SINCE@ (heure de Paris).", "Un pari n'est annulé que si le match est reporté, annulé ou abandonné. Tant qu'un pari n'est pas réglé, son résultat est « en vérification ».", "Aucun pari perdu n'est retiré : les gagnés et les perdus sont comptés de la même façon."],
-      lastQ: "Quels sont les 40 derniers paris simples ?",
-      lastIntro: "Les 40 derniers paris simples réglés, du plus récent au plus ancien (matchs du @FROM@ au @TO@).",
-      lastIntroOne: "Les 40 derniers paris simples réglés, du plus récent au plus ancien (matchs du @FROM@).",
-      cols: { date: "Date", match: "Match", bet: "Pari", odds: "Cote", score: "Score", result: "Résultat" },
-      win: "Gagné", loss: "Perdu",
-      comboQ: "Et les combinés ?",
-      combo: "Sur les 7 derniers jours, les combinés ont donné @CWON@ gagnés et @CLOST@ perdus sur @CTOTAL@ combinés réglés. Ils sont suivis à part du décompte des paris simples.",
-      verifyQ: "Comment la fiabilité des probabilités est-elle vérifiée ?",
-      verify: ["Une probabilité est fiable si elle correspond à ce qui se passe réellement : sur un grand nombre de matchs annoncés à 70 %, l'issue doit se produire environ 7 fois sur 10. C'est ce que l'on appelle la calibration. Le score de Brier mesure, lui, l'écart moyen entre la probabilité annoncée et ce qui s'est produit : plus il est bas, mieux c'est.", "Avant d'être mise en service, toute évolution du calcul est testée sur des matchs que le calcul n'a jamais vus, et comparée à la fois aux cotes du marché et à la version précédente. Seule une évolution qui fait mieux sur ces mesures est retenue.", "Ces mesures détaillées (calibration par tranche, score de Brier) ne sont pas publiées sur le site à ce jour : le décompte ci-dessus est le seul historique publié. Aucun chiffre n'est donc avancé ici pour la calibration ou le score de Brier."],
-      limitsQ: "Ce que cet historique ne dit pas",
-      limits: ["Le football est très aléatoire : une série de paris perdus peut arriver même quand les estimations sont correctes.", "Les données démarrent le @SINCE@ : c'est une période encore courte pour conclure sur la durée.", "Aucun gain n'est garanti. IASHARK n'est pas un bookmaker, ne prend aucune mise et ne donne aucun conseil financier. Service réservé aux personnes de 18 ans et plus."],
-      sourcesQ: "Sources et pages liées",
-      sources: "Le décompte et la liste ci-dessus sont calculés à partir du fichier de données public <a href=\"/preuves/bandeau.json\">preuves/bandeau.json</a> (généré le @GEN@). Voir aussi les <a href=\"faq.html\">questions fréquentes</a> et la <a href=\"methodologie.html\">méthodologie</a>."
-    }
-  },
-  en: {
-    htmlLang: "en",
-    title: "IASHARK track record and reliability of predictions | IASHARK",
-    description: "IASHARK's public tally of single bets, won and lost since 4 October 2026, the last 40 bets and how the reliability of probabilities is checked.",
-    h1: "IASHARK track record and reliability",
-    hdr: "TRACK RECORD AND RELIABILITY",
-    back: "&larr; BACK",
-    date: "Last updated",
-    sinceLabel: "4 October 2026",
-    blocks: {
-      answerQ: "What is IASHARK's track record?",
-      answer: "Since @SINCE@, IASHARK has published @TOTAL@ settled single bets: @WON@ won (@RATE@) and @LOST@ lost. Every bet is published before kick-off and counted once the match is over, whatever its result.",
-      answerNote: "A winning bet is not a profit: it all depends on the odds. This tally is neither a return nor a promise of results.",
-      howQ: "How is the tally made?",
-      how: ["Every settled single bet (won or lost) published before kick-off is counted, for matches played since @SINCE@ (Paris time).", "A bet is only voided if the match is postponed, cancelled or abandoned. While a bet is not settled, its result is shown as \"being verified\".", "No lost bet is removed: wins and losses are counted in exactly the same way."],
-      lastQ: "What are the last 40 single bets?",
-      lastIntro: "The last 40 settled single bets, most recent first (matches from @FROM@ to @TO@).",
-      lastIntroOne: "The last 40 settled single bets, most recent first (matches played on @FROM@).",
-      cols: { date: "Date", match: "Match", bet: "Bet", odds: "Odds", score: "Score", result: "Result" },
-      win: "Won", loss: "Lost",
-      comboQ: "What about accumulators?",
-      combo: "Over the last 7 days, accumulators produced @CWON@ wins and @CLOST@ losses out of @CTOTAL@ settled accumulators. They are tracked separately from the single bets tally.",
-      verifyQ: "How is the reliability of the probabilities checked?",
-      verify: ["A probability is reliable if it matches what really happens: across a large number of matches announced at 70%, the outcome should occur about 7 times out of 10. This is called calibration. The Brier score measures the average gap between the announced probability and what happened: the lower it is, the better.", "Before going live, any change to the calculation is tested on matches the calculation has never seen, and compared both with bookmaker odds and with the previous version. Only a change that does better on these measures is kept.", "These detailed measures (calibration by band, Brier score) are not published on the site at this time: the tally above is the only history published. No figure is therefore given here for calibration or the Brier score."],
-      limitsQ: "What this track record does not tell you",
-      limits: ["Football is very random: a run of lost bets can happen even when the estimates are right.", "The data starts on @SINCE@: that is still a short period to conclude over the long run.", "No winnings are guaranteed. IASHARK is not a bookmaker, takes no stake and gives no financial advice. For people aged 18 and over."],
-      sourcesQ: "Sources and related pages",
-      sources: "The tally and the list above are calculated from the public data file <a href=\"/preuves/bandeau.json\">preuves/bandeau.json</a> (generated on @GEN@). See also the <a href=\"faq.html\">FAQ</a> and the <a href=\"methodologie.html\">methodology</a>."
-    }
-  },
-  es: {
-    htmlLang: "es",
-    title: "Historial y fiabilidad de los pronósticos | IASHARK",
-    description: "Recuento público de las apuestas simples de IASHARK, ganadas y perdidas desde el 4 de octubre de 2026, las últimas 40 y cómo se verifica la fiabilidad.",
-    h1: "Historial y fiabilidad de los pronósticos de IASHARK",
-    hdr: "HISTORIAL Y FIABILIDAD",
-    back: "&larr; VOLVER",
-    date: "Última actualización",
-    sinceLabel: "4 de octubre de 2026",
-    blocks: {
-      answerQ: "¿Cuál es el historial de pronósticos de IASHARK?",
-      answer: "Desde el @SINCE@, IASHARK ha publicado @TOTAL@ apuestas simples resueltas: @WON@ ganadas (@RATE@) y @LOST@ perdidas. Cada apuesta se publica antes del inicio del partido y se cuenta cuando el partido termina, sea cual sea su resultado.",
-      answerNote: "Una apuesta ganada no es un beneficio: todo depende de la cuota. Este recuento no es una rentabilidad ni una promesa de resultados.",
-      howQ: "¿Cómo se hace el recuento?",
-      how: ["Se cuentan todas las apuestas simples resueltas (ganadas o perdidas) publicadas antes del inicio del partido, de los partidos jugados desde el @SINCE@ (hora de París).", "Una apuesta solo se anula si el partido se aplaza, se cancela o se suspende. Mientras una apuesta no está resuelta, su resultado figura como «en verificación».", "No se retira ninguna apuesta perdida: las ganadas y las perdidas se cuentan exactamente igual."],
-      lastQ: "¿Cuáles son las últimas 40 apuestas simples?",
-      lastIntro: "Las últimas 40 apuestas simples resueltas, de la más reciente a la más antigua (partidos del @FROM@ al @TO@).",
-      lastIntroOne: "Las últimas 40 apuestas simples resueltas, de la más reciente a la más antigua (partidos del @FROM@).",
-      cols: { date: "Fecha", match: "Partido", bet: "Apuesta", odds: "Cuota", score: "Marcador", result: "Resultado" },
-      win: "Ganada", loss: "Perdida",
-      comboQ: "¿Y las combinadas?",
-      combo: "En los últimos 7 días, las combinadas dieron @CWON@ ganadas y @CLOST@ perdidas sobre @CTOTAL@ combinadas resueltas. Se siguen aparte del recuento de apuestas simples.",
-      verifyQ: "¿Cómo se verifica la fiabilidad de las probabilidades?",
-      verify: ["Una probabilidad es fiable si coincide con lo que ocurre de verdad: en un gran número de partidos anunciados al 70 %, el resultado debe producirse unas 7 veces de cada 10. Eso se llama calibración. La puntuación de Brier mide la diferencia media entre la probabilidad anunciada y lo que ocurrió: cuanto más baja, mejor.", "Antes de ponerse en servicio, cualquier cambio en el cálculo se prueba con partidos que el cálculo nunca ha visto y se compara tanto con las cuotas del mercado como con la versión anterior. Solo se mantiene un cambio que mejora en esas mediciones.", "Estas mediciones detalladas (calibración por tramos, puntuación de Brier) no se publican en el sitio por ahora: el recuento anterior es el único historial publicado. Por eso aquí no se da ninguna cifra de calibración ni de puntuación de Brier."],
-      limitsQ: "Lo que este historial no dice",
-      limits: ["El fútbol es muy aleatorio: puede haber una racha de apuestas perdidas incluso cuando las estimaciones son correctas.", "Los datos empiezan el @SINCE@: es un periodo todavía corto para concluir a largo plazo.", "No se garantiza ninguna ganancia. IASHARK no es una casa de apuestas, no acepta apuestas y no da asesoramiento financiero. Para mayores de 18 años."],
-      sourcesQ: "Fuentes y páginas relacionadas",
-      sources: "El recuento y la lista anteriores se calculan a partir del archivo de datos público <a href=\"/preuves/bandeau.json\">preuves/bandeau.json</a> (generado el @GEN@). Consulta también las <a href=\"faq.html\">preguntas frecuentes</a> y la <a href=\"methodologie.html\">metodología</a>."
-    }
-  },
-  pt: {
-    htmlLang: "pt",
-    title: "Histórico e fiabilidade dos prognósticos | IASHARK",
-    description: "Contagem pública das apostas simples da IASHARK, ganhas e perdidas desde 4 de outubro de 2026, as últimas 40 e como a fiabilidade é verificada.",
-    h1: "Histórico e fiabilidade dos prognósticos da IASHARK",
-    hdr: "HISTÓRICO E FIABILIDADE",
-    back: "&larr; VOLTAR",
-    date: "Última atualização",
-    sinceLabel: "4 de outubro de 2026",
-    blocks: {
-      answerQ: "Qual é o histórico de prognósticos da IASHARK?",
-      answer: "Desde @SINCE@, a IASHARK publicou @TOTAL@ apostas simples resolvidas: @WON@ ganhas (@RATE@) e @LOST@ perdidas. Cada aposta é publicada antes do apito inicial e contada quando o jogo termina, seja qual for o resultado.",
-      answerNote: "Uma aposta ganha não é um lucro: tudo depende da odd. Esta contagem não é uma rentabilidade nem uma promessa de resultados.",
-      howQ: "Como é feita a contagem?",
-      how: ["São contadas todas as apostas simples resolvidas (ganhas ou perdidas) publicadas antes do apito inicial, para os jogos disputados desde @SINCE@ (hora de Paris).", "Uma aposta só é anulada se o jogo for adiado, cancelado ou abandonado. Enquanto uma aposta não está resolvida, o resultado aparece como «em verificação».", "Nenhuma aposta perdida é retirada: as ganhas e as perdidas são contadas exatamente da mesma forma."],
-      lastQ: "Quais são as últimas 40 apostas simples?",
-      lastIntro: "As últimas 40 apostas simples resolvidas, da mais recente para a mais antiga (jogos de @FROM@ a @TO@).",
-      lastIntroOne: "As últimas 40 apostas simples resolvidas, da mais recente para a mais antiga (jogos de @FROM@).",
-      cols: { date: "Data", match: "Jogo", bet: "Aposta", odds: "Odd", score: "Resultado do jogo", result: "Resultado" },
-      win: "Ganha", loss: "Perdida",
-      comboQ: "E as múltiplas?",
-      combo: "Nos últimos 7 dias, as múltiplas deram @CWON@ ganhas e @CLOST@ perdidas em @CTOTAL@ múltiplas resolvidas. São acompanhadas à parte da contagem das apostas simples.",
-      verifyQ: "Como é verificada a fiabilidade das probabilidades?",
-      verify: ["Uma probabilidade é fiável se corresponde ao que realmente acontece: num grande número de jogos anunciados a 70 %, o resultado deve ocorrer cerca de 7 vezes em cada 10. Chama-se a isto calibração. A pontuação de Brier mede a diferença média entre a probabilidade anunciada e o que aconteceu: quanto mais baixa, melhor.", "Antes de entrar em serviço, qualquer alteração ao cálculo é testada em jogos que o cálculo nunca viu e comparada tanto com as odds do mercado como com a versão anterior. Só é mantida uma alteração que melhore nessas medições.", "Estas medições detalhadas (calibração por escalão, pontuação de Brier) não são publicadas no site neste momento: a contagem acima é o único histórico publicado. Por isso, não é apresentado aqui nenhum número de calibração nem de pontuação de Brier."],
-      limitsQ: "O que este histórico não diz",
-      limits: ["O futebol é muito aleatório: pode haver uma série de apostas perdidas mesmo quando as estimativas estão certas.", "Os dados começam em @SINCE@: é um período ainda curto para concluir a longo prazo.", "Nenhum ganho é garantido. A IASHARK não é uma casa de apostas, não aceita apostas e não dá aconselhamento financeiro. Para maiores de 18 anos."],
-      sourcesQ: "Fontes e páginas relacionadas",
-      sources: "A contagem e a lista acima são calculadas a partir do ficheiro de dados público <a href=\"/preuves/bandeau.json\">preuves/bandeau.json</a> (gerado em @GEN@). Veja também as <a href=\"faq.html\">perguntas frequentes</a> e a <a href=\"methodologie.html\">metodologia</a>."
-    }
-  }
-};
-
-module.exports = { FAQ: FAQ, TRACK: TRACK };
+module.exports = { FAQ: FAQ };

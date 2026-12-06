@@ -683,7 +683,7 @@ function renderLeagueHub(key, dir, matches, opts) {
   }).join("");
   var legal = B().LEGAL_FILE_LIST.filter(function (f) { return fs.existsSync(path.join(C.ROOT, "legal", dir, f)); }).map(function (f) {
     var labelKey = { "mentions-legales.html": "footer.mentions_legales", "cgv.html": "footer.cgv", "confidentialite.html": "footer.confidentialite", "cookies.html": "footer.cookies", "jeu-responsable.html": "footer.responsible_gambling", "methodologie.html": "footer.methodology" }[f];
-    var label = labelKey ? C.get(dict, labelKey) : (({ "faq.html": "faq", "track-record.html": "track_record" })[f] ? C.seoConf(dir).nav[({ "faq.html": "faq", "track-record.html": "track_record" })[f]] : null);
+    var label = labelKey ? C.get(dict, labelKey) : (({ "faq.html": "faq" })[f] ? C.seoConf(dir).nav[({ "faq.html": "faq" })[f]] : null);
     return '<a href="/' + dir + "/" + f + '">' + esc(typeof label === "string" ? label : f) + "</a>";
   }).join(" · ");
   var helpHtml = help ? "<p>" + esc(L.help) + ' <a href="' + esc(help.url) + '" rel="noopener" data-market-helpline="name">' + esc(help.name) + "</a>" + (help.phone ? ' · <span data-market-helpline="phone">' + esc(help.phone) + "</span>" : "") + "</p>" : "";

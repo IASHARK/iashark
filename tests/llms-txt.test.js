@@ -61,7 +61,10 @@ test("llms.txt : limites reprises mot pour mot de la page Methodologie validee",
   assert.match(txt, /Les textes rédigés par IA ne sont pas relus un par un avant publication/);
   // 23/10/2026 : seul le resultat de la veille est rappele (lib/preuve-hier.js), sans historique ni
   // chiffre de rentabilite (le mot reste interdit dans llms.txt, voir le test « aucune promesse »).
-  assert.ok(txt.includes("Seul le résultat de la veille est rappelé sur le site, gagné ou perdu."), "llms.txt : rappel de la veille absent");
+  // 06/12/2026 : le decompte des paris simples (preuves/bandeau.json) est public et detaille dans la page
+  // Historique et fiabilite ; la phrase « seul le resultat de la veille » n'etait plus vraie.
+  assert.ok(txt.includes("Le décompte des paris simples réglés est public : gagnés comme perdus."), "llms.txt : decompte public absent");
+  assert.doesNotMatch(txt, /Seul le résultat de la veille/, "ancienne phrase de la veille revenue");
   // Faux depuis le 04/10/2026 : les buteurs absents de la composition officielle sont retires.
   assert.doesNotMatch(txt + methodo, /n'est pas pris en compte/, "phrase « composition inattendue non prise en compte » revenue");
   // Le plan du site ne liste que les pages a indexer, pas « toutes les pages publiques ».

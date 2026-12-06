@@ -247,17 +247,17 @@ test("ce que la page affirme est vrai dans le code (sans en publier les valeurs)
 // systematique). Veille : « Le site ne publie aucun historique » (sans le mot interdit par le test exactitude).
 const PRUDENT = {
   fr: ["Exception : le jour du match, les buteurs proposés peuvent être revus pour certains matchs : un joueur annoncé absent, ou absent de la composition officielle si elle est connue à temps, en est alors retiré.",
-    "Le site ne publie aucun historique de résultats ni aucun chiffre de rentabilité, et ne promet aucun gain. Seul le résultat de la veille y est rappelé, gagné ou perdu."],
+    "Le site ne publie aucun chiffre de rentabilité et ne promet aucun gain. Le décompte des paris simples, publiés avant le coup d'envoi puis réglés, est public : gagnés comme perdus."],
   en: ["Exception: on matchday, the suggested scorers may be reviewed for some matches: a player announced as absent, or absent from the official line-up if it is known in time, is then removed from them.",
-    "The site publishes no results history and no profitability figures, and promises no winnings. Only the previous day's result is mentioned there, won or lost."],
+    "The site publishes no profitability figures and promises no winnings. The count of single bets, published before kick-off and then settled, is public: won and lost alike."],
   es: ["Excepción: el día del partido, los goleadores propuestos pueden revisarse en algunos partidos: un jugador anunciado como ausente, o ausente de la alineación oficial si esta se conoce a tiempo, se retira entonces de ellos.",
-    "El sitio no publica ningún historial de resultados ni ninguna cifra de rentabilidad, y no promete ninguna ganancia. Solo se recuerda en él el resultado del día anterior, ganado o perdido."],
+    "El sitio no publica ninguna cifra de rentabilidad y no promete ninguna ganancia. El recuento de las apuestas simples, publicadas antes del inicio y luego resueltas, es público: ganadas y perdidas por igual."],
   de: ["Ausnahme: Am Spieltag können die vorgeschlagenen Torschützen bei einigen Spielen überprüft werden: Ein als fehlend gemeldeter Spieler oder ein Spieler, der in der offiziellen Aufstellung fehlt, sofern diese rechtzeitig bekannt ist, wird dann daraus entfernt.",
-    "Die Website veröffentlicht weder eine Ergebnishistorie noch Rentabilitätszahlen und verspricht keine Gewinne. Nur das Ergebnis des Vortags wird dort genannt, ob gewonnen oder verloren."],
+    "Die Website veröffentlicht keine Rentabilitätszahlen und verspricht keine Gewinne. Die Zählung der Einzelwetten, die vor Anpfiff veröffentlicht und danach abgerechnet wurden, ist öffentlich: gewonnen wie verloren."],
   it: ["Eccezione: il giorno della partita, i marcatori proposti possono essere rivisti per alcune partite: un giocatore annunciato assente, o assente dalla formazione ufficiale se è nota in tempo, ne viene allora tolto.",
-    "Il sito non pubblica alcuno storico dei risultati né alcun dato di redditività, e non promette alcuna vincita. Vi viene ricordato solo il risultato del giorno prima, vinto o perso."],
+    "Il sito non pubblica alcun dato di redditività e non promette alcuna vincita. Il conteggio delle singole giocate, pubblicate prima del fischio d'inizio e poi chiuse, è pubblico: vinte come perse."],
   pt: ["Exceção: no dia do jogo, os marcadores propostos podem ser revistos em alguns jogos: um jogador anunciado como ausente, ou ausente do onze oficial se este for conhecido a tempo, é então retirado.",
-    "O site não publica qualquer histórico de resultados nem qualquer número de rentabilidade, e não promete qualquer ganho. Apenas o resultado da véspera é aí recordado, ganho ou perdido."],
+    "O site não publica qualquer número de rentabilidade e não promete qualquer ganho. A contagem das apostas simples, publicadas antes do início e depois resolvidas, é pública: ganhas e perdidas por igual."],
 };
 const PRUDENT_FAMILY = { fr: "fr", en: "en", gb: "en", za: "en", es: "es", mx: "es", de: "de", it: "it", pt: "pt" };
 

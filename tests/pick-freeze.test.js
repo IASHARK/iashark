@@ -177,6 +177,8 @@ test("analyse deja publiee : samedi l'abonne voit EXACTEMENT le pari, la probabi
   assert.equal(m.pick_frozen_at, fri.match.pick_frozen_at, "horodatage de premiere publication conserve");
   assert.equal(m.pick_frozen_at, new Date(RUN - 24 * H).toISOString());
   assert.equal(m.no_signal, false);
+  // 06/12 : un pari fige garde has_signal (sinon l accueil affiche « aucun signal clair »).
+  assert.equal(m.has_signal, true);
   // Amorces publiques de l'analyse publiee.
   assert.equal(m.data_quality_score, 85);
   assert.equal(m.market_source, "Pinnacle (sharp)");

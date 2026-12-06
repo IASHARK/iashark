@@ -327,3 +327,16 @@ test("migrations pas encore appliquées : message « mise à jour de la base à 
   assert.match(d.els.geoBlock.innerHTML, /0080_geo_citations\.sql/);
   assert.match(d.els.gscBlock.innerHTML, /Search Console à brancher/);
 });
+
+test("0083 : admin_telegram filtre les vues avec admin_internal_reason, comptes internes et qa", () => {
+  const sql = read("supabase/migrations/0083_admin_telegram_sans_robots.sql");
+  assert.match(sql, /security definer/i);
+  assert.match(sql, /admin_is_admin\(\)/);
+  assert.match(sql, /revoke all on function public\.admin_telegram\(\) from public, anon/);
+  assert.match(sql, /grant execute on function public\.admin_telegram\(\) to authenticated/);
+  const vues = sql.slice(sql.indexOf("'vues'"), sql.indexOf("'lignes'"));
+  assert.equal((vues.match(/admin_internal_reason\(e\.metadata\) is null/g) || []).length, 2);
+  assert.equal((vues.match(/not ilike 'qa%'/g) || []).length, 2);
+  assert.equal((vues.match(/admin_internal_account\(u\.email, u\.role\)/g) || []).length, 2);
+  assert.doesNotMatch(sql, /\bdrop table\b/i);
+});

@@ -1308,6 +1308,15 @@
   // n'est invente, une donnee absente donne « pas encore de donnees ».
   var GOOGLE_FILE = "0079_google_ia.sql";
   var GEO_FILE = "0080_geo_citations.sql";
+  var LOLLY_FILE = "0084_admin_lolly_retirees.sql";
+  // Clics vers Lolly : noms lisibles de la source du lien et de l'emplacement (valeurs ecrites par funnel-track.js / go.ts).
+  var LOLLY_SOURCES = { site: "Site", x: "X", telegram: "Telegram", email: "E-mail" };
+  var LOLLY_PLACES = {
+    match_banniere: "Bannière d'un match", match_bouton: "Bouton d'un match", match_ticket: "Ticket", match_visiteur: "Match offert (visiteur)",
+    panneau: "Panneau Lolly", page_lolly: "Page Lolly", chat: "Chat", inconnu: "Emplacement non précisé"
+  };
+  function lollySource(k) { k = String(k || "").toLowerCase(); return LOLLY_SOURCES[k] || "Autre (" + k.replace(/[^a-z0-9_-]/g, "").slice(0, 20) + ")"; }
+  function lollyPlace(k) { k = String(k || "").toLowerCase(); return LOLLY_PLACES[k] || k.replace(/[^a-z0-9_-]/g, "").replace(/_/g, " ").slice(0, 30) || LOLLY_PLACES.inconnu; }
   var IA_LABELS = { chatgpt: "ChatGPT", perplexity: "Perplexity", gemini: "Gemini", copilot: "Copilot", claude: "Claude", autre: "Autres IA" };
   function iaLabel(key) { return IA_LABELS[key] || "Autres IA"; }
   // Google et Bing sont des moteurs de recherche : ils ne comptent pas dans « cité par les IA ».
@@ -1354,7 +1363,7 @@
     PARTNER_STATUS: PARTNER_STATUS, PARTNER_STYLES: PARTNER_STYLES, partnerStatus: partnerStatus, partnerStyle: partnerStyle, partnerLegal: partnerLegal,
     PRO_OFFERT_STATUT: PRO_OFFERT_STATUT, proOffertStatut: proOffertStatut, proOffertMemeEmail: proOffertMemeEmail, proOffertClic: proOffertClic, proOffertActions: proOffertActions, proOffertTri: proOffertTri, proOffertCompte: proOffertCompte,
     partnerActions: partnerActions, partnerUrl: partnerUrl, partnerLinks: partnerLinks, partnerSort: partnerSort, partnerCounts: partnerCounts, partnerMoney: partnerMoney,
-    GOOGLE_FILE: GOOGLE_FILE, GEO_FILE: GEO_FILE, IA_LABELS: IA_LABELS, iaLabel: iaLabel, isEngine: isEngine, geoSummary: geoSummary, fmtDec: fmtDec, gscCtr: gscCtr, gscPath: gscPath, gscMissing: gscMissing,
+    GOOGLE_FILE: GOOGLE_FILE, GEO_FILE: GEO_FILE, LOLLY_FILE: LOLLY_FILE, lollySource: lollySource, lollyPlace: lollyPlace, IA_LABELS: IA_LABELS, iaLabel: iaLabel, isEngine: isEngine, geoSummary: geoSummary, fmtDec: fmtDec, gscCtr: gscCtr, gscPath: gscPath, gscMissing: gscMissing,
     SCREENS: SCREENS, screenKey: screenKey, DIAG_FILE: DIAG_FILE, pctOf: pctOf, msText: msText, VITALS: VITALS, vitalVerdict: vitalVerdict,
     vitalValue: vitalValue, langName: langName, siteLangText: siteLangText, landingName: landingName, failReason: failReason, todoActions: todoActions,
     DROP_FILE: DROP_FILE, DROP_STEPS: DROP_STEPS, DROP_SOURCES: DROP_SOURCES, DROP_DEVICES: DROP_DEVICES,
@@ -1408,7 +1417,8 @@
     drop: { country: "", device: "", source: "" }, dropRes: null, dropSeq: 0,
     screen: "aujourdhui", diag: null, diagSeq: 0,
     partners: null, partnersLoading: false, partnersAgain: false, partnerBusy: null,
-    gsc: null, gVisits: null, geo: null, googleAt: 0, googleLoading: false
+    gsc: null, gVisits: null, geo: null, googleAt: 0, googleLoading: false,
+    lolly7: null, lolly30: null, removed: null, extrasAt: 0, extrasLoading: false
   };
 
   function $(id) { return document.getElementById(id); }
@@ -3272,6 +3282,7 @@
       loadPartners();
       loadProOffert();
       loadGoogle(false);
+      loadExtras(false);
       appHook("charger");
       if (!opts.silent) return loadLive().then(startTimers);
     }).catch(function (e) {
@@ -3321,6 +3332,57 @@
     });
   }
   function renderGoogle() { renderGsc(); renderIaVisits(); renderGeo(); }
+  // ---------- Clics vers Lolly (provenance) et Visites retirees (fiabilite), migration 0084 ----------
+  function loadExtras(force) {
+    if (!sb || S.extrasLoading) return Promise.resolve();
+    if (!force && S.extrasAt && Date.now() - S.extrasAt < 300000) return Promise.resolve();
+    S.extrasLoading = true;
+    return Promise.all([rpc("admin_lolly_clics", { p_days: 7 }), rpc("admin_lolly_clics", { p_days: 30 }), rpc("admin_visites_retirees", { p_days: 7 })]).then(function (res) {
+      S.extrasLoading = false;
+      if (res.some(function (r) { return r.kind === "denied"; })) { showState("denied"); return; }
+      S.extrasAt = Date.now();
+      S.lolly7 = res[0]; S.lolly30 = res[1]; S.removed = res[2];
+      renderLolly(); renderRemoved();
+    });
+  }
+  function lollyBlock(d, title) {
+    var n = H.num(d.humains) || 0, bots = H.num(d.robots) || 0;
+    var html = '<h3 class="micro gg-sub">' + esc(title) + "</h3>"
+      + '<p class="m-summary"><b class="tnum">' + esc(H.fmtInt(n)) + "</b><span>" + esc(n === 0 ? "Aucun clic de vraie personne sur cette période." : plural(n, "clic de vraie personne", "clics de vraies personnes")
+        + (bots ? " · " + H.fmtInt(bots) + " " + plural(bots, "robot ou aperçu de lien mis de côté", "robots ou aperçus de lien mis de côté") : "")) + "</span></p>";
+    if (!n) return html;
+    var bySrc = Array.isArray(d.by_source) ? d.by_source : [], byPl = Array.isArray(d.by_emplacement) ? d.by_emplacement : [];
+    html += '<div class="grid g2"><div><h4 class="micro">Source du lien</h4>' + barsHtml(bySrc.map(function (r) { return { nameHtml: esc(H.lollySource(r.source)), value: H.num(r.clics) || 0, extra: pctTxt(r.clics, n) }; })) + "</div>"
+      + '<div><h4 class="micro">Emplacement</h4>' + barsHtml(byPl.map(function (r) { return { nameHtml: esc(H.lollyPlace(r.emplacement)), value: H.num(r.clics) || 0, extra: pctTxt(r.clics, n) }; })) + "</div></div>";
+    return html;
+  }
+  function renderLolly() {
+    var el = $("lollyClics");
+    if (!el) return;
+    var a = S.lolly7, b = S.lolly30;
+    if (!a || !b) return;
+    var bad = !a.data ? a : !b.data ? b : null;
+    if (bad) { if (bad.kind === "missing") fileMissing(el, H.LOLLY_FILE); else blockError(el, bad, "Clics vers Lolly"); return; }
+    el.innerHTML = lollyBlock(a.data, "7 derniers jours") + lollyBlock(b.data, "30 derniers jours")
+      + '<p class="note">Seuls les clics de vraies personnes sont comptés. Un clic n\'est pas une inscription chez Lolly : ce chiffre se lit dans le rapport de Lolly.</p>';
+  }
+  function renderRemoved() {
+    var el = $("removedVisits");
+    if (!el) return;
+    var x = S.removed;
+    if (!x) return;
+    if (!x.data) { if (x.kind === "missing") fileMissing(el, H.LOLLY_FILE); else blockError(el, x, "Visites retirées"); return; }
+    var d = x.data, total = H.num(d.total) || 0, su = H.num(d.signed_up) || 0, pd = H.num(d.paid) || 0;
+    if (!total) { el.innerHTML = emptyHtml("Aucune visite retirée sur les 7 derniers jours", "Aucun robot ni test repéré : rien n'a été mis de côté."); return; }
+    var html = '<p class="m-summary"><b class="tnum">' + esc(H.fmtInt(total)) + "</b><span>" + esc(plural(total, "visite retirée", "visites retirées") + " sur 7 jours · "
+      + H.fmtInt(su) + " " + plural(su, "s'est quand même inscrite", "se sont quand même inscrites") + " · " + H.fmtInt(pd) + " " + plural(pd, "a payé", "ont payé")) + "</span></p>";
+    var rows = Array.isArray(d.by_reason) ? d.by_reason : [];
+    html += tableHtml([{ label: "Raison" }, { label: "Visites", num: true }, { label: "Inscrites", num: true }, { label: "Ont payé", num: true }],
+      rows.map(function (r) { return { cells: [esc(H.reasonLabel(r.reason)) + '<span class="reason-help">' + esc(H.reasonHelp(r.reason)) + "</span>", esc(H.fmtInt(r.sessions)), esc(H.fmtInt(r.signed_up)), esc(H.fmtInt(r.paid))] }; }));
+    html += (su || pd) ? '<p class="note">' + esc("Des visites retirées se sont inscrites ou ont payé : vérifie la raison concernée, un filtre trop large retire peut-être de vraies personnes.") + "</p>"
+      : '<p class="note">Aucune visite retirée ne s\'est inscrite ni n\'a payé : les filtres ne retirent que des robots et des tests.</p>';
+    el.innerHTML = html;
+  }
   function fileMissing(el, file) {
     el.innerHTML = '<p class="soft-msg"><b>Mise à jour de la base à appliquer</b>Cette partie s\'affichera quand la mise à jour ' + esc(file) + " sera appliquée dans Supabase. Le reste du tableau de bord fonctionne normalement.</p>";
   }
@@ -3573,7 +3635,7 @@
     document.addEventListener("click", function (ev) {
       var t = ev.target;
       if (!t.closest) return;
-      if (t.closest("button[data-retry]")) { S.googleAt = 0; loadAll({ silent: true }); loadLive(); return; }
+      if (t.closest("button[data-retry]")) { S.googleAt = 0; S.extrasAt = 0; loadAll({ silent: true }); loadLive(); return; }
       var pa = t.closest("button[data-pa-to]");
       if (pa) { if (!pa.disabled) askPartner(pa.getAttribute("data-pa-id"), pa.getAttribute("data-pa-to")); return; }
       var po = t.closest("button[data-po-to]");

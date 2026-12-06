@@ -149,7 +149,7 @@ test("fichier reel data-home.json : prob_band dans la liste fermee, aucune proba
   for (const m of d.matchs) {
     if (m.prob_band !== undefined) assert.ok(split.PROB_BANDS.includes(m.prob_band), "prob_band invalide, match " + m.id);
     if (m.is_free === true) continue;
-    for (const k of ["model_probability", "conf", "conf_bucket", "p1", "pn", "p2", "po25", "btts", "edge"]) assert.equal(m[k], undefined, k + " sur le match " + m.id);
+    for (const k of ["model_probability", "conf", "conf_bucket", "edge"]) assert.equal(m[k], undefined, k + " sur le match " + m.id);
     if (m.prob_band !== undefined) assert.equal(m.has_signal, true, "niveau sans analyse, match " + m.id);
   }
 });
@@ -168,7 +168,7 @@ test("prob_band : dans match/<id>.json et PRELOADED_MATCH, jamais la valeur exac
   assert.equal(split.preloadedMatch(pub).prob_band, "high", "PRELOADED_MATCH depuis la copie assainie");
   assert.equal(pre.detail_omitted, true);
   assert.equal(pre.h2h, undefined, "version legere");
-  for (const k of ["model_probability", "conf", "p1", "pari_rec"]) assert.equal(pre[k], undefined, k);
+  for (const k of ["model_probability", "conf", "pari_rec"]) assert.equal(pre[k], undefined, k);
   assert.deepEqual(PREM.deepPremiumLeaks([pre, s.details[0].match]), []);
   assert.doesNotMatch(JSON.stringify(pre), /76/);
   assert.equal(split.preloadedMatch({ id: 78, home: { n: "A" }, away: { n: "B" }, no_signal: true, model_probability: 80 }).prob_band, undefined, "pas d'analyse : aucun niveau");

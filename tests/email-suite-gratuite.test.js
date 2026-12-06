@@ -85,7 +85,7 @@ test("e-mail du bilan : gagnes ET perdus, aucun pourcentage, essai avec la date 
   assert.ok(txt.includes("Hier, lundi 26 octobre, voici le résultat des paris simples publiés") && txt.includes("- 5 gagnés") && txt.includes("- 2 perdus") && txt.includes("- 1 annulé"), txt);
   assert.ok(txt.includes("Au moment de cet e-mail : 1 en attente de résultat."));
   assert.ok(!txt.includes("heure de Paris"), "France : pas de precision");
-  assert.ok(txt.includes("Premier prélèvement : 14,99 € 7 jours après le début de l'essai, puis 14,99 € chaque mois") && !/\b3 novembre\b/.test(txt), "aucune date dans un e-mail");
+  assert.ok(txt.includes("Premier prélèvement : 9,95 € 7 jours après le début de l'essai, puis 9,95 € chaque mois") && !/\b3 novembre\b/.test(txt), "aucune date dans un e-mail");
   assert.doesNotMatch(r.subject + txt, /%|taux|réussite|rentab|gain/i);
   const one = L.renderLifecycleEmail(BUNDLE, "results_recap", "fr", { marketingOptIn: true, bilan: { day: "2026-10-26", won: 1, lost: 0, voided: 0, pending: 0, total: 1 } }, { unsubscribeUrl, now: NOW });
   assert.equal(one.subject, "Le bilan d'hier : 1 gagné, 0 perdu");
@@ -144,7 +144,8 @@ test("fonction : la suite ne part que si elle est demandee (sequence: true -> p_
   assert.equal(t.calls.filter((c) => c.url === BILAN_URL).length, 1, "le fichier unique, lu une fois par passage");
   const p = JSON.parse(t.calls.find((c) => c.url === BREVO).init.body);
   assert.equal(p.subject, "Le bilan d'hier : 5 gagnés, 2 perdus");
-  assert.ok(p.textContent.includes("Premier prélèvement") && p.textContent.includes("abonnement.html?duree=month"));
+  // 06/12/2026 : plus d'essai annonce (premier prelevement) ; le bouton mene a la page Pro.
+  assert.ok(!p.textContent.includes("Premier prélèvement") && p.textContent.includes("Voir les matchs du jour"));
   assert.ok(p.textContent.includes("https://iashark.com/fr/desinscription-email.html#t="), "lien de desinscription");
   assert.match(p.headers["List-Unsubscribe"], /email-unsubscribe\?t=/);
 });

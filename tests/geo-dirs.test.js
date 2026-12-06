@@ -74,12 +74,12 @@ test("config : repertoires publics et prix des marches conformes aux docs 06/07/
   assert.deepEqual([DIRS.gb.locale, DIRS.za.locale, DIRS.mx.locale], ["en", "en", "es-mx"]);
   ["es", "de", "it", "pt", "fr"].forEach(function (d) { assert.equal(DIRS[d].market, "fr", d + " = marche EUR par defaut"); });
   assert.equal(DIRS.en.market, EN_USD ? "us" : "fr", "/en/ : marche EUR, ou USD apres _usdSwitch");
-  // Offre Pro unique, 3 durees (tests/pro-pricing.test.js detaille les montants).
-  function amounts(m) { var p = MARKETS[m].prices; return [p.free.amount, p.pro.week.amount, p.pro.month.amount, p.pro.year ? p.pro.year.amount : null]; }
-  assert.deepEqual(amounts("gb"), [0, 4.99, 14.99, 149]);
-  assert.deepEqual(amounts("mx"), [0, 69, 199, 1990]);
-  assert.deepEqual(amounts("za"), [0, 69, 199, null], "ZA : annuel non ouvert au lancement");
-  assert.deepEqual(amounts("fr"), [0, 4.99, 14.99, 99], "baisse du 25/10/2026");
+  // Deux formules mensuelles depuis le 06/12/2026 : Pronos puis Pronos + Combinés (tests/pro-pricing.test.js detaille les montants).
+  function amounts(m) { var p = MARKETS[m].prices; return [p.free.amount, p.pro.pronos.amount, p.pro.month.amount]; }
+  assert.deepEqual(amounts("gb"), [0, 6.95, 9.95]);
+  assert.deepEqual(amounts("mx"), [0, 139, 199]);
+  assert.deepEqual(amounts("za"), [0, 139, 199]);
+  assert.deepEqual(amounts("fr"), [0, 6.95, 9.95], "prix du 06/12/2026");
   assert.deepEqual([MARKETS.gb.currency, MARKETS.mx.currency, MARKETS.za.currency, MARKETS.fr.currency], ["GBP", "MXN", "ZAR", "EUR"]);
   assert.equal(MARKETS.mx.helpline.phone, "800 911 2000", "MX : Línea de la Vida (CONASAMA), verifiee par l'agent juridique (legal/README.md)");
 });
@@ -154,8 +154,7 @@ test("lib/market-config.js : donnees synchronisees depuis config/markets.json, p
 
   var gb = loadMarket("/gb/pro.html").IASHARK_MARKET;
   assert.deepEqual([gb.code, gb.dir, gb.lang, gb.currency, gb.checkoutMarket], ["gb", "gb", "en-GB", "GBP", "gb"]);
-  assert.equal(gb.formatPrice("pro"), new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(14.99));
-  assert.match(gb.formatPrice("pro.year"), /149/);
+  assert.equal(gb.formatPrice("pro"), new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(9.95));
   assert.equal(gb.legal.pages.terms, "/gb/cgv.html");
   assert.equal(gb.helpline.phone, "0808 8020 133");
 
@@ -166,8 +165,9 @@ test("lib/market-config.js : donnees synchronisees depuis config/markets.json, p
 
   var za = loadMarket("/za/").IASHARK_MARKET;
   assert.deepEqual([za.currency, za.lang], ["ZAR", "en-ZA"]);
-  assert.equal(za.formatPrice("pro.year"), null, "ZA : annuel non ouvert, aucun prix");
-  assert.match(za.formatPrice("pro.week"), /69/);
+  assert.equal(za.formatPrice("pro.year"), null, "plus d'annuel, aucun prix");
+  assert.equal(za.formatPrice("pro.week"), null, "plus de semaine, aucun prix");
+  assert.match(za.formatPrice("pro.pronos"), /139/);
 
   var en = loadMarket("/en/").IASHARK_MARKET;
   assert.deepEqual([en.code, en.currency, en.checkoutMarket], EN_USD ? ["us", "USD", "us"] : ["fr", "EUR", null]);
@@ -184,7 +184,7 @@ test("lib/market-config.js : donnees synchronisees depuis config/markets.json, p
   en.apply(fakeRoot([price, pro, cur, help, legal]));
   assert.equal(price.textContent, "orig");
   assert.ok(Object.prototype.hasOwnProperty.call(price.attrs, "data-market-price-unavailable"));
-  assert.match(pro.textContent, EN_USD ? /^\$19\.99$/ : /19[.,]95/);
+  assert.match(pro.textContent, EN_USD ? /^\$9\.95$/ : /9[.,]95/);
   assert.equal(cur.textContent, EN_USD ? "USD" : "EUR");
   // /en/ /es/ /de/ /it/ /pt/ : ressource internationale (config/markets.json
   // #_helplines.international), sans numero ; /fr/ : Joueurs Info Service.
@@ -351,8 +351,10 @@ test("landings pays gb/za/mx : aucun historique ni 'public record', liens dans l
     // Prix des durees PAYABLES du marche seulement (config/markets.json#checkoutOpen,
     // 19/09/2026 : /gb/ mensuel seul, /za/ sans annuel) ; aucune autre duree.
     var open = MARKETS[d].checkoutOpen;
+    // Depuis le 06/12/2026 la landing affiche le prix mensuel Pronos + Combinés seul (jamais semaine ni annee).
+    assert.ok(open.indexOf("month") !== -1, d + " : mensuel ouvert");
     ["week", "month", "year"].forEach(function (iv) {
-      assert.equal(new RegExp('data-market-price="pro\\.' + iv + '"').test(html), open.indexOf(iv) !== -1, d + " pro." + iv);
+      assert.equal(new RegExp('data-market-price="pro\\.' + iv + '"').test(html), iv === "month", d + " pro." + iv);
     });
     assert.match(html, /data-market-price="free"/, d + " free");
     if (d === "za") assert.doesNotMatch(html, /data-market-price="pro\.year"/, "ZA : aucune option annuelle");

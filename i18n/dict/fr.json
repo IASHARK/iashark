@@ -148,12 +148,7 @@
     "signup_intro_match": "Compte gratuit, sans carte bancaire. Email et mot de passe, puis tu reviens directement sur le match, analyse ouverte.",
     "signup_submit_match": "Créer mon compte et voir l’analyse",
     "pay_step_submit": "Créer mon compte et continuer",
-    "signup_today": "Aujourd’hui : {match}",
-    "signup_pro_title": "Envie de toutes les analyses ?",
-    "signup_pro_text": "Pro offert 1 mois avec une inscription chez Lolly Bet, notre partenaire.",
-    "signup_pro_link": "Découvrir l’offre partenaire",
-    "signup_h1_lolly": "Crée ton compte pour recevoir ton mois Pro",
-    "signup_intro_lolly": "Utilise le même e-mail que chez Lolly Bet : c’est avec lui qu’on retrouve ton inscription."
+    "signup_today": "Aujourd’hui : {match}"
   },
   "account": {
     "dashboard_history": "HISTORIQUE",
@@ -935,15 +930,6 @@
     "sig2_plain_lowered": "Sur 100 matchs comme celui-ci, ce pari passerait environ {model} fois selon notre chance, abaissée par prudence ; les cotes du marché, marge retirée, en supposent {market}.",
     "sig2_plain_lowered_only": "Sur 100 matchs comme celui-ci, ce pari passerait environ {model} fois selon notre chance, abaissée par prudence.",
     "sig2_lowered_note": "Abaissée de {gap} par prudence sur ce type de pari.",
-    "pro_offert_or": "Ou bien",
-    "pro_offert_title": "Pro offert 1 mois",
-    "pro_offert_text": "Inscris-toi chez {book}, notre partenaire, avec notre lien",
-    "pro_offert_cta": "Obtenir mon mois Pro offert",
-    "bk_partner": "notre partenaire",
-    "bk_offer": "1er pari remboursé jusqu’à 100 €",
-    "bk_btn": "Parier ce match chez {book}",
-    "bk_btn_live": "Parier en direct chez {book}",
-    "bk_pro_link": "1 mois de Pro offert : voir comment",
     "scn_total_buts": "{n} buts attendus",
     "scn_total_tirs": "{n} tirs attendus",
     "scn_total_tirs_cadres": "{n} tirs cadrés attendus",
@@ -964,7 +950,11 @@
     "scn_plus_absent1": "{team} privé d’un titulaire",
     "scn_plus_fatigue": "{team} a peu récupéré",
     "scn_plus_domine": "{team} favori",
-    "scn_plus_amical": "match amical"
+    "scn_plus_amical": "match amical",
+    "bk_partner": "notre partenaire",
+    "bk_offer": "1er pari remboursé jusqu’à 100 €",
+    "bk_btn": "Parier ce match chez {book}",
+    "bk_btn_live": "Parier en direct chez {book}"
   },
   "player_page": {
     "value_unavailable": "Donnée indisponible",
@@ -1790,10 +1780,6 @@
       "contact": {
         "title": "Nous contacter — IASHARK",
         "description": "Une question, un souci pour payer ? Écris à IASHARK sur Telegram ou par le formulaire."
-      },
-      "lolly": {
-        "title": "Parier avec IASHARK chez Lolly Bet — IASHARK",
-        "description": "Ton Pro IASHARK offert 1 mois : inscris-toi chez Lolly Bet avec notre lien."
       }
     },
     "switcher": {
@@ -2511,19 +2497,14 @@
     "unsub_home_link": "Retour au site"
   },
   "pro_plans": {
-    "legend": "Choisis ta durée",
-    "week_label": "Semaine",
-    "month_label": "Mois",
-    "year_label": "Année",
-    "per_week": "/ semaine",
+    "legend": "Choisis ta formule",
+    "month_label": "Pronos + Combinés",
     "per_month": "/ mois",
-    "per_year": "/ an",
-    "year_equiv": "soit {price} / mois",
-    "year_savings": "{pct} % de moins que 12 mois au tarif mensuel",
-    "billed_week": "Prélevé chaque semaine · sans engagement · résiliable à tout moment",
-    "billed_month": "Prélevé chaque mois · sans engagement · résiliable à tout moment",
-    "billed_year": "Prélevé {price} une fois par an · renouvellement automatique chaque année · résiliable avant l’échéance",
-    "closed": "Le paiement n’est pas encore ouvert pour ce pays. Aucun montant ne sera prélevé."
+    "billed_month": "Prélevé chaque mois · résiliable à tout moment",
+    "closed": "Le paiement n’est pas encore ouvert pour ce pays. Aucun montant ne sera prélevé.",
+    "pronos_label": "Pronos",
+    "per_pronos": "/ mois",
+    "billed_pronos": "Prélevé chaque mois · résiliable à tout moment"
   },
   "home_scorers": {
     "title": "Buteurs du jour",
@@ -2924,7 +2905,7 @@
     "appel_chance": "Chance calculée par IASHARK : {p} %",
     "appel_cta": "Ouvrir l’analyse gratuite",
     "appel_eyebrow": "Le pari offert du jour",
-    "appel_pro": "Les autres matchs du jour, le Grand combiné et la Sélection en or sont dans Pro : 7 jours d’essai.",
+    "appel_pro": "Le pari de chaque match est dans Pronos, les combinés et la Sélection en or dans Pronos + Combinés. Résiliable à tout moment.",
     "appel_sub": "Ton compte gratuit ouvre l’analyse complète de ce match : le pourquoi et le film du match. Sans carte bancaire.",
     "appel_title": "Pourquoi ce pari ?",
     "appel_chance_court": "Chance calculée"
@@ -2992,8 +2973,7 @@
     "no_financial_advice": "Ce site ne fournit aucun conseil financier.",
     "close": "Fermer",
     "indicative_note": "Cote indicative : vérifie-la chez ton opérateur agréé.",
-    "copy_total_indicative": "Cote totale (cotes indicatives)",
-    "pro_offert_link": "Ou 1 mois de Pro offert avec Lolly Bet, notre partenaire"
+    "copy_total_indicative": "Cote totale (cotes indicatives)"
   },
   "offre_pro": {
     "after_signup": "Compte créé. Il reste à confirmer le paiement.",
@@ -3014,7 +2994,7 @@
     "cta_trial": "Commencer mes {n} jours d’essai",
     "free_line": "Gratuit : l’analyse du match du jour, avec un compte.",
     "free_line_tickets": "Gratuit : le match du jour, avec un compte.",
-    "legend": "Choisis ta durée",
+    "legend": "Choisis ta formule",
     "pay_cancel": "Résiliable en ligne à tout moment",
     "pay_card": "Carte bancaire",
     "pay_no_commitment": "Sans engagement",
@@ -3068,7 +3048,13 @@
     "pay_sub": "Toutes les analyses du jour sur ton compte IASHARK.",
     "recap_year_once": "12 mois payés en une fois",
     "recap_then_month": "Puis chaque mois, sauf résiliation",
-    "recap_then_week": "Puis chaque semaine, sauf résiliation"
+    "recap_then_week": "Puis chaque semaine, sauf résiliation",
+    "plan_pronos": "Pronos",
+    "plan_combines": "Pronos + Combinés",
+    "card_pick": "Le pari retenu de chaque match, sa chance et pourquoi.",
+    "cancel_anytime": "Résiliable à tout moment.",
+    "reco_tag": "Le plus complet",
+    "cta_continue_plan": "Continuer avec {plan}"
   },
   "pro_vente": {
     "example_cta": "Voir un exemple d’analyse",
@@ -3346,43 +3332,6 @@
     "nul": "Le nul du jour",
     "grille": "La grille 1N2 du jour",
     "penalty": "Les 3 matchs à penalty"
-  },
-  "lolly_page": {
-    "title": "1 mois d’IASHARK Pro offert",
-    "cta": "S’inscrire chez Lolly Bet",
-    "age": "18+",
-    "offer_main": "1er pari remboursé en cash jusqu’à 100 €",
-    "pro_loading": "Chargement…",
-    "pro_pending": "Demande reçue. On vérifie ton inscription chez Lolly Bet et on te répond sous 24 h, ici, sur cette page.",
-    "pro_declared": "Identifiant déclaré : {id}",
-    "pro_ok": "C’est confirmé : ton Pro est ouvert jusqu’au {date}.",
-    "pro_open_tools": "Ouvrir mes outils Pro",
-    "pro_already": "Ton compte est déjà Pro.",
-    "pro_signup": "Créer mon compte gratuit",
-    "pro_login": "J’ai déjà un compte",
-    "pro_refused": "On n’a pas retrouvé ta dernière inscription chez Lolly Bet. Vérifie l’e-mail ou le login et renvoie-le.",
-    "pro_field": "Ton e-mail ou login chez Lolly Bet",
-    "pro_send": "Demander mon mois Pro",
-    "pro_sending": "Envoi…",
-    "pro_err_field": "Écris l’e-mail ou le login exact de ton compte Lolly Bet.",
-    "pro_err_many": "Tu as déjà envoyé plusieurs demandes. Écris-nous depuis la page Contact.",
-    "pro_err_send": "L’envoi n’a pas marché. Réessaie dans un instant.",
-    "step_lolly": "Inscris-toi chez Lolly Bet",
-    "step_declare": "Demande ton mois Pro",
-    "same_email": "Avec le même e-mail :",
-    "copy": "Copier",
-    "copied": "Copié",
-    "hero_text": "Inscris-toi chez Lolly Bet, notre partenaire, avec notre lien : ton 1er pari est remboursé jusqu’à 100 € et ton Pro IASHARK est offert 1 mois. Tous les paris du jour, les combinés et la Sélection en or.",
-    "hero_cta": "Commencer",
-    "step_account": "Crée ton compte IASHARK",
-    "already_clicked": "J’ai déjà cliqué depuis l’e-mail",
-    "click_seen": "Clic enregistré",
-    "pro_err_click": "Passe d’abord par notre bouton Lolly Bet.",
-    "st_done": "Fait",
-    "st_current": "En cours",
-    "st_todo": "À faire",
-    "steps_label": "Les étapes",
-    "proof": "Tu peux aussi répondre à notre e-mail ou envoyer une capture de ton inscription sur {tg}."
   },
   "match_hero": {
     "versus": "contre",

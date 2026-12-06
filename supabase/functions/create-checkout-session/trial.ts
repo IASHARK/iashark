@@ -28,20 +28,19 @@
 
 export type GetEnv = (name: string) => string | undefined | null;
 
-export const TRIAL_DAYS_DEFAULT = 7;
+// 06/12/2026 (decision du proprietaire) : plus AUCUN essai gratuit. trialDays rend toujours 0,
+// quelle que soit la variable TRIAL_DAYS : aucune session ne recoit trial_period_days et la
+// reponse « availability » annonce 0 jour. Les abonnes encore en essai (statut trialing) gardent leur acces.
+export const TRIAL_DAYS_DEFAULT = 0;
 
-export function trialDays(getEnv: GetEnv): number {
-  const raw = getEnv("TRIAL_DAYS");
-  if (raw === undefined || raw === null || String(raw).trim() === "") return TRIAL_DAYS_DEFAULT;
-  const n = Number(String(raw).trim());
-  if (!Number.isFinite(n) || n <= 0) return 0;
-  return Math.min(30, Math.max(1, Math.round(n)));
+export function trialDays(_getEnv: GetEnv): number {
+  return 0;
 }
 
-// Durees qui ont droit a l'essai : le mois, et rien d'autre.
-export const TRIAL_INTERVALS = ["month"];
-export function trialAllowedForInterval(interval: unknown): boolean {
-  return typeof interval === "string" && TRIAL_INTERVALS.includes(interval);
+// Aucune duree n'a droit a l'essai.
+export const TRIAL_INTERVALS: string[] = [];
+export function trialAllowedForInterval(_interval: unknown): boolean {
+  return false;
 }
 
 export type TrialInput = {

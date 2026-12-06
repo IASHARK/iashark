@@ -15,6 +15,7 @@ const H = require("../admin-dashboard.js");
 const sql = read("supabase/migrations/0019_admin_dashboard_v2.sql");
 const sql22 = read("supabase/migrations/0022_admin_geo_city.sql");
 const sql52 = read("supabase/migrations/0052_admin_diagnostics.sql");
+const sql82 = read("supabase/migrations/0082_admin_sources.sql");
 const html = read("admin.html");
 const js = read("admin-dashboard.js");
 const PREFS_KEY_TEST = "iashark_admin_prefs_v3";
@@ -63,15 +64,15 @@ test("sourceGroup : Google, TikTok, Instagram, Facebook, X, WhatsApp, Bing, Dire
     [["ig", null, null], "instagram"], [[null, "m.facebook.com", null], "facebook"], [[null, "t.co", null], "x"],
     [[null, "www.google.co.uk", null], "google"], [[null, "com.google.android.googlequicksearchbox", null], "google"],
     [[null, "www.bing.com", null], "bing"], [[null, "wa.me", null], "whatsapp"], [[null, null, "TikTok (app)"], "tiktok"],
-    [[null, null, null], "direct"], [["  ", " ", null], "direct"], [[null, "duckduckgo.com", null], "other"], [[null, "mybingo.com", null], "other"],
+    [[null, null, null], "direct"], [["  ", " ", null], "direct"], [[null, "duckduckgo.com", null], "moteurs"], [[null, "fr.search.yahoo.com", null], "moteurs"], [[null, "www.ecosia.org", null], "moteurs"], [["email", null, null], "email"], [["Brevo", null, null], "email"], [["newsletter", null, null], "email"], [["lolly", null, null], "lolly"], [[null, "lolly-bet888.com", null], "lolly"], [["tg", null, null], "telegram"], [[null, "yandex.ru", null], "moteurs"], [[null, "mybingo.com", null], "other"],
   ];
   for (const [args, want] of cases) assert.equal(H.sourceGroup(...args), want, JSON.stringify(args));
   assert.equal(H.sourceLabel("x"), "X / Twitter");
   assert.equal(H.sourceLabel("direct"), "Direct");
 });
 
-test("parite : memes regles de sources dans admin-dashboard.js et admin_source_group (SQL 0052, dernier etat)", () => {
-  const block = fnBlock(sql52, "admin_source_group");
+test("parite : memes regles de sources dans admin-dashboard.js et admin_source_group (SQL 0082, dernier etat)", () => {
+  const block = fnBlock(sql82, "admin_source_group");
   const rules = [...block.matchAll(/when x\.s ~ '([^']+)' then '(\w+)'/g)].map((m) => [m[2], m[1]]);
   assert.deepEqual(rules, H.SOURCE_RULES);
 });
@@ -571,7 +572,7 @@ test("rendu : 7 jours -> tableau « Jour par jour » cliquable, pas de fleches ;
 
 // ---------- Admin en 10 écrans (9 le 19/10/2026, migration 0052 ; Partenaires le 20/10/2026) ----------
 test("10 écrans : chaque écran a son lien et au moins un bloc dans admin.html", () => {
-  assert.equal(H.SCREENS.length, 14);
+  assert.equal(H.SCREENS.length, 15);
   for (const s of H.SCREENS) {
     assert.match(html, new RegExp('href="#ecran-' + s.key + '" data-screen-link="' + s.key + '"'), s.key + " : lien");
     assert.match(html, new RegExp('data-screen="' + s.key + '"'), s.key + " : bloc");

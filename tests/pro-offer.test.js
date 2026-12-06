@@ -93,14 +93,15 @@ test("page d'abonnement : une colonne, le composant de paiement unique, ni table
   assert.match(js, /duree:window\.IasharkOffrePro\.dureeValide\(params\.get\('duree'\)\)/, "duree choisie gardee (liste blanche)");
   assert.doesNotMatch(js.replace(/\/\/.*$/gm, ""), /BLEUS|CAIRO5|promo/i, "promo expiree du 25/09 retiree");
   // Ce que Pro donne : 3 ou 4 phrases ; comment on paie : carte, Stripe, sans engagement, resiliable.
-  const plans = [{ interval: "month", amount: 19.95, text: "19,95 €", open: true }, { interval: "year", amount: 199, text: "199 €", open: true }];
+  const plans = [{ interval: "pronos", amount: 6.95, text: "6,95 €", open: true }, { interval: "month", amount: 9.95, text: "9,95 €", open: true }];
   const h = OP.html({ mode: "vitrine", contexte: "general", plans, choisi: "month", jours: 0, connecte: false, uid: "a" });
-  const phrases = (h.match(/<ul class="op-benefits">([\s\S]*?)<\/ul>/) || ["", ""])[1].match(/<li>/g) || [];
-  assert.ok(phrases.length >= 3 && phrases.length <= 4, "3 ou 4 phrases");
+  // Deux formules : « Pronos » (2 phrases) et « Pronos + Combinés » (3 phrases).
+  const blocs = [...h.matchAll(/<ul class="op-benefits">([\s\S]*?)<\/ul>/g)].map((m) => (m[1].match(/<li>/g) || []).length);
+  assert.deepEqual(blocs, [2, 3], "2 phrases pour Pronos, 3 pour Pronos + Combinés");
   for (const x of ["Paiement sécurisé par Stripe", "Sans engagement"]) assert.ok(h.includes(x), x);
   assert.equal((h.match(/class="mu-shimmer op-cta"/g) || []).length, 1, "un seul gros bouton");
-  const an = OP.html({ mode: "vitrine", contexte: "general", plans, choisi: "year", jours: 0, connecte: false, uid: "b" });
-  assert.doesNotMatch(an.slice(an.indexOf('data-op-pay')), /Sans engagement/, "annuel : jamais « sans engagement » (CGV art. 6)");
+  assert.match(h, /Continuer avec Pronos \+ Combinés/, "le bouton nomme la formule choisie");
+  assert.doesNotMatch(h, /jours gratuits|essai/i, "plus d'essai gratuit");
 });
 
 test("pages generees : textes du composant traduits dans les versions publiques, prix cuit dans le HTML", () => {
@@ -119,14 +120,15 @@ test("pages generees : textes du composant traduits dans les versions publiques,
       assert.ok(vu !== undefined && (vu === escHtml(v) || dir === "fr"), dir + " : " + k + " non traduit");
     }
   }
-  assert.match(read("gb/abonnement.html"), /data-market-price="pro\.month"[^>]*>£14\.99</);
+  assert.match(read("gb/abonnement.html"), /data-market-price="pro\.month"[^>]*>£9\.95</);
   assert.match(read("mx/abonnement.html"), /data-market-price="pro\.month"[^>]*>MX\$199</);
   assert.match(read("za/abonnement.html"), /data-market-price="pro\.month"[^>]*>R\s?199</);
 });
 
-test("lib/offre-pro.js : durees payables seulement, ordre de deploiement, aucune = ni bouton ni consentement", () => {
-  const ALL = { intervals: { week: true, month: true, year: true } };
-  const EXPECT = { fr: ["week", "month", "year"], mx: ["week", "month", "year"], za: ["week", "month"], gb: ["month"], en: ["week", "month"] };
+test("lib/offre-pro.js : deux formules mensuelles seulement, ordre de deploiement, aucune = ni bouton ni consentement", () => {
+  const ALL = { intervals: { pronos: true, month: true } };
+  // Depuis le 06/12/2026 : Pronos puis Pronos + Combinés, partout, ni semaine ni annee.
+  const EXPECT = { fr: ["pronos", "month"], mx: ["pronos", "month"], za: ["pronos", "month"], gb: ["pronos", "month"], en: ["pronos", "month"] };
   for (const [dir, ivs] of Object.entries(EXPECT)) {
     const m = marche(dir);
     assert.deepEqual(ids(OP.plans(m, ALL)), ivs, dir);
@@ -134,37 +136,31 @@ test("lib/offre-pro.js : durees payables seulement, ordre de deploiement, aucune
     assert.deepEqual(OP.corpsDisponibilite(m), m.checkoutMarket && m.checkoutMarket !== "fr" ? { mode: "availability", market: m.checkoutMarket } : { mode: "availability" }, dir);
   }
   assert.deepEqual(OP.corpsDisponibilite(marche("fr")), { mode: "availability" }, "France : jamais de champ market");
-  // Fonction deployee plus ancienne que le site (aucune disponibilite) : FR =
-  // mensuel seul, marches pays = aucun paiement (meme regle que pro-plan-picker).
+  // Fonction deployee plus ancienne que le site (aucune disponibilite) : FR = Pro seul (mensuel, deja
+  // en vente), jamais la formule Pronos ; marches pays = aucun paiement.
   assert.deepEqual(ids(OP.plans(marche("fr"), OP.dispoHistorique(marche("fr")))), ["month"]);
   assert.deepEqual(ids(OP.plans(marche("fr", true), OP.dispoHistorique(marche("fr", true)))), ["month"]);
   for (const dir of ["gb", "mx", "za", "en"]) assert.deepEqual(ids(OP.plans(marche(dir, true), OP.dispoHistorique(marche(dir, true)))), [], dir);
-  // Le serveur ferme une duree : masquee ; jamais rouverte si la configuration la ferme.
-  assert.deepEqual(ids(OP.plans(marche("gb", true), { intervals: { week: false, month: true, year: true } })), ["month", "year"]);
-  assert.deepEqual(ids(OP.plans(marche("gb"), ALL)), ["month"], "gb : semaine et annee fermees par la configuration");
+  // Le serveur ferme une formule : masquee.
+  assert.deepEqual(ids(OP.plans(marche("gb", true), { intervals: { pronos: false, month: true } })), ["month"]);
   // Tout ferme : ligne « pas encore ouvert », ni prix, ni bouton, ni consentement.
   const none = OP.html({ mode: "paiement", contexte: "general", plans: [], choisi: null, jours: 0, connecte: true, uid: "z" });
   assert.match(none, /class="op-closed"/);
   assert.doesNotMatch(none, /subscribeButton|checkoutConsent|op-cta|data-op-pay|€|£|MX\$/);
-  // Essai : OUVERT depuis le 04/10/2026, 16 h (decision de Clement, CGV du 04/10 a l'appui),
-  // seulement si le serveur l'accorde sur le mois ; ferme, jamais ecrit.
-  assert.equal(OP.OUVERT.essai, true);
-  assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 7);
-  assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["year"] }), 0);
+  // Essai : supprime le 06/12/2026, jamais accorde meme si le serveur en annonce un.
+  assert.equal(OP.OUVERT.essai, false);
+  assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 0);
   assert.equal(OP.essaiOuvert(OP.dispoHistorique(marche("fr"))), 0);
-  OP.OUVERT.essai = false;
-  try {
-    assert.equal(OP.essaiOuvert({ trial_days: 7, trial_intervals: ["month"] }), 0);
-  } finally { OP.OUVERT.essai = true; }
-  // ?duree= en liste blanche.
-  assert.equal(OP.dureeValide("year"), "year");
+  assert.equal(OP.dureeValide("pronos"), "pronos");
+  assert.equal(OP.dureeValide("month"), "month");
+  assert.equal(OP.dureeValide("year"), null);
   assert.equal(OP.dureeValide("<script>"), null);
-  assert.equal(OP.defaut([{ interval: "week" }, { interval: "month" }], "decade"), "month");
+  assert.equal(OP.defaut([{ interval: "pronos" }, { interval: "month" }], "decade"), "month");
 });
 
 test("compte gratuit : le meme composant de paiement, paiement direct, jamais de bouton mort", () => {
   const js = read("account-page.js");
-  assert.match(js, /IasharkOffrePro\.mount\(\$\('offreCompte'\), \{ mode: 'paiement', contexte: 'general', connecte: true \}\)/);
+  assert.match(js, /IasharkOffrePro\.mount\(\$\('offreCompte'\), \{ mode: 'paiement', contexte: 'general', connecte: true(, sansEssai: !!abo)? \}\)/);
   assert.match(js, /<div id="offreCompte"><\/div>/);
   assert.doesNotMatch(js, /function listePro\(\)/, "ancienne liste retiree (une seule source : le composant)");
   for (const d of [""].concat(DIRS.map((x) => x + "/"))) {

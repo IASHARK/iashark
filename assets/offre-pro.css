@@ -108,3 +108,17 @@
 /* Page de paiement (12/11/2026) : une ligne lisible sous le titre, pas un gris d'explication ;
    le recapitulatif vient juste sous le prix (plus de liste d'avantages au-dessus). */
 .op--paiement .op-sub{margin:0;color:#c6d1de;font-size:15px;line-height:1.45}
+
+/* 06/12/2026 : deux formules mensuelles en deux cartes (Pronos, Pronos + Combines). Cote a cote des 560 px, en pile avant. */
+.op .op-duo{display:grid;grid-template-columns:1fr;gap:12px;margin:0;padding:0;border:0;min-width:0}
+.op .op-offre{position:relative;display:flex;flex-direction:column;gap:10px;margin:0;padding:18px 18px 16px;border:1px solid rgba(163,177,194,.25);border-radius:14px;background:#0c1b29;color:#fff;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.op .op-offre input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;border:0}
+.op .op-offre input::before{display:none}
+.op .op-offre.is-on{border-color:var(--op-cyan);box-shadow:inset 0 0 0 1px var(--op-cyan)}
+.op .op-offre:has(input:focus-visible){outline:2px solid var(--op-cyan);outline-offset:2px}
+.op .op-reco{background:#0e2233;border-color:rgba(32,213,239,.55)}
+.op .op-reco-tag{align-self:flex-start;padding:3px 8px;border-radius:999px;background:var(--op-cyan);color:#06121c;font-size:11px;font-weight:800;line-height:1.2;letter-spacing:.02em}
+.op .op-offre-nom{font-size:16px;font-weight:700;color:#fff}
+.op .op-offre .op-prix b{font-size:34px}
+.op .op-offre .op-benefits{margin-top:4px}
+@media (min-width:560px){.op .op-duo{grid-template-columns:1fr 1fr;align-items:stretch}}

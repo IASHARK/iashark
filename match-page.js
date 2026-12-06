@@ -174,7 +174,8 @@ function etatAnalyse(raw){
 // 04/10/2026 : marches_panneau, sim_resume, jumeaux, premier_but, v3_premiers_buteurs).
 // prob_band, has_signal, no_signal
 // et nb_marches restent : ils sont publics.
-const CHAMPS_PREMIUM=["pari_rec","cote_rec","model_probability","markets_compared","market_id","marche","kelly","edge","verdict_shark","facteur_x","dropping_odds","player_markets","facteur_x_i18n","verdict_shark_i18n","conf","p1","pn","p2","po15","po25","btts","lambda_h","lambda_a","market_aware_p1","market_aware_pN","market_aware_p2","market_consensus_p1","market_consensus_pN","market_consensus_p2","mc_scores","scores","simulation_count","paris_safe","paris_risque","vbet","val","hot","risque","mise","pick_downgrade","odds_available","is_canonical_pick","reliability","model_agreement","crit_home","crit_away","elo_signal","analyse_card","analyse_card_i18n","conseil_public","conseil_public_i18n","contexte","contexte_i18n","scenario","scenario_i18n","scenario_15min","sim_15min","decision_factors","risk_principal","top_scorers","v3_fiabilite","v3_pari","v3_marches","v3_suivi","v3_buteurs","chance_iashark","chance_iashark_source","cote_bookmaker","cote_source","cote_releve_a","sans_marge_anj","stats_iashark","lecture_match","pronostic","marches_flux","option_cote","chance_correction","marches_panneau","sim_resume","jumeaux","premier_but","v3_premiers_buteurs"];
+// 06/12/2026 : copie de lib/premium-fields.js, SEUL LE PARI recommande est reserve (chiffres et analyses du modele ouverts).
+const CHAMPS_PREMIUM=["pari_rec","cote_rec","model_probability","markets_compared","market_id","marche","kelly","edge","verdict_shark","dropping_odds","player_markets","verdict_shark_i18n","conf","paris_safe","paris_risque","vbet","val","hot","risque","mise","pick_downgrade","odds_available","is_canonical_pick","conseil_public","conseil_public_i18n","v3_pari","v3_marches","v3_suivi","chance_iashark","chance_iashark_source","cote_bookmaker","cote_source","cote_releve_a","sans_marge_anj","pronostic","marches_flux","option_cote","chance_correction","marches_panneau"];
 function publicCopy(raw){
   const copie={};
   Object.keys(raw||{}).forEach(k=>{if(CHAMPS_PREMIUM.indexOf(k)===-1)copie[k]=raw[k];});
@@ -458,8 +459,7 @@ function momentParieur(m){
 //   3. UNE phrase d'appel, en bouton a contour (pas un aplat cyan a cote de la banniere) : « Parier ce
 //      match chez Lolly Bet » (« en direct » apres le coup d'envoi). Sans banniere (autres langues) : le
 //      bouton cyan habituel ;
-//   4. pour qui n'est pas abonne Pro seulement : une ligne vers la page Lolly (#pro-offert), ou
-//      l'inscription par notre lien donne 1 mois de Pro (verification a la main, jamais automatique).
+//   (06/12/2026, Clement : plus aucune offre « Pro offert » contre une inscription chez Lolly ; la banniere reste.)
 // Aucune phrase sur « la meilleure cote » : aucune cote du partenaire n'est relevee. Montre a tous les
 // pays (jamais cache selon le pays) ; la banniere suit la langue de la page (6 langues).
 // match : « Lyon – PSG » ; moment : 'avant' ou 'direct' ; pro : abonne Pro (pas de ligne Pro offert).
@@ -478,8 +478,7 @@ function boutonParieurHtml(match,moment,pro){
   const B=bk==='lolly'?BAN[{gb:'en',za:'en',mx:'es','es-mx':'es'}[loc]||loc.slice(0,2)]:null;
   const banniere=B?`<a class="bk-offre-img" href="/go/${bk}/site" target="_blank" rel="sponsored noopener"${suivi('bookmaker_'+bk+'_banniere')}><img src="/assets/bk/lolly-bienvenue-${B[0]}" alt="${esc(nom)} : ${esc(t('match_page.bk_offer','1er pari remboursé jusqu’à 100 €'))}" width="${B[1]}" height="${B[2]}" loading="lazy" decoding="async"></a>`:'';
   const bouton=`<a class="${banniere?'bk-offre-btn bk-offre-btn--doux':'po-btn bk-offre-btn'}" href="/go/${bk}/site" target="_blank" rel="sponsored noopener"${suivi(kind)}><span>${esc(libelle)}</span><span aria-hidden="true">→</span></a>`;
-  const proOffert=pro||bk!=='lolly'?'':`<a class="bk-offre-pro" href="${esc(lien('lolly.html'))}#pro-offert"${suivi('lolly_pro_offert_avis')}><span>${esc(t('match_page.bk_pro_link','1 mois de Pro offert : voir comment'))}</span><span aria-hidden="true">→</span></a>`;
-  return `<div class="bk-cta bk-offre po-carte" data-bk-match="${esc(match||'')}">${tete}${banniere}${bouton}${proOffert}</div>`;
+  return `<div class="bk-cta bk-offre po-carte" data-bk-match="${esc(match||'')}">${tete}${banniere}${bouton}</div>`;
 }
 // LIGNE PARTENAIRE POUR LES VISITEURS SANS COMPTE (30/11/2026, audit Lolly : le bloc partenaire n'existait que
 // sous le pari, donc seulement pour les comptes connectes). Une seule ligne discrete, « notre partenaire
@@ -499,16 +498,6 @@ function ajouterLigneLollyVisiteur(raw,apres){
     const nom=BK_NOMS[BK_ACTIF],texte=t('match_page.bk_partner','notre partenaire')+' '+nom;
     ancre.insertAdjacentHTML('afterend',`<div class="sec" id="sec-partenaire" data-sec="partenaire" data-nav="partenaire"><p class="bk-ligne"><a href="/go/${BK_ACTIF}/site" target="_blank" rel="sponsored noopener" data-go-e="match_visiteur"${suivi('bookmaker_'+BK_ACTIF+'_mur')}><span>${esc(texte)}</span><span class="bk-offre-age">18+</span><span aria-hidden="true">→</span></a></p></div>`);
   }catch(e){}
-}
-// « Pro offert 1 mois » (11/11/2026, decision de Clement) : 2e option du cadenas Pro, sous l'offre
-// payante. Mene a la page Lolly Bet (#pro-offert) : compte IASHARK, inscription chez Lolly par notre
-// lien, puis declaration de l'identifiant Lolly (lib/lolly-page.js, migration 0074). Le Pro ne
-// s'ouvre qu'apres verification a la main (admin.html), jamais tout seul.
-function carteProOffert(){
-  const bk='lolly',L=BK_LOGOS[bk];
-  const logo=`<img class="po-logo" src="/assets/bk/${L.f}" alt="${esc(BK_NOMS[bk])}" width="${L.w}" height="${L.h}">`;
-  const txt=tf('match_page.pro_offert_text','Inscris-toi chez {book}, notre partenaire, avec notre lien',{book:'@@BK@@'});
-  return `<div class="po-carte"><p class="po-titre">${esc(t('match_page.pro_offert_title','Pro offert 1 mois'))}</p><p class="po-txt"><span>${String(txt).split('@@BK@@').map(esc).join(`</span>${logo}<span>`)}</span></p><a class="po-btn" href="${esc(lien('lolly.html'))}#pro-offert"${suivi('lolly_pro_offert_match')}><span>${esc(t('match_page.pro_offert_cta','Obtenir mon mois Pro offert'))}</span><span aria-hidden="true">→</span></a></div>`;
 }
 function remplirBoutonsParieur(root,raw){
   // Pose apres le rendu, sous le ticket du pari (.sig-slip, ou ses chiffres .appel-stats sur le
@@ -1507,9 +1496,14 @@ const ORDRE_PAGE=['sim','modele','probas','film','scenario','premier','jumeaux',
 const GROUPES_NAV={modele:'sim',scenario:'film',forme:'equipes',classement:'equipes',comparatif:'equipes',compos:'equipes',buteurs:'joueurs'};
 function render(raw,o){
   o=o||{};
-  const vm=viewModel(raw);
+  // PARI RESERVE (06/12/2026) : le visiteur sans abonnement lit les chiffres et analyses du modele (fichiers
+  // publics) ; seul le pari recommande (marche, choix, cote, chance) reste derriere le composant de paiement.
+  // La copie publique est faite AVANT tout calcul : aucune lecture d'un champ du pari.
+  const vm=viewModel(o.pariReserve?publicCopy(raw):raw);
   const MS=window.IasharkMatchSections;
-  const secs=[['avis',signalCard(vm),t('match_v4.nav_avis','Avis'),false]];
+  const secs=o.pariReserve
+    ?[['offre',`<div id="offreMatch" class="gate"><section class="op op--vitrine"><h2 class="op-title">${esc(t('offre_pro.title_match','Passe Pro pour ouvrir ce match'))}</h2>${boutonAction(lien('abonnement.html?duree=month&next='+encodeURIComponent(cheminMatch(raw))),t('match_v4.panel_cta','Passe Pro'),suivi('match_gate_unlock').trim(),'mk-cta')}</section></div>`,null,true]]
+    :[['avis',signalCard(vm),t('match_v4.nav_avis','Avis'),false]];
   // Blocs de l'ancienne page qui ne dependent d'aucune section V4.
   const par={
     probas:[probasCarte(vm),t('match_v4.nav_odds','Cotes')],
@@ -1552,10 +1546,15 @@ function render(raw,o){
     vus[g]=true;
   });
   // Haut de page : chance, pari et cote de CE compte (connu ici : vue complete). Compte gratuit : la ligne Pro.
-  const r0=vm.model.recommendation;
-  const pick=r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
+  const r0=o.pariReserve?null:vm.model.recommendation;
+  const pick=o.pariReserve?pickB({verrou:'pro'}):r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
     pro:o.verrouPro?ligneProB(cheminMatch(raw),raw.nb_marches,suivi('match_hero_pro')):''}):'';
-  paint(vm,secs,{panneau,sticky:signalSticky(vm),pick,duel:duelB(vm,false)});
+  paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick,duel:duelB(vm,false)});
+  if(o.pariReserve){
+    // Composant de paiement (meme que sur le mur) a la place du bouton de repli, des que le module est la.
+    const box=document.getElementById('offreMatch'),pub=vm._raw;
+    if(window.IasharkOffrePro&&box)IasharkOffrePro.mount(box,{mode:'vitrine',contexte:'match',next:cheminMatch(raw),connecte:!!(o.ctx&&o.ctx.session),sousTitre:enTeteOffre(pub),suivi:'match_gate_unlock',contenus:Array.isArray(pub.pro_sections)?pub.pro_sections:[],nbMarches:n(pub.nb_marches),pari:etatAnalyse(pub)!=='none',sortie:sortieGratuite(raw,listeDuJour)});
+  }
 }
 
 // « L'echantillon, puis la demande » (decision de Clement du 21/10/2026) : sur le match offert,
@@ -1630,11 +1629,9 @@ function renderProWall(raw,ctx){
   // Repli sans module : un lien vers l'abonnement (jamais une page vide).
   const repli=`<section class="op op--vitrine"><h2 class="op-title">${esc(t('offre_pro.title_match','Passe Pro pour ouvrir ce match'))}</h2>${boutonAction(lien('abonnement.html?duree=month&next='+encodeURIComponent(cheminMatch(raw))),t('match_v4.panel_cta','Passe Pro'),suivi('match_gate_unlock').trim())}</section>`;
   // 12/11/2026 (Clement : « trop de trucs qui servent a rien ») : plus de bouton bookmaker ni de banniere ici.
-  // 25/11/2026 (Clement, strategie « une offre principale par profil ») : l'essai Pro passe EN PREMIER, le Pro
-  // offert contre une inscription chez Lolly Bet, notre partenaire, juste dessous (2 demandes en 2 semaines en tete).
+  // 06/12/2026 (Clement) : le « Pro offert » contre une inscription chez Lolly Bet est retire ; l'essai Pro reste seul.
   const secs=[];
   secs.push(['offre',`<div id="offreMatch" class="gate">${repli}</div>`,null,true]);
-  secs.push(['prooffert',carteProOffert(),null,true]);
   // Bouton du site de paris (Lolly Bet depuis le 11/11) discret SOUS l'offre Pro (09/11/2026, Clement) : le visiteur qui ne prend pas Pro
   // peut voir les cotes du match chez 1win (en direct apres le coup d'envoi). Aucun pari devoile.
   // Apercu HONNETE (controle UX du 04/10/2026, tour 2) : seulement ce que Pro aura sur CE match
@@ -1883,7 +1880,13 @@ async function init(){
     // du panneau prix abonnement ») : depuis le 20/09, un match TERMINE s'ouvrait a tous (sections publiques,
     // sans mur), alors que la decision du 28/09 (match-data) remet le mur payant sur les matchs termines.
     // Desormais : tout match non offert -> mur Pro pour un non-abonne, termine ou non.
-    if(!isFree&&!vuePro){renderProWall(raw,ctx);return;}
+    // 06/12/2026 (Clement : « tu caches juste le marche qu'on donne, c'est tout ») : si le fichier public porte
+    // les chiffres du modele (p1...), la page s'ouvre a tous avec le pari seul derriere le paiement ; sinon
+    // (ancien fichier sans chiffres) le mur d'avant.
+    if(!isFree&&!vuePro){
+      if(raw.p1!=null||raw.analyse_card||raw.sim_resume){render(raw,{vuePro:false,pariReserve:true,panneau:false,ctx});return;}
+      renderProWall(raw,ctx);return;
+    }
     // Compte gratuit sur le match offert : toutes les sections, panneau Marches flou
     // (cadenas Pro sur le panneau seulement). Match termine : aucun panneau (plus rien a jouer).
     render(raw,{vuePro,verrouPro:!vuePro&&isFree&&!termine,panneau:termine?false:undefined});

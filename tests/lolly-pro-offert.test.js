@@ -49,64 +49,6 @@ test("page : bouton vers /go/lolly/site, 18+, aucun texte utilisateur en innerHT
   assert.match(js, /from\(TABLE\)\.insert\(\{ identifiant: v, partenaire: "lolly" \}\)/);
 });
 
-test("offre Lolly : formulation exacte, jamais « 100 € offerts », pas de code promo, aucune emoticone", () => {
-  const sp = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v).replace(/\u00a0/g, " ")]));
-  const fr = sp(dict("fr").lolly_page);
-  assert.equal(fr.offer_main, "1er pari remboursé en cash jusqu’à 100 €");
-  // 17/11/2026 : l'attente annonce une reponse sous 24 h, sur cette page (personne n'est prevenu autrement).
-  assert.equal(fr.pro_pending, "Demande reçue. On vérifie ton inscription chez Lolly Bet et on te répond sous 24 h, ici, sur cette page.");
-  const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
-  for (const l of LOCALES) {
-    const txt = JSON.stringify(dict(l).lolly_page) + JSON.stringify(dict(l).match_page.pro_offert_text);
-    assert.doesNotMatch(txt, /100\s?€\s?offerts|€100 free|100 € gratis|100 € grátis/i, l);
-    assert.doesNotMatch(txt, /d[ée]p[oô]s(e|er|ez) 20/i, l + " : jamais pousser a deposer 20 €");
-    assert.doesNotMatch(txt, emoji, l);
-  }
-});
-
-test("7 dictionnaires : memes cles, titre et description de page, option du cadenas avec {book}", () => {
-  const ref = Object.keys(dict("fr").lolly_page).sort();
-  for (const l of LOCALES) {
-    const d = dict(l);
-    assert.deepEqual(Object.keys(d.lolly_page).sort(), ref, l);
-    for (const k of ref) assert.ok(String(d.lolly_page[k]).trim(), l + " " + k);
-    assert.ok(d.geo.meta.lolly.title && d.geo.meta.lolly.description, l);
-    assert.match(d.match_page.pro_offert_text, /\{book\}/, l);
-    assert.ok(d.match_page.pro_offert_title && d.match_page.pro_offert_or, l);
-    assert.match(d.lolly_page.pro_ok, /\{date\}/, l);
-    assert.match(d.lolly_page.pro_declared, /\{id\}/, l);
-    const part = JSON.parse(read("i18n/parts/lolly." + l + ".json"));
-    assert.deepEqual(part.lolly_page, d.lolly_page, l + " : partie et dictionnaire identiques");
-  }
-});
-
-test("pages generees dans chaque version, hors sitemap, liens courts /lolly", () => {
-  for (const d of DIRS) {
-    const p = read(d + "/lolly.html");
-    assert.match(p, new RegExp('rel="canonical" href="https://iashark\\.com/' + d + '/lolly\\.html"'), d);
-    assert.match(p, /noindex/, d);
-  }
-  assert.match(read("scripts/i18n-manifest.js"), /\{file: "lolly\.html", noSitemap: true\}/);
-  assert.match(read("i18n/i18n.js"), /"lolly\.html"/);
-  const r = read("_redirects");
-  assert.match(r, /^\/lolly\.html\s+\/fr\/lolly\.html\s+301!$/m);
-  assert.match(r, /^\/lolly\s+\/fr\/lolly\.html\s+301!$/m);
-  assert.match(read("en/lolly.html"), />Sign up at Lolly Bet</);
-});
-
-test("cadenas Pro de la page match : 2e option « Pro offert 1 mois » vers la page Lolly, mesuree", () => {
-  const src = read("match-page.js");
-  assert.match(src, /secs\.push\(\['prooffert',carteProOffert\(\),null,true\]\);/);
-  assert.match(src, /lien\('lolly\.html'\)\)\}#pro-offert"\$\{suivi\('lolly_pro_offert_match'\)\}/);
-  const ft = read("funnel-track.js");
-  for (const k of ["lolly_page_inscription", "lolly_page_inscription_bas", "lolly_page_banniere", "lolly_page_offre", "lolly_pro_offert_match", "lolly_pro_compte", "lolly_pro_lien", "lolly_pro_declarer", "lolly_pro_outils"]) {
-    assert.match(ft, new RegExp(k + ": true"), k);
-  }
-  for (const k of ["lolly_page_inscription", "lolly_page_offre"]) assert.match(read("lolly.html"), new RegExp('data-track-kind="' + k + '"'), k);
-  for (const k of ["lolly_pro_compte", "lolly_pro_declarer", "lolly_pro_outils"]) assert.match(read("lib/lolly-page.js"), new RegExp('"' + k + '"'), k);
-  assert.match(read("assets/match-page.css"), /\.po-carte\{/);
-});
-
 test("migration 0074 : RLS stricte, jamais d'auto-validation, Pro par le plan famille, fin automatique", () => {
   const sql = read("supabase/migrations/0074_pro_offert_lolly.sql");
   assert.match(sql, /alter table public\.pro_offert_demandes enable row level security;/);
@@ -153,155 +95,6 @@ test("admin : liste a verifier, Valider / Refuser seulement en attente, texte de
   assert.match(js, /loadPartners\(\);\n\s+loadProOffert\(\);/);
 });
 
-test("meme e-mail sur les deux comptes (12/11/2026) : e-mail du compte affiche, champ deja rempli, repere dans l'admin", () => {
-  // E-mail du compte connecte : minuscules, sans espaces ; rien si inconnu ou mal forme.
-  assert.equal(LP.emailCompte({ session: { user: { email: "  Joueur@Exemple.FR " } } }), "joueur@exemple.fr");
-  assert.equal(LP.emailCompte({ user: { email: "a@b.co" } }), "a@b.co");
-  for (const c of [null, {}, { session: null }, { session: { user: {} } }, { session: { user: { email: "pas un mail" } } }, { session: { user: { email: "<x>@y.fr" } } }]) assert.equal(LP.emailCompte(c), "", JSON.stringify(c));
-  // La meme regle des deux cotes : page publique et admin.
-  for (const f of [LP.memeEmail, H.proOffertMemeEmail]) {
-    assert.equal(f("Joueur@Exemple.fr ", "joueur@exemple.fr"), true);
-    assert.equal(f("joueur_75", "joueur@exemple.fr"), false);
-    assert.equal(f("", ""), false);
-    assert.equal(f(null, undefined), false);
-  }
-  const js = read("lib/lolly-page.js");
-  // Etape 2 : l'e-mail du compte et un bouton Copier, par textContent (jamais innerHTML).
-  assert.match(js, /p\.appendChild\(el\("b", "lb-meme-email", email\)\);/);
-  assert.match(js, /navigator\.clipboard\.writeText\(email\)/);
-  assert.doesNotMatch(js, /\.innerHTML\s*=/);
-  // Etape 3 : champ deja rempli avec l'e-mail du compte, bouton qui dit l'action.
-  assert.match(js, /inp\.value = emailCompte\(ctx\);/);
-  assert.match(js, /t\("lolly_page\.pro_send", "Demander mon mois Pro"\)/);
-  // Sans compte : l'etape 1 cree le compte IASHARK (retour sur cette page).
-  assert.match(js, /el\("a", "lb-btn", t\("lolly_page\.pro_signup"/);
-  const html = read("lolly.html");
-  assert.match(html, /<p class="lb-meme" id="lbMeme" hidden><\/p>\s*<a class="lb-cta" id="lbCta" href="\/go\/lolly\/site"/);
-  assert.equal((html.match(/class="lb-cta"/g) || []).length, 1, "un seul bouton Lolly dans le parcours");
-  // Banniere officielle : cliquable avec notre lien, cachee par defaut.
-  assert.match(html, /<a class="lb-banniere" id="lbBanniere" hidden href="\/go\/lolly\/site" target="_blank" rel="sponsored noopener" data-track="lolly_page_banniere"/);
-  // Montree dans la langue de la page quand le partenaire a fourni la banniere (6 langues, 12/11/2026).
-  assert.match(js, /if \(ban && fichier\) \{/);
-  assert.match(js, /ban\.hidden = false; if \(ligne\) ligne\.hidden = true;/);
-  assert.match(js, /\{ fr: "fr\.webp", en: "en\.jpg", es: "es\.jpg", de: "de\.jpg", it: "it\.jpg", pt: "pt\.jpg" \}/);
-  // Inscription venue de la page Lolly : la meme consigne.
-  for (const l of LOCALES) {
-    const d = dict(l);
-    for (const k of ["same_email", "copy", "copied", "pro_send", "step_declare", "step_account"]) assert.ok(String(d.lolly_page[k] || "").trim(), l + " lolly_page." + k);
-    assert.ok(String(d.auth.signup_intro_lolly || "").trim(), l + " auth.signup_intro_lolly");
-  }
-  assert.equal(dict("fr").lolly_page.same_email, "Avec le même e-mail :");
-  assert.match(dict("fr").auth.signup_intro_lolly, /même e-mail que chez Lolly Bet/);
-  // Admin : chaque demande dit si l'identifiant declare est l'e-mail du compte.
-  const adm = read("admin-dashboard.js");
-  assert.match(adm, /H\.proOffertMemeEmail\(d\.identifiant, d\.email\) \? "même e-mail chez Lolly Bet et sur IASHARK" : "identifiant différent de l'e-mail du compte"/);
-  assert.match(read("funnel-track.js"), /lolly_pro_copier: true/);
-});
-
-test("relecture « visiteur » du 12/11 : memes mesures de bouton, textes qui ne promettent pas plus vite que la verification", () => {
-  const css = read("assets/lolly.css");
-  // Memes mesures de bouton sur tout le parcours : 52 px, 16 px.
-  assert.match(css, /\.lb-cta,\.lb-btn\{[^}]*min-height:52px;[^}]*font-size:16px;font-weight:800/);
-  assert.match(read("assets/account.css"), /\.ins #submit\{height:52px;font-size:16px;font-weight:800\}/);
-  // Verification a la main : aucun texte ne dit « tout de suite » ; l'attente dit de revenir sur la page.
-  for (const l of LOCALES) {
-    const d = dict(l);
-    assert.doesNotMatch(d.auth.signup_intro_lolly + " " + d.lolly_page.pro_pending, /tout de suite|right away|enseguida|sofort|subito|logo o teu/i, l);
-    assert.ok(String(d.match_page.bk_pro_link || "").trim(), l + " match_page.bk_pro_link");
-  }
-  assert.match(dict("fr").lolly_page.pro_pending, /^Demande reçue\. .*sous 24 h, ici, sur cette page\.$/);
-  assert.equal(dict("fr").match_page.bk_pro_link, "1 mois de Pro offert : voir comment");
-});
-
-test("l'autre chemin vers le Pro (12/11/2026) : une ligne sous le deblocage des combines et sur Mon compte, bloc partenaire sur la page d'exemple", () => {
-  const A = require("../lib/aujourdhui.js");
-  const pub = { statut: "publie", verrou: "pro" };
-  const rep = (niveau) => ({ niveau, jour: "2026-11-12", blocs: { x5: pub, x10: pub, or: pub, buteur: { statut: "publie", verrou: niveau === "anonyme" ? "compte" : null } } });
-  const src = read("lib/aujourdhui.js");
-  // Compte gratuit : sous le bouton « Passe Pro », UNE ligne vers la page Lolly (jamais un deuxieme bouton).
-  assert.match(src, /bouton\(hrefPro, t\("aujourdhui\.cta_pro", "Passe Pro"\)\), "", offert\);/);
-  assert.match(src, /<a class="aj-offert" href="' \+ esc\(lien\("lolly\.html"\)\) \+ '#pro-offert" data-track="lolly_pro_offert_tickets"/);
-  assert.match(src, /a\.parentNode\.insertBefore\(p, a\.parentNode\.querySelector\("\.aj-offert"\)\);/, "la mention de l'essai reste collee a son bouton");
-  if (typeof A.deverrouillage === "function") {
-    const gratuit = A.deverrouillage(rep("gratuit"), {});
-    if (gratuit) {
-      assert.equal((gratuit.match(/class="aj-offert"/g) || []).length, 1);
-      assert.match(gratuit, /Lolly Bet, notre partenaire/);
-      assert.ok(gratuit.indexOf("aj-cta") < gratuit.indexOf("aj-offert"), "apres le bouton");
-    }
-    const pro = A.deverrouillage(rep("pro"), {});
-    assert.doesNotMatch(String(pro || ""), /aj-offert/, "un abonne Pro ne voit pas la ligne");
-  }
-  // Mon compte (compte gratuit) : la meme ligne sous le composant de paiement.
-  assert.match(read("account-page.js"), /<div id="offreCompte"><\/div>'[\s\S]{0,400}class="aj-offert" href="' \+ esc\(lien\('lolly\.html'\)\) \+ '#pro-offert" data-track="lolly_pro_offert_compte"/);
-  // Page d'exemple : le match fige est termine, le bloc partenaire s'affiche quand meme.
-  assert.match(read("match-page.js"), /const demo=typeof IASHARK_DEMO!=='undefined'&&IASHARK_DEMO;\n\s*const moment=demo\?'avant':momentParieur\(raw\);/);
-  const ft = read("funnel-track.js");
-  for (const k of ["lolly_pro_offert_tickets", "lolly_pro_offert_compte"]) assert.match(ft, new RegExp(k + ": true"));
-  const PART = { fr: /notre partenaire/, en: /our partner/, es: /nuestro socio/, "es-mx": /nuestro socio/, de: /unserem Partner/, it: /nostro partner/, pt: /nossa parceira/ };
-  for (const l of LOCALES) {
-    const v = dict(l).aujourdhui.pro_offert_link;
-    assert.ok(String(v || "").trim(), l);
-    assert.match(v, /Lolly Bet/, l);
-    assert.match(v, PART[l], l + " : Lolly Bet, notre partenaire");
-    assert.equal(JSON.parse(read("i18n/parts/vente." + l + ".json")).aujourdhui.pro_offert_link, v, l);
-  }
-  assert.doesNotMatch(read("assets/aujourdhui.css").split("\n").filter((x) => /^\.aj-offert/.test(x)).join("\n"), /uppercase|monospace/);
-});
-
-test("clic obligatoire (17/11/2026) : 3 etapes, jeton dans le lien, formulaire ferme sans clic note dans la base", async () => {
-  // Etats des etapes : compte, clic, declaration.
-  assert.deepEqual(LP.etapes("sans_compte", null), ["current", "upcoming", "upcoming"]);
-  assert.deepEqual(LP.etapes("a_declarer", null), ["complete", "current", "upcoming"]);
-  assert.deepEqual(LP.etapes("a_declarer", "vu"), ["complete", "complete", "current"]);
-  assert.deepEqual(LP.etapes("refuse", "declare"), ["complete", "complete", "current"]);
-  assert.deepEqual(LP.etapes("refuse", null), ["complete", "current", "upcoming"]);
-  assert.deepEqual(LP.etapes("en_attente", null), ["complete", "complete", "complete"]);
-  assert.deepEqual(LP.etapes("valide", "vu"), ["complete", "complete", "complete"]);
-  assert.equal(LP.etapes("deja_pro", "vu"), null);
-  for (const c of [null, undefined, "", "oui", true]) assert.equal(LP.clicFait(c), false, String(c));
-  assert.equal(LP.clicFait("vu"), true);
-  assert.equal(LP.clicFait("declare"), true);
-  // Le lien du compte porte son jeton ; tout ce qui n'est pas un uuid est ignore.
-  const J = "3f2504e0-4f89-11d3-9a0c-0305e82c3301";
-  assert.equal(LP.lienLolly(J.toUpperCase()), "/go/lolly/site?c=" + J);
-  for (const v of [null, "", "abc", J + "&x=1", "<script>"]) assert.equal(LP.lienLolly(v), "/go/lolly/site", String(v));
-  assert.equal(LP.erreurCle({ message: "pro_offert_sans_clic" }), "clic");
-  // La redirection ne lit le jeton que pour Lolly Bet, et redirige toujours.
-  const G = await import("../netlify/edge-functions/lib/go-links.mjs");
-  assert.equal(G.jetonClic("/go/lolly/site", J), J);
-  assert.equal(G.jetonClic("/go/LOLLY/x", J.toUpperCase()), J);
-  for (const [p, c] of [["/go/vavada/site", J], ["/go/lolly/site", null], ["/go/lolly/site", "1"], ["/go/lolly/site", J + "'"], ["/", J]]) assert.equal(G.jetonClic(p, c), null, p + " " + c);
-  assert.match(G.MARQUER_URL, /^https:\/\/ksvjraqitxouwiabecai\.supabase\.co\/rest\/v1\/rpc\/pro_offert_clic_marquer$/);
-  assert.match(G.CLE_PUBLIQUE, /^eyJ/);
-  assert.ok(read("app-client.js").includes(G.CLE_PUBLIQUE), "la meme cle publique que app-client.js, jamais une cle de service");
-  const go = read("netlify/edge-functions/go.ts");
-  // 30/11 : la redirection est calculee d'abord, mais le clic est toujours note (await) avant de renvoyer la reponse.
-  assert.match(go, /r = goResponse\(u\.pathname\);[\s\S]*if \(jeton\) await noterClic\(jeton\);[\s\S]*return new Response/);
-  assert.match(go, /AbortSignal\.timeout\(1500\)/);
-  // Page : le formulaire n'est rendu que si l'etape 3 est en cours ; l'etat du clic vient de la base.
-  const js = read("lib/lolly-page.js"), html = read("lolly.html");
-  assert.match(js, /if \(statuts\[2\] === "current"\) \{ box\.appendChild\(formulaire\(ctx, etat === "refuse"\)\);/);
-  assert.match(js, /app\.supabase\.rpc\("pro_offert_clic_preparer"\)/);
-  assert.match(js, /app\.supabase\.rpc\("pro_offert_clic_declarer"\)/);
-  assert.doesNotMatch(js, /localStorage/, "rien n'est ouvert sur la foi du navigateur");
-  assert.doesNotMatch(js, /pro_offert_clic_marquer/, "seule la redirection note le clic");
-  assert.match(js, /if \(cle === "clic"\) \{ clic = null; return charger\(\); \}/);
-  assert.equal((html.match(/class="may-steps__step"/g) || []).length, 3);
-  assert.match(html, /id="lbDeja" type="button" hidden data-track="lolly_pro_deja_clique"/);
-  for (const k of ["lolly_page_commencer", "lolly_pro_deja_clique"]) assert.match(read("funnel-track.js"), new RegExp(k + ": true"), k);
-  for (const l of LOCALES) for (const k of ["hero_text", "hero_cta", "step_account", "already_clicked", "click_seen", "pro_err_click", "st_done", "st_current", "st_todo", "steps_label", "proof"]) {
-    assert.ok(String(dict(l).lolly_page[k] || "").trim(), l + " lolly_page." + k);
-  }
-  // Autre preuve : repondre a l'e-mail ou envoyer une capture sur Telegram, dite en une phrase a l'etape 3.
-  for (const l of LOCALES) assert.match(dict(l).lolly_page.proof, /\{tg\}/, l);
-  assert.match(dict("fr").lolly_page.proof, /répondre à notre e-mail ou envoyer une capture/);
-  assert.match(js, /box\.appendChild\(formulaire\(ctx, etat === "refuse"\)\); box\.appendChild\(preuve\(\)\);/);
-  assert.match(js, /var TELEGRAM = "https:\/\/t\.me\/iashark_contact";/);
-  // Rien ne coupe le parcours : pas de fenetre Telegram sur cette page.
-  assert.match(read("lib/telegram-demande.js"), /PAGES_EXCLUES = \/\([^)]*\|lolly\)\/i/);
-});
-
 test("migration 0077 : clic note cote serveur, demande refusee sans clic, jamais d'auto-validation", () => {
   const sql = read("supabase/migrations/0077_pro_offert_clic.sql");
   assert.match(sql, /alter table public\.pro_offert_clics enable row level security;/);
@@ -325,4 +118,14 @@ test("migration 0077 : clic note cote serveur, demande refusee sans clic, jamais
   assert.match(H.proOffertClic("declare"), /^CLIC NON VU/);
   assert.match(H.proOffertClic(null), /avant le contrôle/);
   assert.match(read("admin-dashboard.js"), /facts\.push\(H\.proOffertClic\(d\.clic\)\);/);
+});
+
+test("06/12/2026 : le Pro offert Lolly est retire du site (page, cadenas, inscription, compte) ; la banniere des matchs reste", () => {
+  const fs = require("fs"), path = require("path");
+  const R = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+  for (const d of ["fr", "en", "es", "pt", "gb", "mx", "za"]) assert.ok(!fs.existsSync(path.join(__dirname, "..", d, "lolly.html")), d + "/lolly.html retiree");
+  assert.match(R("_redirects"), /^\/lolly\.html\s+\/fr\/\s+301!/m);
+  assert.ok(!/carteProOffert|prooffert/.test(R("match-page.js")), "plus de carte Pro offert sur la page match");
+  assert.ok(!/signup_pro_title/.test(R("inscription.html")), "plus de proposition a l'inscription");
+  assert.ok(/bk_partner/.test(R("match-page.js")), "la banniere partenaire reste sur la page match");
 });

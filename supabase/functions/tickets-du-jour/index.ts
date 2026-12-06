@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
         session.utilisateur = true;
         const { data: row, error } = await supabase
           .from("users")
-          .select("plan,role")
+          .select("plan,role,pronos_seulement")
           .eq("id", userData.user.id)
           .maybeSingle();
         if (error) session.erreurPlan = true;

@@ -1,21 +1,21 @@
 {
  "version": 1,
- "genere_le": "2026-12-03T01:54:47.152Z",
- "jour": "2026-12-03",
+ "genere_le": "2026-12-06T09:22:23.500Z",
+ "jour": "2026-12-06",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-03. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-06. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
    "paliers": [
     {
-     "j": "2026-12-02",
-     "f": 1570555,
-     "h": "Barcelona",
-     "a": "Atletico Madrid",
-     "m": "total-shots-under-30_5",
-     "p": "Moins de 30,5 tirs",
+     "j": "2026-12-04",
+     "f": 1603089,
+     "h": "Al-Ahli Jeddah",
+     "a": "Al-Faisaly FC",
+     "m": "btts-yes",
+     "p": "Les deux équipes marquent",
      "c": 1.8,
      "r": "gagne",
      "cc": 1.8
@@ -27,12 +27,12 @@
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-01",
-    "n": 2,
-    "h": "Ironi Kiryat Shmona",
-    "a": "Maccabi Tel Aviv",
-    "p": "Moins de 3,5 buts",
-    "k": 1.73
+    "j": "2026-12-03",
+    "n": 1,
+    "h": "Aris",
+    "a": "Omonia 29is Maiou",
+    "p": "Les deux équipes marquent",
+    "k": 1.8
    },
    "objectifs": [
     {
@@ -515,11 +515,33 @@
      "c": 1.8,
      "r": "gagne",
      "cc": 1.8
+    },
+    {
+     "j": "2026-12-03",
+     "f": 1603622,
+     "h": "Aris",
+     "a": "Omonia 29is Maiou",
+     "m": "btts-yes",
+     "p": "Les deux équipes marquent",
+     "c": 1.8,
+     "r": "perdu",
+     "cc": null
+    },
+    {
+     "j": "2026-12-04",
+     "f": 1603089,
+     "h": "Al-Ahli Jeddah",
+     "a": "Al-Faisaly FC",
+     "m": "btts-yes",
+     "p": "Les deux équipes marquent",
+     "c": 1.8,
+     "r": "gagne",
+     "cc": 1.8
     }
    ],
    "bilan": {
-    "gagnes": 30,
-    "perdus": 12,
+    "gagnes": 31,
+    "perdus": 13,
     "annules": 1,
     "non_regles": 0,
     "objectifs": 1
@@ -527,48 +549,27 @@
   },
   {
    "rang": 2,
-   "paliers": [
-    {
-     "j": "2026-12-01",
-     "f": 1651669,
-     "h": "Huesca",
-     "a": "Girona",
-     "m": "over-25",
-     "p": "Plus de 2,5 buts",
-     "c": 1.85,
-     "r": "gagne",
-     "cc": 1.85
-    },
-    {
-     "j": "2026-12-02",
-     "f": 1557489,
-     "h": "Brentford",
-     "a": "Arsenal",
-     "m": "total-shots-over-25_5",
-     "p": "Plus de 25,5 tirs",
-     "c": 1.83,
-     "r": "gagne",
-     "cc": 3.39
-    }
-   ],
-   "gagnes": 2,
-   "cote": 3.39,
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
-    "t": "perdu",
-    "j": "2026-11-30",
-    "n": 0,
-    "h": "NorthEast United",
-    "a": "Minerva Punjab",
-    "p": "NorthEast United : moins de 1,5 but",
-    "k": 1.83
+    "t": "objectif",
+    "j": "2026-12-04",
+    "n": 4,
+    "c": 11.46
    },
    "objectifs": [
     {
      "j": "2026-10-27",
      "n": 7,
      "c": 13.03
+    },
+    {
+     "j": "2026-12-04",
+     "n": 4,
+     "c": 11.46
     }
    ],
    "historique": [
@@ -1034,42 +1035,55 @@
      "c": 1.83,
      "r": "gagne",
      "cc": 3.39
+    },
+    {
+     "j": "2026-12-03",
+     "f": 1560225,
+     "h": "Ferencvarosi TC",
+     "a": "Budapest Honved",
+     "m": "home-team-under-25",
+     "p": "Ferencvarosi TC : moins de 2,5 buts",
+     "c": 1.83,
+     "r": "gagne",
+     "cc": 6.2
+    },
+    {
+     "j": "2026-12-04",
+     "f": 1552542,
+     "h": "Clermont Foot",
+     "a": "Metz",
+     "m": "over-25",
+     "p": "Plus de 2,5 buts",
+     "c": 1.85,
+     "r": "gagne",
+     "cc": 11.46,
+     "o": 1
     }
    ],
    "bilan": {
-    "gagnes": 24,
+    "gagnes": 26,
     "perdus": 18,
     "annules": 0,
     "non_regles": 0,
-    "objectifs": 1
+    "objectifs": 2
    }
   },
   {
    "rang": 3,
-   "paliers": [
-    {
-     "j": "2026-12-02",
-     "f": 1651671,
-     "h": "Mirandes",
-     "a": "Leganes",
-     "m": "over-25",
-     "p": "Plus de 2,5 buts",
-     "c": 2,
-     "r": "gagne",
-     "cc": 2
-    }
-   ],
-   "gagnes": 1,
-   "cote": 2,
-   "etat": "en_cours",
-   "attente": null,
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
+   "etat": "en_attente",
+   "attente": {
+    "j": "2026-12-04"
+   },
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-01",
+    "j": "2026-12-03",
     "n": 1,
-    "h": "Numancia",
-    "a": "Athletic Club",
-    "p": "Les deux équipes marquent",
+    "h": "Hapoel Tel Aviv",
+    "a": "Maccabi Netanya",
+    "p": "Hapoel Tel Aviv : moins de 1,5 but",
     "k": 2
    },
    "objectifs": [
@@ -1449,11 +1463,33 @@
      "c": 2,
      "r": "gagne",
      "cc": 2
+    },
+    {
+     "j": "2026-12-03",
+     "f": 1555557,
+     "h": "Hapoel Tel Aviv",
+     "a": "Maccabi Netanya",
+     "m": "home-team-under-15",
+     "p": "Hapoel Tel Aviv : moins de 1,5 but",
+     "c": 2,
+     "r": "perdu",
+     "cc": null
+    },
+    {
+     "j": "2026-12-04",
+     "f": 1653453,
+     "h": "Monterrey",
+     "a": "Guadalajara Chivas",
+     "m": "total-shots-under-25_5",
+     "p": "Moins de 25,5 tirs",
+     "c": 2,
+     "r": "en_attente",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 22,
-    "perdus": 10,
+    "perdus": 11,
     "annules": 1,
     "non_regles": 0,
     "objectifs": 2

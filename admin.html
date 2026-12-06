@@ -101,6 +101,7 @@
         <li><a href="#ecran-inscrits" data-screen-link="inscrits">Les gens</a></li>
         <li><a href="#ecran-argent" data-screen-link="argent">Argent</a></li>
         <li><a href="#ecran-provenance" data-screen-link="provenance">Réseaux</a></li>
+        <li><a href="#ecran-google" data-screen-link="google">Google &amp; IA</a></li>
         <li><a href="#ecran-paris" data-screen-link="paris">Paris</a></li>
         <li><a href="#ecran-chat" data-screen-link="chat">Chat<span class="tab-count tnum" id="chatTabCount" hidden></span></a></li>
         <li><a href="#ecran-alertes" data-screen-link="alertes">Alertes</a></li>
@@ -285,6 +286,15 @@
     </section>
 
     <!-- Écran 3 : provenance -->
+    <section class="card section" data-screen="provenance" aria-labelledby="lollyTitle">
+      <div class="card-head">
+        <div><h2 class="card-title" id="lollyTitle">Clics vers Lolly</h2><p class="card-sub">Personnes qui ont cliqué sur notre lien Lolly, d'où et sur quel bouton</p></div>
+        <button type="button" class="info" aria-expanded="false" aria-controls="helpLolly" aria-label="Aide : clics vers Lolly">i</button>
+      </div>
+      <p class="help" id="helpLolly" hidden>Chaque passage par notre lien Lolly est compté une fois. Les robots, les aperçus de lien (X, Telegram, WhatsApp), les tests et tes propres clics sont retirés : ce sont des clics de vraies personnes. « Source » = où le lien était posé (site, X, Telegram, e-mail). « Emplacement » = le bouton ou la bannière précis sur le site.</p>
+      <div id="lollyClics"><div class="skel skel-block"></div></div>
+    </section>
+
     <section class="card section" data-screen="provenance" aria-labelledby="channelsTitle">
       <div class="card-head">
         <div><h2 class="card-title" id="channelsTitle">Chaque réseau</h2><p class="card-sub">Visiteurs, visiteurs utiles, inscriptions et paiements, par provenance</p></div>
@@ -503,6 +513,15 @@
       <div id="quality"><div class="skel skel-block"></div></div>
     </section>
 
+    <section class="card section" data-screen="fiabilite" aria-labelledby="removedTitle">
+      <div class="card-head">
+        <div><h2 class="card-title" id="removedTitle">Visites retirées</h2><p class="card-sub">Les 7 derniers jours : pourquoi elles sont retirées, et si certaines se sont quand même inscrites ou ont payé</p></div>
+        <button type="button" class="info" aria-expanded="false" aria-controls="helpRemoved" aria-label="Aide : visites retirées">i</button>
+      </div>
+      <p class="help" id="helpRemoved" hidden>Une visite retirée n'est comptée nulle part dans le tableau de bord. Si l'une d'elles s'est inscrite ou a payé, c'est le signe d'un filtre trop large (une vraie personne retirée par erreur) : regarde la raison indiquée.</p>
+      <div id="removedVisits"><div class="skel skel-block"></div></div>
+    </section>
+
     <div class="grid g2 section" id="filtres" data-screen="fiabilite">
       <section class="card" aria-labelledby="botsTitle">
         <div class="card-head">
@@ -565,6 +584,9 @@
                 <option value="x">X / Twitter</option>
                 <option value="whatsapp">WhatsApp</option>
                 <option value="bing">Bing</option>
+                <option value="moteurs">Autres moteurs</option>
+                <option value="email">E-mail</option>
+                <option value="lolly">Lolly Bet</option>
                 <option value="direct">Direct</option>
                 <option value="other">Autres sites</option>
               </select>
@@ -578,6 +600,35 @@
     </details>
 
     <!-- Paris (07/11/2026) : memes fichiers que le site (preuves/bandeau.json, preuves/bilan-hier.json) -->
+    <!-- Google & IA (06/12/2026) : Search Console (fonction admin-search-console), visites venues des IA et de Google
+         (admin_google_ia, migration 0079), citations par les IA (admin_geo_citations, migration 0080). -->
+    <section class="card section" data-screen="google" aria-labelledby="gscTitle">
+      <div class="card-head">
+        <div><h2 class="card-title" id="gscTitle">Ce que Google dit de ton site</h2><p class="card-sub">Clics, affichages et mots tapés sur Google, d'après Search Console</p></div>
+        <button type="button" class="info" aria-expanded="false" aria-controls="helpGsc" aria-label="Aide : Search Console">i</button>
+      </div>
+      <p class="help" id="helpGsc" hidden>Un <b>affichage</b> = ton site est apparu dans les résultats d'une recherche. Un <b>clic</b> = la personne est venue sur ton site. Le <b>taux de clic</b> = clics divisés par affichages. La <b>position moyenne</b> = ta place dans les résultats : 1 est tout en haut, 10 est en bas de la première page. Ces chiffres viennent directement de Google, pas du comptage du site : ils peuvent différer un peu des visites ci-dessous.</p>
+      <div id="gscBlock"><div class="skel skel-block"></div></div>
+    </section>
+
+    <section class="card section" data-screen="google" aria-labelledby="iaVisitsTitle">
+      <div class="card-head">
+        <div><h2 class="card-title" id="iaVisitsTitle">Visites venues des IA et de Google</h2><p class="card-sub">Qui est arrivé depuis ChatGPT, Perplexity, Gemini, Copilot, Claude ou Google, sur quelle page, et ce qu'il est devenu</p></div>
+        <button type="button" class="info" aria-expanded="false" aria-controls="helpIaVisits" aria-label="Aide : visites venues des IA">i</button>
+      </div>
+      <p class="help" id="helpIaVisits" hidden>Chiffres du site (comptage sans cookie), sur les 30 derniers jours. Une IA est repérée seulement quand elle transmet son nom. Les visites qui arrivent sans nom sont rangées dans « Direct » : elles ne sont pas perdues, mais on ne sait pas d'où elles viennent.</p>
+      <div id="iaVisits"><div class="skel skel-block"></div></div>
+    </section>
+
+    <section class="card section" data-screen="google" aria-labelledby="geoTitle">
+      <div class="card-head">
+        <div><h2 class="card-title" id="geoTitle">Les IA parlent-elles d'IASHARK ?</h2><p class="card-sub">Des questions posées à ChatGPT et aux moteurs de recherche, et ce qu'ils répondent</p></div>
+        <button type="button" class="info" aria-expanded="false" aria-controls="helpGeo" aria-label="Aide : citations par les IA">i</button>
+      </div>
+      <p class="help" id="helpGeo" hidden>Une ligne = une question posée un jour donné. « Cité » veut dire que l'IA a nommé IASHARK dans sa réponse. La colonne « Concurrents cités » dit qui est nommé à notre place. Le but : voir la ligne « Cité » passer de 1 sur 5 à 5 sur 5 au fil des tests.</p>
+      <div id="geoBlock"><div class="skel skel-block"></div></div>
+    </section>
+
     <section class="section" data-screen="paris" aria-labelledby="parisTitle">
       <h2 class="sr-only" id="parisTitle">Les paris</h2>
       <div id="paris"><div class="skel skel-block"></div></div>
@@ -599,6 +650,7 @@
     <section class="section" data-screen="plus" aria-labelledby="plusTitle">
       <h2 class="sr-only" id="plusTitle">Tous les écrans</h2>
       <ul class="plus-list">
+        <li><a href="#ecran-google"><b>Google &amp; IA</b><span>Visites venues de Google et des IA, citations</span></a></li>
         <li><a href="#ecran-chat"><b>Chat</b><span>Ce que les gens écrivent, répondre en direct</span></a></li>
         <li><a href="#ecran-alertes"><b>Alertes</b><span>Notifications sur ton téléphone</span></a></li>
         <li><a href="#ecran-site"><b>Le site</b><span>Pannes, vitesse, matchs affichés</span></a></li>

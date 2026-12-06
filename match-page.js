@@ -1501,8 +1501,16 @@ function render(raw,o){
   // La copie publique est faite AVANT tout calcul : aucune lecture d'un champ du pari.
   const vm=viewModel(o.pariReserve?publicCopy(raw):raw);
   const MS=window.IasharkMatchSections;
-  const secs=o.pariReserve
-    ?[['offre',`<div id="offreMatch" class="gate"><section class="op op--vitrine"><h2 class="op-title">${esc(t('offre_pro.title_match','Passe Pro pour ouvrir ce match'))}</h2>${boutonAction(lien('abonnement.html?duree=month&next='+encodeURIComponent(cheminMatch(raw))),t('match_v4.panel_cta','Passe Pro'),suivi('match_gate_unlock').trim(),'mk-cta')}</section></div>`,null,true]]
+  // MUR UNIQUE (06/12/2026, strategie docs/STRATEGIE-ACCES-PAGE-MATCH.md) : tout le modele est ouvert, le SEUL bloc
+  // verrouille est le pari conseille. Match offert + visiteur sans compte : le bloc propose le compte gratuit ;
+  // tout autre match : le bloc propose les deux formules (composant de paiement) et, juste dessous, le match offert.
+  const compte=o.pariReserve&&o.mur==='compte'?murCompte(vm,raw,o.appel):null;
+  const verrouHero=o.pariReserve&&!compte
+    ?pickB({verrou:'pro',cta:boutonDebloquer('#offreMatch',suivi('match_gate_unlock'),t('match_hero.cta_formulas','Voir les formules'))}):null;
+  const secs=compte
+    ?[['offre',compte.carte,null,true]]
+    :o.pariReserve
+    ?[['offre',`<div id="offreMatch" class="gate"><section class="op op--vitrine"><h2 class="op-title">${esc(t('offre_pro.title_match','Le pari conseillé de ce match'))}</h2>${boutonAction(lien('abonnement.html?duree=month&next='+encodeURIComponent(cheminMatch(raw))),t('match_v4.panel_cta','Passe Pro'),suivi('match_gate_unlock').trim(),'mk-cta')}</section></div>`,null,true]]
     :[['avis',signalCard(vm),t('match_v4.nav_avis','Avis'),false]];
   // Blocs de l'ancienne page qui ne dependent d'aucune section V4.
   const par={
@@ -1545,16 +1553,74 @@ function render(raw,o){
     secs.push([k,par[k][0],vus[g]?null:(LIB_GROUPE[g]||par[k][1]||null),false,g]);
     vus[g]=true;
   });
+  // Bas de page : une seule reprise du meme choix (jamais un deuxieme bloc verrouille).
+  const fin=blocFin(o,raw,compte);
+  if(fin)secs.push(['fin',fin,null,false]);
   // Haut de page : chance, pari et cote de CE compte (connu ici : vue complete). Compte gratuit : la ligne Pro.
   const r0=o.pariReserve?null:vm.model.recommendation;
-  const pick=o.pariReserve?pickB({verrou:'pro'}):r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
+  const pick=o.pariReserve?(compte?compte.pick:verrouHero):r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
     pro:o.verrouPro?ligneProB(cheminMatch(raw),raw.nb_marches,suivi('match_hero_pro')):''}):'';
   paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick,duel:duelB(vm,false)});
-  if(o.pariReserve){
+  if(compte)lierInscription(raw);
+  if(o.pariReserve&&!compte){
     // Composant de paiement (meme que sur le mur) a la place du bouton de repli, des que le module est la.
     const box=document.getElementById('offreMatch'),pub=vm._raw;
-    if(window.IasharkOffrePro&&box)IasharkOffrePro.mount(box,{mode:'vitrine',contexte:'match',next:cheminMatch(raw),connecte:!!(o.ctx&&o.ctx.session),sousTitre:enTeteOffre(pub),suivi:'match_gate_unlock',contenus:Array.isArray(pub.pro_sections)?pub.pro_sections:[],nbMarches:n(pub.nb_marches),pari:etatAnalyse(pub)!=='none',sortie:sortieGratuite(raw,listeDuJour)});
+    if(window.IasharkOffrePro&&box)IasharkOffrePro.mount(box,{mode:'vitrine',contexte:'match',next:cheminMatch(raw),connecte:!!(o.ctx&&o.ctx.session),sousTitre:enTeteOffre(pub)+' '+noteOuverte(),suivi:'match_gate_unlock',contenus:Array.isArray(pub.pro_sections)?pub.pro_sections:[],nbMarches:n(pub.nb_marches),pari:etatAnalyse(pub)!=='none',sortie:sortieGratuite(raw,listeDuJour)});
   }
+}
+
+
+// Phrase du bloc verrouille : ce qui est ouvert, puis ce qui est reserve.
+function noteOuverte(){
+  return `<span class="op-open">${esc(t('match_hero.open_note','Tout le reste du match est ouvert. Seul le pari conseillé est réservé.'))}</span>`;
+}
+// MATCH OFFERT, VISITEUR SANS COMPTE : le bloc verrouille propose le compte gratuit (retour sur ce match), le bouton
+// principal est dans l'en-tete, la ligne Pro dessous. appel : pari servi par le serveur au visiteur (peut etre null).
+function murCompte(vm,raw,appel){
+  const retour=encodeURIComponent(cheminMatch(raw));
+  const donnees=appel?donneesAppel(vm,appel):null;
+  const pari=!!donnees;
+  const titre=pari?t('match_v4.appel_title','Pourquoi ce pari ?'):t('match_v4.free_title','Le pari offert de ce match');
+  const texte=pari?t('match_v4.appel_sub','Ton compte gratuit ouvre l’analyse complète de ce match : le pourquoi, le film du match et le Petit combiné du soir. Sans carte bancaire.'):t('match_v4.free_sub','Crée ton compte gratuit pour voir le pari de ce match. Sans carte bancaire.');
+  const libelleBouton=pari?t('match_v4.appel_cta','Ouvrir l’analyse gratuite'):t('match_hero.cta_unlock','Débloquer mon pari gratuit');
+  const pick=pickB({chance:donnees?donnees.p:null,pari:donnees?donnees.pari:null,cote:donnees?donnees.cote:null,verrou:donnees?null:'compte',
+    cta:boutonDebloquer(lien('inscription.html?next='+retour),suivi('match_avis_unlock'),libelleBouton),
+    pro:ligneProB(cheminMatch(raw),raw.nb_marches,suivi('match_appel_pro'))});
+  const carte=`<div id="offreMatch" class="gate"><section class="op op--vitrine" aria-labelledby="opCompteT">
+    <div class="op-head"><span class="op-lock" aria-hidden="true">${lucide('lock','')}</span><h2 class="op-title" id="opCompteT">${esc(titre)}</h2><div class="op-sub">${noteOuverte()}</div><p class="op-from">${esc(texte)}</p></div>
+    ${boutonDebloquer(lien('inscription.html?next='+retour),suivi('match_avis_unlock'),libelleBouton)}
+    <a class="op-alt op-login" href="${esc(lien('connexion.html?next='+retour))}">${esc(t('match_v4.free_login','J’ai déjà un compte'))}</a>
+  </section></div>`;
+  return {carte,pick};
+}
+// Inscription sur la page : les boutons « Debloquer » ouvrent le formulaire a leur place (lib/inscription-rapide.js).
+function lierInscription(raw){
+  ajouterLigneLollyVisiteur(raw,'offre');
+  const boutons=root.querySelectorAll('[data-track="match_avis_unlock"]');
+  if(!boutons.length)return;
+  besoin('IasharkInscriptionRapide','/lib/inscription-rapide.js').then(IR=>{
+    if(!IR)return;
+    boutons.forEach(b=>b.addEventListener('click',ev=>{if(IR.ouvrir(b))ev.preventDefault();}));
+  });
+}
+// Bas de page : une reprise courte, coherente avec le haut. Visiteur : meme choix que le bloc verrouille ;
+// compte gratuit sur le match offert : le pari de chaque match avec Pronos ; abonne : rien.
+function blocFin(o,raw,compte){
+  let titre,texte,href,libelle,attrs;
+  if(compte){
+    titre=t('match_fin.titre_compte','Le pari de ce match est offert avec un compte gratuit');
+    texte=t('match_fin.texte_compte','Sans carte bancaire. Tu retrouves tout de suite cette analyse, avec le pari en plus.');
+    href=lien('inscription.html?next='+encodeURIComponent(cheminMatch(raw)));libelle=t('match_hero.cta_unlock','Débloquer mon pari gratuit');attrs=suivi('match_avis_unlock');
+  }else if(o.pariReserve){
+    titre=t('match_fin.titre_pro','Tu as tout lu sauf le pari conseillé');
+    texte=t('match_fin.texte_pro','Le pari, sa cote et sa chance de chaque match avec Pronos. Résiliable à tout moment.');
+    href='#offreMatch';libelle=t('match_hero.cta_formulas','Voir les formules');attrs=suivi('match_gate_unlock');
+  }else if(o.verrouPro){
+    titre=t('match_fin.titre_gratuit','Le pari de chaque match, pas seulement celui-ci');
+    texte=t('match_fin.texte_gratuit','Pronos : le pari conseillé de tous les matchs du jour, avec sa cote et sa chance.');
+    href=lien('abonnement.html?duree=month&next='+encodeURIComponent(cheminMatch(raw)));libelle=t('match_fin.cta_gratuit','Voir les formules');attrs=suivi('match_appel_pro');
+  }else return '';
+  return `<section class="fin-match" aria-labelledby="finMatchT"><div><h2 id="finMatchT">${esc(titre)}</h2><p>${esc(texte)}</p></div><a class="btn-b fin-btn" href="${esc(href)}"${attrs}>${esc(libelle)}</a></section>`;
 }
 
 // « L'echantillon, puis la demande » (decision de Clement du 21/10/2026) : sur le match offert,
@@ -1627,7 +1693,7 @@ function renderProWall(raw,ctx){
   const pub=vm._raw;
   const MS=window.IasharkMatchSections;
   // Repli sans module : un lien vers l'abonnement (jamais une page vide).
-  const repli=`<section class="op op--vitrine"><h2 class="op-title">${esc(t('offre_pro.title_match','Passe Pro pour ouvrir ce match'))}</h2>${boutonAction(lien('abonnement.html?duree=month&next='+encodeURIComponent(cheminMatch(raw))),t('match_v4.panel_cta','Passe Pro'),suivi('match_gate_unlock').trim())}</section>`;
+  const repli=`<section class="op op--vitrine"><h2 class="op-title">${esc(t('offre_pro.title_match','Le pari conseillé de ce match'))}</h2>${boutonAction(lien('abonnement.html?duree=month&next='+encodeURIComponent(cheminMatch(raw))),t('match_v4.panel_cta','Passe Pro'),suivi('match_gate_unlock').trim())}</section>`;
   // 12/11/2026 (Clement : « trop de trucs qui servent a rien ») : plus de bouton bookmaker ni de banniere ici.
   // 06/12/2026 (Clement) : le « Pro offert » contre une inscription chez Lolly Bet est retire ; l'essai Pro reste seul.
   const secs=[];
@@ -1637,13 +1703,12 @@ function renderProWall(raw,ctx){
   // Apercu HONNETE (controle UX du 04/10/2026, tour 2) : seulement ce que Pro aura sur CE match
   // (pro_sections, liste publique du calcul quotidien), de faux chiffres constants.
   const contenus=Array.isArray(pub.pro_sections)?pub.pro_sections:[];
-  if(groupeAB()==='B')secs.push(...blocsPublics(vm));
-  if(MS){const ap=MS.apercuFlou({contenus,pari:etatAnalyse(pub)==='ready'});if(ap)secs.push(['apercu',ap,null,true]);}
+  secs.push(...blocsPublics(vm));
   // Panneau flou (ordinateur) : un cadenas et la ligne « Ce que tu debloques », SANS bouton :
   // le seul bouton de la page est celui du composant de paiement (controle UX du 04/10).
   // En francais seulement (controle de l'avocat du diable du 04/10, point 4), et seulement si
   // ce match a un panneau pour Pro (nb_marches).
-  paint(vm,secs,{sansStats:true,pick:pickB({verrou:'pro'}),duel:duelB(vm,true),panneau:MS&&estFr()&&n(pub.nb_marches)>0?{html:MS.panneauFlou(pub.nb_marches,''),flou:true,fab:false}:null});
+  paint(vm,secs,{sansStats:true,pick:pickB({verrou:'pro',cta:boutonDebloquer('#offreMatch',suivi('match_gate_unlock'),t('match_hero.cta_formulas','Voir les formules'))}),duel:duelB(vm,true),panneau:MS&&estFr()&&n(pub.nb_marches)>0?{html:MS.panneauFlou(pub.nb_marches,''),flou:true,fab:false}:null});
   const box=document.getElementById('offreMatch');
   if(window.IasharkOffrePro&&box)IasharkOffrePro.mount(box,{mode:'vitrine',contexte:'match',next:cheminMatch(raw),connecte:!!(ctx&&ctx.session),sousTitre:enTeteOffre(pub),suivi:'match_gate_unlock',contenus,nbMarches:n(pub.nb_marches),pari:etatAnalyse(pub)!=='none',sortie:sortieGratuite(raw,listeDuJour)});
 }
@@ -1669,12 +1734,7 @@ function renderAuthWall(raw,appel){
     <a class="op-alt op-login" href="${esc(lien('connexion.html?next='+retour))}">${esc(t('match_v4.free_login','J’ai déjà un compte'))}</a>
   </section>`;
   const secs=[['offre',carte,null,true]];
-  if(groupeAB()==='B')secs.push(...blocsPublics(vm));
-  // Apercu de ce que voit un COMPTE GRATUIT sur ce match : toutes les sections sauf le panneau
-  // Marches (decision de Clement du 04/10/2026), donc la liste publique pro_sections (ce qui existe
-  // vraiment sur ce match, aucun chiffre) ; repli : ce que montre la copie publique. Faux chiffres
-  // constants.
-  if(MS){const pub=vm._raw,contenus=Array.isArray(pub.pro_sections)?pub.pro_sections:MS.contenusPro(pub);const ap=MS.apercuFlou({offert:true,contenus,pari:etatAnalyse(pub)==='ready'});if(ap)secs.push(['apercu',ap,null,true]);}
+  secs.push(...blocsPublics(vm));
   paint(vm,secs,{sansStats:true,pick,duel:duelB(vm,true)});
   // INSCRIPTION SUR LA PAGE (25/11/2026, decision de Clement) : le bouton « Debloquer » (dans l'en-tete depuis
   // le 30/11/2026) ouvre le formulaire a sa place (lib/inscription-rapide.js) ; la moitie des visiteurs partait
@@ -1873,6 +1933,8 @@ async function init(){
           if(x&&x.appel_sans_compte===true&&x.pari_rec)appel=x;
         }
       }catch(e){appel=null;}
+      // 06/12/2026 : si le fichier public porte les chiffres du modele, la page s'ouvre (mur = pari seul) ; sinon l'ancien mur.
+      if(raw.p1!=null||raw.analyse_card||raw.sim_resume){listeDuJour=list;render(raw,{vuePro:false,pariReserve:true,mur:'compte',appel,panneau:false,ctx});return;}
       renderAuthWall(raw,appel);return;
     }
     listeDuJour=list;

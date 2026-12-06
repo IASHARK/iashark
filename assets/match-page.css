@@ -882,3 +882,17 @@ a{color:inherit}
   .duel-b--2{grid-template-columns:1fr 1fr;gap:40px}
 }
 @media (prefers-reduced-motion:reduce){.rp-arc{transition:none}}
+
+/* ---------- Acces a la page match (06/12/2026) : un seul bloc verrouille, le reste ouvert ---------- */
+.op-open{display:block;margin:4px 0 0;color:var(--soft);font:500 15px/1.4 var(--body)}
+.fin-match{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px;border:1px solid var(--accent-border);border-radius:var(--radius);background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(13,21,32,.9) 70%)}
+.fin-match h2{margin:0 0 6px;font:800 19px/1.25 var(--body);color:#f4f7fb}
+.fin-match p{margin:0;color:var(--soft);font:400 15px/1.45 var(--body)}
+.fin-match .fin-btn{flex:0 0 auto;min-width:220px;padding:0 22px}
+@media (max-width:640px){.fin-match{flex-direction:column;align-items:stretch;padding:18px}.fin-match .fin-btn{min-width:0}}
+/* Avec le panneau Marches a gauche, la colonne centrale est etroite : l'en-tete reste sur une colonne (le pari ne se tasse plus). */
+@media (min-width:900px){
+  .page.has-mk .card.hero-b{grid-template-columns:minmax(0,1fr)}
+  .page.has-mk .hero-b .pick-b{grid-column:1;grid-row:auto}
+  .page.has-mk .hero-b .hero-vs{margin-left:0}
+}

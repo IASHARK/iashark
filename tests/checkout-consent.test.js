@@ -85,12 +85,11 @@ test("sans les cases, le paiement est bloque ; le payload suit le regime", () =>
   // Clement) -> de nouveau une seule version, sans surcharge par repertoire.
   // 25/10/2026 : baisse des prix en euros -> CGV des versions en euros (racine, fr, es, de,
   // it, pt) au 25/10 ; /en/ (USD), /gb/, /za/, /mx/ gardent celles du 04/10.
-  assert.equal(lib.TERMS_VERSION, "2026-10-25");
-  assert.deepEqual({ ...lib.TERMS_VERSIONS }, { en: "2026-10-04", gb: "2026-10-04", za: "2026-10-04", mx: "2026-10-04" });
-  for (const d of ["", "fr", "es", "de", "it", "pt"]) assert.equal(lib.termsVersionFor(d), "2026-10-25", d || "racine");
-  for (const d of ["gb", "za", "mx", "en"]) assert.equal(lib.termsVersionFor(d), "2026-10-04", d);
-  assert.equal(lib.buildPayload({ terms: true, waiver: true }, eu, { dir: "fr" }).terms_version, "2026-10-25");
-  assert.equal(lib.buildPayload({ terms: true, waiver: true }, lib.regimeFor("us"), { dir: "en" }).terms_version, "2026-10-04", "/en/ (marche us)");
+  assert.equal(lib.TERMS_VERSION, "2026-12-06");
+  assert.deepEqual({ ...lib.TERMS_VERSIONS }, {}, "une seule version des CGV depuis le 06/12/2026");
+  for (const d of ["", "fr", "es", "de", "it", "pt", "gb", "za", "mx", "en"]) assert.equal(lib.termsVersionFor(d), "2026-12-06", d || "racine");
+  assert.equal(lib.buildPayload({ terms: true, waiver: true }, eu, { dir: "fr" }).terms_version, "2026-12-06");
+  assert.equal(lib.buildPayload({ terms: true, waiver: true }, lib.regimeFor("us"), { dir: "en" }).terms_version, "2026-12-06", "/en/ (marche us)");
   assert.equal(lib.buildPayload({ terms: true, waiver: true }, mx, {}).waiver, null, "mx : aucune renonciation envoyee");
   assert.match(lib.TERMS_VERSION, /^\d{4}-\d{2}-\d{2}$/);
 });
@@ -231,8 +230,8 @@ test("create-checkout-session : 400 consent_required traduit, consentement stock
   assert.match(refus, /code: consent\.code/);
   assert.match(refus, /msg\(MESSAGES, "consent_required", pickLocale\(req, requestedLocale\)\)/);
   const bloc = src.slice(src.indexOf("const baseSession"), sessionAt);
-  assert.match(bloc, /metadata: \{ market: usedMarket, plan: "pro", interval: usedInterval, \.\.\.consent\.metadata \}/);
-  assert.match(bloc, /subscription_data: \{ metadata: \{ market: usedMarket, plan: "pro", interval: usedInterval, \.\.\.consent\.metadata \} \}/);
+  assert.match(bloc, /metadata: \{ market: usedMarket, plan: "pro", iashark_plan: usedInterval === "pronos" \? "pronos" : "combines", interval: usedInterval, \.\.\.consent\.metadata \}/);
+  assert.match(bloc, /subscription_data: \{ metadata: \{ market: usedMarket, plan: "pro", iashark_plan: usedInterval === "pronos" \? "pronos" : "combines", interval: usedInterval, \.\.\.consent\.metadata \} \}/);
   const table = src.slice(src.indexOf("consent_required: {"), src.indexOf("consent_required: {") + 1500);
   for (const loc of LOCALES) assert.match(table, new RegExp('(^|\\s|")' + loc.replace("-", "\\-") + '"?: "'), "message consent_required manquant en " + loc);
 });

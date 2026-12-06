@@ -136,7 +136,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
     <a href="jeu-responsable.html">Gioco responsabile</a>
   </nav>
   <h1 class="page-title">Condizioni generali di vendita</h1>
-  <div class="page-date">Ultimo aggiornamento: 25 ottobre 2026</div>
+  <div class="page-date">Ultimo aggiornamento: 6 dicembre 2026</div>
   <!-- LEGAL REVIEW: 19/09/2026 - owner decisions: weekly, monthly and annual plans payable on the EUR market (config/markets.json#fr.checkoutOpen, Stripe Prices in fr.stripePriceIds); 'VAT included' replaced in article 6 by the French VAT franchise mention (art. 293 B CGI). Prices, billing periods, renewal, withdrawal and cancellation rules unchanged from the 16/09/2026 text and aligned with the French terms of 19/09/2026 (legal/fr/cgv.html). Previous version archived in legal/it/archives/cgv-2026-09-16.html. Status: REVIEW. -->
 
   <div class="warn-box">
@@ -174,40 +174,35 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
 
   <!-- LEGAL REVIEW: articles 5 to 9 rewritten on 16/09/2026 for the single Pro plan sold weekly, monthly or annually - REVIEW status, translation adapted from the French terms (legal/fr/cgv.html), to be reviewed by a lawyer before the Stripe prices are opened; same open points J1 to J6 as the French version. Prices and computed values taken from config/markets.json (tests/cgv-pro-prices.test.js). -->
   <section class="section">
-    <h2>Articolo 5 — Abbonamento IASHARK Pro</h2>
-    <p>IASHARK Pro è un'offerta unica. Per tutta la sua durata, l'abbonamento dà accesso alle seguenti funzionalità:</p>
+    <h2>Articolo 5 — Abbonamenti IASHARK Pro</h2>
+    <!-- LEGAL REVIEW: 06/12/2026 - decision du proprietaire : deux formules mensuelles identiques dans tous les pays (Pronos 6,95 / Pronos + Combines 9,95, devises locales dans config/markets.json), plus de formule a la semaine ni a l'annee, plus d'essai gratuit, resiliable a tout moment, aucune garantie commerciale ni remboursement hors droits legaux (retractation, garantie legale). Les abonnements souscrits avant le 06/12/2026 gardent leurs conditions (versions archivees dans archives/). Statut : REVIEW, a faire relire par un juriste (points a confirmer : formulation de l'absence de garantie commerciale, articulation avec la retractation de 14 jours, information des abonnes existants). Version precedente archivee dans archives/. -->
+    <p>IASHARK offre due abbonamenti mensili, a scelta:</p>
     <ul>
-      <li>analisi completa di tutte le partite e di tutti i campionati disponibili;</li>
-      <li>filtri avanzati e indicatori di affidabilità dettagliati;</li>
-      <li>diario delle decisioni sincronizzato con il Suo account;</li>
-      <li>monitoraggio della bankroll collegato al Suo account.</li>
+      <li><strong>Pronostici</strong>: la scommessa scelta dal modello per ogni partita (mercato, selezione e quota), la sua probabilità e i motivi della scelta;</li>
+      <li><strong>Pronostici + Multiple</strong>: tutto ciò che contiene Pronostici, più la multipla piccola e quella grande del giorno e la Selezione d'oro.</li>
     </ul>
-    <p>L'abbonamento può essere sottoscritto per un periodo settimanale, mensile o annuale. <strong>Contenuti e funzionalità sono identici qualunque sia il periodo scelto</strong>: cambiano solo l'importo e la frequenza degli addebiti.</p>
-    <p>L'elenco delle competizioni coperte e il dettaglio delle funzionalità possono cambiare, senza tuttavia che il servizio venga mai ridotto in modo sostanziale durante un periodo già pagato.</p>
+    <p><strong>Il contenuto di ciascun abbonamento è identico per tutti gli abbonati</strong>: cambiano solo l'abbonamento scelto e il suo importo.</p>
+    <p>L'elenco delle competizioni coperte e il dettaglio delle funzionalità possono cambiare, senza tuttavia che il servizio sia sostanzialmente ridotto durante un periodo già pagato.</p>
   </section>
 
   <section class="section">
-    <h2>Articolo 6 — Prezzi e durate</h2>
-    <!-- LEGAL REVIEW: 25/10/2026 - owner decision: price reduction (weekly 4.99 EUR, monthly 14.99 EUR with the 7-day trial unchanged, annual 99 EUR). New Stripe Prices on the same product; existing subscriptions keep their price (old Prices neither archived nor modified): no increase, so no notice is due under the price-change paragraph. Version of 04/10/2026 archived in archives/cgv-2026-10-04.html. Status: REVIEW. -->
+    <h2>Articolo 6 — Prezzi e abbonamenti</h2>
     <div class="highlight">
-      <p><strong>Settimanale: 4,99 € a settimana.</strong> Addebito alla sottoscrizione, poi ogni settimana nello stesso giorno. Rinnovo automatico ogni settimana fino alla disdetta, senza vincolo di durata.</p>
-      <p><strong>Mensile: 14,99 € al mese.</strong> Addebito alla sottoscrizione, poi ogni mese alla stessa data. Rinnovo automatico ogni mese fino alla disdetta, senza vincolo di durata.</p>
-      <p><strong>Annuale: 99 € all'anno.</strong> Addebito unico alla sottoscrizione, poi a ogni data di anniversario. Periodo pagato per dodici mesi e rinnovato automaticamente per un anno salvo disdetta prima della scadenza (articolo 9).</p>
+      <p><strong>Pronostici: 6,95 € al mese.</strong> Addebito alla sottoscrizione, poi ogni mese alla stessa data. Rinnovo automatico ogni mese fino alla disdetta, senza durata minima.</p>
+      <p><strong>Pronostici + Multiple: 9,95 € al mese.</strong> Addebito alla sottoscrizione, poi ogni mese alla stessa data. Rinnovo automatico ogni mese fino alla disdetta, senza durata minima.</p>
       <p>IVA non applicabile, articolo 293 B del Codice generale delle imposte francese (CGI).</p>
     </div>
-    <p>A titolo informativo, 99 € all'anno corrispondono a 8,25 € al mese, ossia il 44% in meno rispetto a dodici mesi con la tariffa mensile (179,88 €).</p>
-    <p>Il prezzo applicabile è quello indicato nella pagina Abbonamento per il periodo scelto e riepilogato nella pagina di pagamento prima della conferma dell'ordine. Qualsiasi modifica del prezzo Le sarà comunicata prima della sua entrata in vigore; si applicherà soltanto a partire dal periodo di fatturazione successivo e Lei potrà disdire l'abbonamento prima di tale data.</p>
-    <!-- LEGAL REVIEW: 04/10/2026 - owner decision: 7-day free trial kept and shown (monthly plan only, first subscription, card required, automatic charge at the end of the trial unless cancelled). Matches the live create-checkout-session function (v23, trial.ts, read on 04/10/2026: TRIAL_DAYS absent = 7, monthly only, once per account and per Stripe customer, subscription stopped if no card at the end). No reminder before the end of the trial is promised: the trial-reminder function exists but its scheduled job (0042) is not applied in the database. To be checked by a lawyer: how the trial interacts with the withdrawal/cancellation period. Previous version archived in archives/cgv-2026-09-19.html. Status: REVIEW. -->
-    <p><strong>Prova di 7 giorni (solo formula mensile).</strong> Per un primo abbonamento mensile, i primi 7 giorni sono gratuiti. La carta di pagamento Le viene richiesta alla sottoscrizione; durante la prova non viene addebitato alcun importo. Alla fine della prova l'abbonamento mensile inizia automaticamente: vengono addebitati 14,99 €, poi ogni mese alla stessa data, salvo disdetta prima della fine della prova da «Il mio account», che impedisce qualsiasi addebito. Se alla fine della prova non è disponibile un mezzo di pagamento valido, l'abbonamento termina. La prova è concessa una sola volta: un account, o un cliente del nostro fornitore di pagamento, che ha già avuto un abbonamento non vi ha diritto. Le formule settimanale e annuale non prevedono prova: sono addebitate dalla sottoscrizione. La prova può essere modificata o ritirata per le nuove sottoscrizioni; la sua durata è indicata prima del pagamento.</p>
+    <p>Non esiste né un abbonamento settimanale, né uno annuale, né un periodo di prova gratuito: il primo addebito avviene alla sottoscrizione.</p>
+    <p>Il prezzo applicabile è quello mostrato nella pagina Abbonamento per l'abbonamento scelto e riepilogato nella pagina di pagamento prima della conferma dell'ordine. Ogni modifica di prezzo Le sarà comunicata prima della sua entrata in vigore; si applicherà solo al periodo di fatturazione successivo e Lei potrà disdire l'abbonamento prima di tale data.</p>
+    <p><strong>Abbonamenti sottoscritti prima del 6 dicembre 2026.</strong> Proseguono alle condizioni, al prezzo e con le funzionalità della loro sottoscrizione (IASHARK conserva le versioni precedenti di queste condizioni), fino alla disdetta.</p>
+    <p>IASHARK non offre alcuna garanzia di risultato né garanzia «soddisfatti o rimborsati»: i rimborsi sono limitati a quelli imposti dalla legge (articolo 8).</p>
   </section>
 
   <section class="section">
     <h2>Articolo 7 — Pagamento e rinnovo</h2>
-    <p>Il pagamento è sicuro e gestito da Stripe (<a href="https://stripe.com" target="_blank" rel="noopener">stripe.com</a>). IASHARK non conserva alcun dato relativo alle carte di pagamento. Il primo addebito avviene al momento della sottoscrizione oppure, per un primo abbonamento mensile, alla fine della prova (articolo 6). L'abbonamento si rinnova poi automaticamente alla fine di ogni periodo, per un periodo di pari durata e al prezzo allora in vigore.</p>
-    <!-- LEGAL REVIEW: 19/09/2026 - (a) annual renewal information: template ready (annual_renewal_reminder, D-45 by default, 90 to 30 day window), sending to be enabled (Resend + scheduled job) before the first annual renewal, otherwise the annual-plan paragraph of article 9 applies; (b) changing billing period: check that the Stripe customer portal configuration (STRIPE_PORTAL_CONFIGURATION_ID or default configuration) applies the rule below (longer period immediate with proration, shorter period at the end of the paid period) - otherwise correct this paragraph and compte_page.change_interval_note. -->
-    <p><strong>Abbonamento annuale: informazione prima del rinnovo.</strong> La informiamo via email, non prima di tre mesi e non oltre un mese prima della scadenza, della possibilità di non rinnovare l'abbonamento annuale. L'email indica la data di scadenza, l'importo che sarà addebitato e come disdire online.</p>
-    <p><strong>Cambio di durata.</strong> Può cambiare durata dalla pagina «Il mio account», nell'area di fatturazione del nostro fornitore di servizi di pagamento. Il passaggio a una durata più lunga (ad esempio da mensile ad annuale) ha effetto immediato: il nuovo periodo viene addebitato subito, dedotta pro rata la parte non utilizzata del periodo in corso. Il passaggio a una durata più breve (ad esempio da annuale a mensile) ha effetto alla fine del periodo già pagato, senza rimborso né addebiti aggiuntivi fino ad allora. Importo e data di efficacia sono mostrati prima della conferma. Un abbonamento in corso non può essere sottoscritto una seconda volta.</p>
-    <p>In caso di mancato pagamento di un rinnovo, il nostro fornitore di servizi di pagamento può effettuare nuovi tentativi di addebito. L'accesso Pro è mantenuto per 1 giorno dopo la fine del periodo pagato per l'abbonamento settimanale e per 4 giorni per gli abbonamenti mensile e annuale; in assenza di regolarizzazione del pagamento, l'account torna all'accesso gratuito.</p>
+    <p>Il pagamento è sicuro e gestito da Stripe (<a href="https://stripe.com" target="_blank" rel="noopener">stripe.com</a>). IASHARK non conserva alcun dato bancario. Il primo pagamento avviene alla sottoscrizione. L'abbonamento si rinnova poi automaticamente ogni mese, per un periodo di un mese e al prezzo allora in vigore.</p>
+    <p><strong>Cambio di abbonamento.</strong> Per passare da Pronostici a Pronostici + Multiple, o viceversa, disdica l'abbonamento da «Il mio account» e sottoscriva l'altro, oppure ci scriva a <a href="mailto:contact@iashark.com">contact@iashark.com</a>. L'importo è mostrato prima della conferma. Un abbonamento in corso non può essere sottoscritto una seconda volta.</p>
+    <p>In caso di mancato pagamento di un rinnovo, il nostro fornitore di servizi di pagamento può effettuare nuovi tentativi. L'accesso Pro è mantenuto per 4 giorni dopo la fine del periodo pagato; in assenza di regolarizzazione, l'account torna all'accesso gratuito.</p>
   </section>
 
   <section class="section">
@@ -215,13 +210,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
     <!-- LEGAL REVIEW: withdrawal clause updated 2026-09-13 for checkout consent boxes -->
     <!-- LEGAL REVIEW: (a) points (1) and (2) of the LEGAL REVIEW note at the top of this page describe the checkout before the consent boxes and must be re-checked once the new checkout is live; (b) art. L221-28 13° c) and L221-13 al. 2 require a confirmation of the consumer's express consent and acknowledgement on a durable medium before the end of the withdrawal period - check that the post-payment confirmation email actually contains it, otherwise the withdrawal right is not lost; (c) clause drafted on the digital content basis (L221-28 13°): if the subscription is classified as a service (L221-28 1° / L221-25), the right is only lost once the service is fully performed and a proportionate amount is payable on withdrawal - redraft required. -->
     <!-- LEGAL REVIEW: clause aligned 2026-09-13 with checkout consent boxes; confirm digital service vs digital content classification (CJEU C-234/25) and proportionate amount method -->
-    <p>Lei dispone di 14 giorni dalla sottoscrizione per recedere senza motivazione. Al pagamento Lei chiede espressamente che l'abbonamento inizi subito; tale richiesta non Le fa perdere il diritto di recesso. Se recede entro il termine, La rimborsiamo entro 14 giorni dalla Sua richiesta, dedotto un importo proporzionale al servizio fornito fino alla comunicazione del recesso, calcolato pro rata sulla durata di accesso nel periodo pagato (settimana, mese o anno a seconda dell'abbonamento). Questo diritto si applica qualunque sia il periodo scelto. Nulla è dovuto se tale richiesta espressa non è stata raccolta.</p>
+    <p>Lei dispone di 14 giorni dalla sottoscrizione per recedere senza motivazione. Al pagamento Lei chiede espressamente che l'abbonamento inizi subito; tale richiesta non Le fa perdere il diritto di recesso. Se recede entro il termine, La rimborsiamo entro 14 giorni dalla Sua richiesta, dedotto un importo proporzionale al servizio fornito fino alla comunicazione del recesso, calcolato pro rata sulla durata di accesso nel periodo pagato (un mese). Questo diritto si applica qualunque sia l'abbonamento scelto. Nulla è dovuto se tale richiesta espressa non è stata raccolta.</p>
     <p>La sottoscrizione richiede di spuntare l'accettazione delle presenti condizioni; versione accettata, lingua, data e periodo scelto vengono registrati.</p>
     <p>Per esercitare il recesso, ci invii prima della scadenza del termine una dichiarazione esplicita via email all'indirizzo <a href="mailto:contact@iashark.com">contact@iashark.com</a>, ad esempio utilizzando il modulo tipo riportato di seguito. Il rimborso sarà effettuato al più tardi entro 14 giorni dal ricevimento della Sua richiesta, utilizzando lo stesso mezzo di pagamento impiegato per la sottoscrizione.</p>
     <div class="highlight">
       <p><strong>Modulo tipo di recesso</strong><br>
       All'attenzione di IASHARK, contact@iashark.com:<br>
-      Con la presente notifico il recesso dal contratto relativo all'abbonamento IASHARK Pro (periodo: [settimanale / mensile / annuale]) sottoscritto il [data], a nome di [nome], indirizzo email dell'account: [email].<br>
+      Con la presente notifico il recesso dal contratto relativo all'abbonamento IASHARK Pro (abbonamento: [Pronostici / Pronostici + Multiple]) sottoscritto il [data], a nome di [nome], indirizzo email dell'account: [email].<br>
       Data e firma (in caso di invio in formato cartaceo).</p>
     </div>
   </section>
@@ -229,9 +224,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offse
   <section class="section">
     <h2>Articolo 9 — Disdetta</h2>
     <p>Lei può disdire l'abbonamento in qualsiasi momento, gratuitamente e online, dalla pagina «Il mio account», che dà accesso all'area di fatturazione sicura del nostro fornitore di servizi di pagamento. Può inoltre richiedere la disdetta via email all'indirizzo <a href="mailto:contact@iashark.com">contact@iashark.com</a>.</p>
-    <p>La disdetta ha effetto alla fine del periodo di fatturazione in corso (settimana, mese o anno): Lei conserva l'accesso Pro fino a tale data e non viene effettuato alcun ulteriore addebito. Salvo esercizio del diritto di recesso alle condizioni di cui all'articolo 8, il periodo di fatturazione già iniziato non è rimborsato.</p>
+    <p>La disdetta ha effetto alla fine del periodo di fatturazione in corso (un mese): Lei conserva l'accesso Pro fino a tale data e non viene effettuato alcun ulteriore addebito. Salvo esercizio del diritto di recesso alle condizioni di cui all'articolo 8, il periodo di fatturazione già iniziato non è rimborsato.</p>
     <!-- BLOCKED_DECISION: annual plan - pro-rata refund of the unused part when cancelling during the year (outside withdrawal and outside the case in the next paragraph): current rule kept (no refund, cancellation effective at the annual renewal date). To be confirmed by the owner (and by a lawyer: unfair terms). -->
-    <p>Abbonamento annuale: se non Le è stata inviata l'informazione prevista all'articolo 7, può porre fine gratuitamente all'abbonamento in qualsiasi momento a partire dalla data di rinnovo; le somme versate per il periodo successivo alla disdetta Le sono rimborsate entro trenta giorni (articolo L215-1 del Codice del consumo francese).</p>
     <p>L'eliminazione del Suo account dalla pagina «Il mio account» comporta la previa disdetta di qualsiasi abbonamento in corso.</p>
   </section>
 

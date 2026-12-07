@@ -1,10 +1,10 @@
 {
  "version": 1,
- "genere_le": "2026-12-06T19:47:06.444Z",
- "jour": "2026-12-06",
+ "genere_le": "2026-12-07T09:28:14.470Z",
+ "jour": "2026-12-07",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-06. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-07. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
@@ -23,8 +23,10 @@
    ],
    "gagnes": 1,
    "cote": 1.8,
-   "etat": "en_cours",
-   "attente": null,
+   "etat": "en_attente",
+   "attente": {
+    "j": "2026-12-06"
+   },
    "dernier": {
     "t": "perdu",
     "j": "2026-12-03",
@@ -537,6 +539,17 @@
      "c": 1.8,
      "r": "gagne",
      "cc": 1.8
+    },
+    {
+     "j": "2026-12-06",
+     "f": 1550217,
+     "h": "AC Milan",
+     "a": "Parma",
+     "m": "total-shots-on-target-over-8_5",
+     "p": "Plus de 8,5 tirs cadrés",
+     "c": 1.73,
+     "r": "en_attente",
+     "cc": null
     }
    ],
    "bilan": {
@@ -552,8 +565,10 @@
    "paliers": [],
    "gagnes": 0,
    "cote": null,
-   "etat": "en_cours",
-   "attente": null,
+   "etat": "en_attente",
+   "attente": {
+    "j": "2026-12-06"
+   },
    "dernier": {
     "t": "objectif",
     "j": "2026-12-04",
@@ -1058,6 +1073,17 @@
      "r": "gagne",
      "cc": 11.46,
      "o": 1
+    },
+    {
+     "j": "2026-12-06",
+     "f": 1570474,
+     "h": "Athletic Club",
+     "a": "Real Madrid",
+     "m": "total-shots-on-target-under-10_5",
+     "p": "Moins de 10,5 tirs cadrés",
+     "c": 1.83,
+     "r": "en_attente",
+     "cc": null
     }
    ],
    "bilan": {

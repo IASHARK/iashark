@@ -1,10 +1,10 @@
 {
  "version": 1,
- "genere_le": "2026-12-08T11:46:56.634Z",
- "jour": "2026-12-08",
+ "genere_le": "2026-12-09T12:35:50.239Z",
+ "jour": "2026-12-09",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-08. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-09. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
@@ -1024,7 +1024,7 @@
      "h": "NorthEast United",
      "a": "Minerva Punjab",
      "m": "home-team-under-15",
-     "p": "NorthEast United : moins de 1,5 but",
+     "p": "NorthEast United��: moins de 1,5 but",
      "c": 1.83,
      "r": "perdu",
      "cc": null
@@ -1103,11 +1103,11 @@
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-04",
+    "j": "2026-12-08",
     "n": 0,
-    "h": "Monterrey",
-    "a": "Guadalajara Chivas",
-    "p": "Moins de 25,5 tirs",
+    "h": "Al-Gharafa",
+    "a": "Al-Nassr",
+    "p": "Moins de 3,5 buts",
     "k": 2
    },
    "objectifs": [
@@ -1509,11 +1509,22 @@
      "c": 2,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2026-12-08",
+     "f": 1630005,
+     "h": "Al-Gharafa",
+     "a": "Al-Nassr",
+     "m": "under-35",
+     "p": "Moins de 3,5 buts",
+     "c": 2,
+     "r": "perdu",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 22,
-    "perdus": 12,
+    "perdus": 13,
     "annules": 1,
     "non_regles": 0,
     "objectifs": 2

@@ -1,40 +1,26 @@
 {
  "version": 1,
- "genere_le": "2026-12-09T12:35:50.239Z",
- "jour": "2026-12-09",
+ "genere_le": "2026-12-10T16:11:41.983Z",
+ "jour": "2026-12-10",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-09. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-10. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
-   "paliers": [
-    {
-     "j": "2026-12-04",
-     "f": 1603089,
-     "h": "Al-Ahli Jeddah",
-     "a": "Al-Faisaly FC",
-     "m": "btts-yes",
-     "p": "Les deux équipes marquent",
-     "c": 1.8,
-     "r": "gagne",
-     "cc": 1.8
-    }
-   ],
-   "gagnes": 1,
-   "cote": 1.8,
-   "etat": "en_attente",
-   "attente": {
-    "j": "2026-12-06"
-   },
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
+   "etat": "en_cours",
+   "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-03",
-    "n": 1,
-    "h": "Aris",
-    "a": "Omonia 29is Maiou",
-    "p": "Les deux équipes marquent",
-    "k": 1.8
+    "j": "2026-12-09",
+    "n": 2,
+    "h": "Khalidiya",
+    "a": "Al Kuwait",
+    "p": "Plus de 2,5 buts",
+    "k": 1.75
    },
    "objectifs": [
     {
@@ -548,32 +534,89 @@
      "m": "total-shots-on-target-over-8_5",
      "p": "Plus de 8,5 tirs cadrés",
      "c": 1.73,
-     "r": "en_attente",
+     "r": "non_regle",
+     "cc": null
+    },
+    {
+     "j": "2026-12-07",
+     "f": 1653411,
+     "h": "Rosario Central",
+     "a": "Boca Juniors",
+     "m": "total-shots-on-target-under-9_5",
+     "p": "Moins de 9,5 tirs cadrés",
+     "c": 1.8,
+     "r": "gagne",
+     "cc": 1.8
+    },
+    {
+     "j": "2026-12-08",
+     "f": 1652078,
+     "h": "Oxford United",
+     "a": "Brentford U21",
+     "m": "home-team-over-25",
+     "p": "Oxford United : plus de 2,5 buts",
+     "c": 1.73,
+     "r": "gagne",
+     "cc": 3.11
+    },
+    {
+     "j": "2026-12-09",
+     "f": 1630431,
+     "h": "Khalidiya",
+     "a": "Al Kuwait",
+     "m": "over-25",
+     "p": "Plus de 2,5 buts",
+     "c": 1.75,
+     "r": "perdu",
      "cc": null
     }
    ],
    "bilan": {
-    "gagnes": 31,
-    "perdus": 13,
+    "gagnes": 33,
+    "perdus": 14,
     "annules": 1,
-    "non_regles": 0,
+    "non_regles": 1,
     "objectifs": 1
    }
   },
   {
    "rang": 2,
-   "paliers": [],
-   "gagnes": 0,
-   "cote": null,
-   "etat": "en_attente",
-   "attente": {
-    "j": "2026-12-06"
-   },
+   "paliers": [
+    {
+     "j": "2026-12-08",
+     "f": 1563311,
+     "h": "Birmingham",
+     "a": "Watford",
+     "m": "total-shots-over-26_5",
+     "p": "Plus de 26,5 tirs",
+     "c": 1.8,
+     "r": "gagne",
+     "cc": 1.8
+    },
+    {
+     "j": "2026-12-09",
+     "f": 1653978,
+     "h": "Millonarios",
+     "a": "Deportivo Cali",
+     "m": "away-team-over-05",
+     "p": "Deportivo Cali : plus de 0,5 but",
+     "c": 1.83,
+     "r": "gagne",
+     "cc": 3.29
+    }
+   ],
+   "gagnes": 2,
+   "cote": 3.29,
+   "etat": "en_cours",
+   "attente": null,
    "dernier": {
-    "t": "objectif",
-    "j": "2026-12-04",
-    "n": 4,
-    "c": 11.46
+    "t": "non_regle",
+    "j": "2026-12-06",
+    "n": 0,
+    "h": "Athletic Club",
+    "a": "Real Madrid",
+    "p": "Moins de 10,5 tirs cadrés",
+    "k": 1.83
    },
    "objectifs": [
     {
@@ -1024,7 +1067,7 @@
      "h": "NorthEast United",
      "a": "Minerva Punjab",
      "m": "home-team-under-15",
-     "p": "NorthEast United��: moins de 1,5 but",
+     "p": "NorthEast United : moins de 1,5 but",
      "c": 1.83,
      "r": "perdu",
      "cc": null
@@ -1082,15 +1125,37 @@
      "m": "total-shots-on-target-under-10_5",
      "p": "Moins de 10,5 tirs cadrés",
      "c": 1.83,
-     "r": "en_attente",
+     "r": "non_regle",
      "cc": null
+    },
+    {
+     "j": "2026-12-08",
+     "f": 1563311,
+     "h": "Birmingham",
+     "a": "Watford",
+     "m": "total-shots-over-26_5",
+     "p": "Plus de 26,5 tirs",
+     "c": 1.8,
+     "r": "gagne",
+     "cc": 1.8
+    },
+    {
+     "j": "2026-12-09",
+     "f": 1653978,
+     "h": "Millonarios",
+     "a": "Deportivo Cali",
+     "m": "away-team-over-05",
+     "p": "Deportivo Cali : plus de 0,5 but",
+     "c": 1.83,
+     "r": "gagne",
+     "cc": 3.29
     }
    ],
    "bilan": {
-    "gagnes": 26,
+    "gagnes": 28,
     "perdus": 18,
     "annules": 0,
-    "non_regles": 0,
+    "non_regles": 1,
     "objectifs": 2
    }
   },
@@ -1103,11 +1168,11 @@
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-08",
+    "j": "2026-12-09",
     "n": 0,
-    "h": "Al-Gharafa",
-    "a": "Al-Nassr",
-    "p": "Moins de 3,5 buts",
+    "h": "Borussia Dortmund",
+    "a": "Inter",
+    "p": "Borussia Dortmund : moins de 1,5 but",
     "k": 2
    },
    "objectifs": [
@@ -1520,11 +1585,22 @@
      "c": 2,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2026-12-09",
+     "f": 1635650,
+     "h": "Borussia Dortmund",
+     "a": "Inter",
+     "m": "home-team-under-15",
+     "p": "Borussia Dortmund : moins de 1,5 but",
+     "c": 2,
+     "r": "perdu",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 22,
-    "perdus": 13,
+    "perdus": 14,
     "annules": 1,
     "non_regles": 0,
     "objectifs": 2

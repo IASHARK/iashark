@@ -1,16 +1,28 @@
 {
  "version": 1,
- "genere_le": "2026-12-14T15:12:54.034Z",
- "jour": "2026-12-14",
+ "genere_le": "2026-12-15T20:14:35.658Z",
+ "jour": "2026-12-15",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-14. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-15. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
-   "paliers": [],
-   "gagnes": 0,
-   "cote": null,
+   "paliers": [
+    {
+     "j": "2026-12-14",
+     "f": 1654581,
+     "h": "Guadalajara Chivas",
+     "a": "Cruz Azul",
+     "m": "total-shots-on-target-over-8_5",
+     "p": "Plus de 8,5 tirs cadrés",
+     "c": 1.8,
+     "r": "gagne",
+     "cc": 1.8
+    }
+   ],
+   "gagnes": 1,
+   "cote": 1.8,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -613,10 +625,21 @@
      "c": 1.73,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2026-12-14",
+     "f": 1654581,
+     "h": "Guadalajara Chivas",
+     "a": "Cruz Azul",
+     "m": "total-shots-on-target-over-8_5",
+     "p": "Plus de 8,5 tirs cadrés",
+     "c": 1.8,
+     "r": "gagne",
+     "cc": 1.8
     }
    ],
    "bilan": {
-    "gagnes": 35,
+    "gagnes": 36,
     "perdus": 16,
     "annules": 1,
     "non_regles": 1,
@@ -647,10 +670,21 @@
      "c": 1.8,
      "r": "gagne",
      "cc": 3.29
+    },
+    {
+     "j": "2026-12-14",
+     "f": 1560297,
+     "h": "Ferencvarosi TC",
+     "a": "Puskas Academy",
+     "m": "under-35",
+     "p": "Moins de 3,5 buts",
+     "c": 1.8,
+     "r": "gagne",
+     "cc": 5.93
     }
    ],
-   "gagnes": 2,
-   "cote": 3.29,
+   "gagnes": 3,
+   "cote": 5.93,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -1240,10 +1274,21 @@
      "c": 1.8,
      "r": "gagne",
      "cc": 3.29
+    },
+    {
+     "j": "2026-12-14",
+     "f": 1560297,
+     "h": "Ferencvarosi TC",
+     "a": "Puskas Academy",
+     "m": "under-35",
+     "p": "Moins de 3,5 buts",
+     "c": 1.8,
+     "r": "gagne",
+     "cc": 5.93
     }
    ],
    "bilan": {
-    "gagnes": 32,
+    "gagnes": 33,
     "perdus": 18,
     "annules": 0,
     "non_regles": 1,

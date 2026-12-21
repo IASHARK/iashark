@@ -1,38 +1,26 @@
 {
  "version": 1,
- "genere_le": "2026-12-20T06:15:46.689Z",
- "jour": "2026-12-20",
+ "genere_le": "2026-12-21T06:25:31.721Z",
+ "jour": "2026-12-21",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-20. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-21. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
-   "paliers": [
-    {
-     "j": "2026-12-19",
-     "f": 1555583,
-     "h": "Maccabi Netanya",
-     "a": "Beitar Jerusalem",
-     "m": "away-team-under-15",
-     "p": "Beitar Jerusalem : moins de 1,5 but",
-     "c": 1.73,
-     "r": "gagne",
-     "cc": 1.73
-    }
-   ],
-   "gagnes": 1,
-   "cote": 1.73,
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-18",
-    "n": 0,
-    "h": "Waalwijk",
-    "a": "Jong Ajax",
-    "p": "Waalwijk : moins de 2,5 buts",
-    "k": 1.73
+    "j": "2026-12-20",
+    "n": 1,
+    "h": "AEL",
+    "a": "Apoel Nicosia",
+    "p": "Apoel Nicosia : moins de 1,5 but",
+    "k": 1.83
    },
    "objectifs": [
     {
@@ -691,11 +679,22 @@
      "c": 1.73,
      "r": "gagne",
      "cc": 1.73
+    },
+    {
+     "j": "2026-12-20",
+     "f": 1603642,
+     "h": "AEL",
+     "a": "Apoel Nicosia",
+     "m": "away-team-under-15",
+     "p": "Apoel Nicosia : moins de 1,5 but",
+     "c": 1.83,
+     "r": "perdu",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 37,
-    "perdus": 20,
+    "perdus": 21,
     "annules": 1,
     "non_regles": 1,
     "objectifs": 1
@@ -703,9 +702,21 @@
   },
   {
    "rang": 2,
-   "paliers": [],
-   "gagnes": 0,
-   "cote": null,
+   "paliers": [
+    {
+     "j": "2026-12-20",
+     "f": 1584115,
+     "h": "Fortuna Düsseldorf",
+     "a": "Rot-Weiß Essen",
+     "m": "away-team-under-15",
+     "p": "Rot-Weiß Essen : moins de 1,5 but",
+     "c": 1.83,
+     "r": "gagne",
+     "cc": 1.83
+    }
+   ],
+   "gagnes": 1,
+   "cote": 1.83,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -1364,10 +1375,21 @@
      "c": 1.8,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2026-12-20",
+     "f": 1584115,
+     "h": "Fortuna Düsseldorf",
+     "a": "Rot-Weiß Essen",
+     "m": "away-team-under-15",
+     "p": "Rot-Weiß Essen : moins de 1,5 but",
+     "c": 1.83,
+     "r": "gagne",
+     "cc": 1.83
     }
    ],
    "bilan": {
-    "gagnes": 33,
+    "gagnes": 34,
     "perdus": 23,
     "annules": 0,
     "non_regles": 1,
@@ -1398,10 +1420,21 @@
      "c": 2.05,
      "r": "gagne",
      "cc": 4.1
+    },
+    {
+     "j": "2026-12-20",
+     "f": 1593392,
+     "h": "Panathinaikos",
+     "a": "Iraklis 1908",
+     "m": "away-team-over-05",
+     "p": "Iraklis 1908 : plus de 0,5 but",
+     "c": 2,
+     "r": "gagne",
+     "cc": 8.2
     }
    ],
-   "gagnes": 2,
-   "cote": 4.1,
+   "gagnes": 3,
+   "cote": 8.2,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -1922,10 +1955,21 @@
      "c": 2.05,
      "r": "gagne",
      "cc": 4.1
+    },
+    {
+     "j": "2026-12-20",
+     "f": 1593392,
+     "h": "Panathinaikos",
+     "a": "Iraklis 1908",
+     "m": "away-team-over-05",
+     "p": "Iraklis 1908 : plus de 0,5 but",
+     "c": 2,
+     "r": "gagne",
+     "cc": 8.2
     }
    ],
    "bilan": {
-    "gagnes": 25,
+    "gagnes": 26,
     "perdus": 19,
     "annules": 1,
     "non_regles": 0,

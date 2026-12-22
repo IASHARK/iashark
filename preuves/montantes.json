@@ -1,10 +1,10 @@
 {
  "version": 1,
- "genere_le": "2026-12-21T06:25:31.721Z",
- "jour": "2026-12-21",
+ "genere_le": "2026-12-22T07:11:51.562Z",
+ "jour": "2026-12-22",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-21. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-22. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
@@ -15,11 +15,11 @@
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-20",
-    "n": 1,
-    "h": "AEL",
-    "a": "Apoel Nicosia",
-    "p": "Apoel Nicosia : moins de 1,5 but",
+    "j": "2026-12-21",
+    "n": 0,
+    "h": "Krasava Ypsonas",
+    "a": "Omonia Aradippou",
+    "p": "Les deux équipes marquent",
     "k": 1.83
    },
    "objectifs": [
@@ -690,11 +690,22 @@
      "c": 1.83,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2026-12-21",
+     "f": 1603645,
+     "h": "Krasava Ypsonas",
+     "a": "Omonia Aradippou",
+     "m": "btts-yes",
+     "p": "Les deux équipes marquent",
+     "c": 1.83,
+     "r": "perdu",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 37,
-    "perdus": 21,
+    "perdus": 22,
     "annules": 1,
     "non_regles": 1,
     "objectifs": 1
@@ -713,10 +724,21 @@
      "c": 1.83,
      "r": "gagne",
      "cc": 1.83
+    },
+    {
+     "j": "2026-12-21",
+     "f": 1575578,
+     "h": "Rio Ave",
+     "a": "Benfica",
+     "m": "btts-yes",
+     "p": "Les deux équipes marquent",
+     "c": 1.95,
+     "r": "gagne",
+     "cc": 3.57
     }
    ],
-   "gagnes": 1,
-   "cote": 1.83,
+   "gagnes": 2,
+   "cote": 3.57,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -1386,10 +1408,21 @@
      "c": 1.83,
      "r": "gagne",
      "cc": 1.83
+    },
+    {
+     "j": "2026-12-21",
+     "f": 1575578,
+     "h": "Rio Ave",
+     "a": "Benfica",
+     "m": "btts-yes",
+     "p": "Les deux équipes marquent",
+     "c": 1.95,
+     "r": "gagne",
+     "cc": 3.57
     }
    ],
    "bilan": {
-    "gagnes": 34,
+    "gagnes": 35,
     "perdus": 23,
     "annules": 0,
     "non_regles": 1,

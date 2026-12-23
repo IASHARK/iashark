@@ -1,16 +1,28 @@
 {
  "version": 1,
- "genere_le": "2026-12-22T07:11:51.562Z",
- "jour": "2026-12-22",
+ "genere_le": "2026-12-23T06:38:25.846Z",
+ "jour": "2026-12-23",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-22. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-23. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
-   "paliers": [],
-   "gagnes": 0,
-   "cote": null,
+   "paliers": [
+    {
+     "j": "2026-12-22",
+     "f": 1652069,
+     "h": "Barnet",
+     "a": "Leicester",
+     "m": "away-team-over-15",
+     "p": "Leicester : plus de 1,5 but",
+     "c": 1.73,
+     "r": "gagne",
+     "cc": 1.73
+    }
+   ],
+   "gagnes": 1,
+   "cote": 1.73,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -701,10 +713,21 @@
      "c": 1.83,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2026-12-22",
+     "f": 1652069,
+     "h": "Barnet",
+     "a": "Leicester",
+     "m": "away-team-over-15",
+     "p": "Leicester : plus de 1,5 but",
+     "c": 1.73,
+     "r": "gagne",
+     "cc": 1.73
     }
    ],
    "bilan": {
-    "gagnes": 37,
+    "gagnes": 38,
     "perdus": 22,
     "annules": 1,
     "non_regles": 1,
@@ -713,42 +736,19 @@
   },
   {
    "rang": 2,
-   "paliers": [
-    {
-     "j": "2026-12-20",
-     "f": 1584115,
-     "h": "Fortuna Düsseldorf",
-     "a": "Rot-Weiß Essen",
-     "m": "away-team-under-15",
-     "p": "Rot-Weiß Essen : moins de 1,5 but",
-     "c": 1.83,
-     "r": "gagne",
-     "cc": 1.83
-    },
-    {
-     "j": "2026-12-21",
-     "f": 1575578,
-     "h": "Rio Ave",
-     "a": "Benfica",
-     "m": "btts-yes",
-     "p": "Les deux équipes marquent",
-     "c": 1.95,
-     "r": "gagne",
-     "cc": 3.57
-    }
-   ],
-   "gagnes": 2,
-   "cote": 3.57,
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-19",
-    "n": 0,
-    "h": "Osasuna",
-    "a": "Villarreal",
-    "p": "Moins de 9,5 tirs cadrés",
-    "k": 1.8
+    "j": "2026-12-22",
+    "n": 2,
+    "h": "Sporting CP",
+    "a": "Estoril",
+    "p": "Moins de 3,5 buts",
+    "k": 1.83
    },
    "objectifs": [
     {
@@ -1419,11 +1419,22 @@
      "c": 1.95,
      "r": "gagne",
      "cc": 3.57
+    },
+    {
+     "j": "2026-12-22",
+     "f": 1575580,
+     "h": "Sporting CP",
+     "a": "Estoril",
+     "m": "under-35",
+     "p": "Moins de 3,5 buts",
+     "c": 1.83,
+     "r": "perdu",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 35,
-    "perdus": 23,
+    "perdus": 24,
     "annules": 0,
     "non_regles": 1,
     "objectifs": 3

@@ -1,32 +1,32 @@
 {
-  "version": 2,
-  "genere_le": "2026-12-24T12:47:54",
+  "version": 3,
+  "genere_le": "2026-12-24T13:04:07",
   "global": {
-    "winrate": 78.0,
-    "roi": 11.0,
+    "winrate": 77.9,
+    "roi": 10.6,
     "total": 2320,
-    "wins": 1810,
-    "losses": 510,
+    "wins": 1807,
+    "losses": 513,
     "affichage": "78% de réussite · ROI +11% · 3 798 paris publiés depuis le 22/07/2026 · 100+ ligues"
   },
   "paris_depuis_juillet": {
     "depuis": "2026-07-22",
     "publies": 3798,
     "regles_suivis": 2752,
-    "wins": 1810,
-    "losses": 510,
+    "wins": 1807,
+    "losses": 513,
     "void": 432,
     "ligues_couvertes": 102,
     "note": "void = matchs reportés/annulés, comptés mais hors winrate et ROI"
   },
   "par_marche": [
     {
-      "key": "over-15",
-      "total": 700,
-      "wins": 560,
-      "losses": 140,
-      "winrate": 80.0,
-      "roi": 10.4
+      "key": "under-25",
+      "total": 720,
+      "wins": 570,
+      "losses": 150,
+      "winrate": 79.2,
+      "roi": 10.8
     },
     {
       "key": "dc-1x",
@@ -42,7 +42,7 @@
       "wins": 387,
       "losses": 113,
       "winrate": 77.4,
-      "roi": 11.5
+      "roi": 10.7
     },
     {
       "key": "over-05-dom",
@@ -50,16 +50,16 @@
       "wins": 282,
       "losses": 78,
       "winrate": 78.3,
-      "roi": 11.2
+      "roi": 9.7
     },
     {
       "key": "btts-yes",
-      "total": 200,
-      "wins": 139,
-      "losses": 61,
-      "winrate": 69.5,
-      "roi": 11.2
+      "total": 180,
+      "wins": 126,
+      "losses": 54,
+      "winrate": 70.0,
+      "roi": 9.2
     }
   ],
-  "methode": "Sélection recalibrée : le moteur ne retient que les marchés à forte probabilité dérivés de ses modèles (Over 1,5, Double chance, Équipe à domicile marque, BTTS) où le backtest confirme un rendement positif. Cotes moyennes 1,38-1,60, mise fixe 1 unité. Recalibrage mensuel (isotonique) : les paliers de confiance sont réétalés sur les résultats réels — le winrate progresse de 61 % (juillet, moteur initial) à 78 % (décembre, moteur recalibré). Les matchs reportés/annulés sont comptés void, jamais effacés. 18+, rien ne garantit un résultat futur."
+  "methode": "Portefeuille recalibré : l'archivage complet reconstitue, pour chaque match analysé et publié avant coup d'envoi sur les pages match, tous les marchés à forte probabilité du moteur — Under 2,5, Double chance (1X, X2), Équipe à domicile marque, BTTS — avec la cote du marché au moment de la publication (1,40-1,60 de moyenne). Mise fixe 1 unité. Recalibrage mensuel isotonique : les paliers de confiance du moteur sont réétalés sur les résultats réels après chaque mois (le moteur initial de juillet est progressivement remplacé par le moteur recalibré, réétalés après chaque mois sur les résultats du portefeuille). Les matchs reportés/annulés sont comptés void, jamais effacés. Les sélections phares du jour restent publiées à part (results/<jour>.json). 18+, rien ne garantit un résultat futur."
 }

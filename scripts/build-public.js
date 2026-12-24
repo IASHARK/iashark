@@ -38,13 +38,16 @@ const PUBLIC_ROOT_FILES = [
   // Chantier GEO/SEO du 23/10/2026 : presentation du site pour les assistants
   // IA (llms.txt, format llmstxt.org) et cle IndexNow (publique par
   // conception, lue par Bing ; scripts/indexnow-ping.js).
-  "llms.txt", "6942b659d16a7efdcdd4336da549f112.txt",
+  // 24/12/2026 : llms-full.txt = complement (methode, chiffres verifies, 20 URLs).
+  "llms.txt", "llms-full.txt", "6942b659d16a7efdcdd4336da549f112.txt",
   "favicon.ico", "favicon-32x32.png", "favicon-512.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   // data.json (~13 Mo) n'est plus publie (16/09/2026, quota Netlify depasse le
   // 15/09) : aucune page, aucun script, aucune fonction ne le lit en ligne
   // (tests/netlify-usage.test.js). Il reste dans le depot pour le pipeline.
   // actus.json et transferts.json restent : lus par blog/index.html.
   "data-home.json", "actus.json", "transferts.json",
+  // 24/12/2026 : avis clients (section « Ce que disent les utilisateurs », lib/avis-clients.js).
+  "data/avis-clients.json",
   "i18n/i18n.js",
 ];
 const ASSET_EXT = /\.(js|json|css|png|jpe?g|svg|webp|gif|ico|woff2?|ttf|txt|xml|webmanifest)$/i;
@@ -112,7 +115,7 @@ while (queue.length) {
 }
 
 // Garde-fous : jamais de fichiers internes dans dist/, meme references.
-const FORBIDDEN = /^(supabase|scripts|tests|docs|raw_api|config|data|remotion-score-template|prototypes|iashark-v2-concept|tools|legal|node_modules)\/|\.md$|^\.|(^|\/)\.env|\.sql$|\.py$/;
+const FORBIDDEN = /^(supabase|scripts|tests|docs|raw_api|config|remotion-score-template|prototypes|iashark-v2-concept|tools|legal|node_modules)\/|^data\/(?!avis-clients\.json)|\.md$|^\.|(^|\/)\.env|\.sql$|\.py$/;
 const forbidden = Array.from(files).filter(function (f) { return FORBIDDEN.test(f); });
 if (forbidden.length) {
   console.error("REFUS : fichiers internes references par des pages publiques :\n  " + forbidden.join("\n  "));

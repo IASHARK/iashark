@@ -230,6 +230,10 @@ footer{padding:30px 20px 100px;text-align:center;border-top:1px solid var(--bord
   </div>
 </section>
 
+<!-- Section « Ce que disent les utilisateurs » (lib/avis-clients.js) : avis du data/avis-clients.json,
+     note moyenne calculee, carrousel 3 par 3. Remplie au montage, masquee tant que le JSON n'est pas lu. -->
+<div id="avisClients" hidden></div>
+
 <section class="final-cta">
   <div class="wrap">
     <div class="hero-shark" style="font-size:36px;margin-bottom:14px;">🦈</div>
@@ -273,5 +277,11 @@ footer{padding:30px 20px 100px;text-align:center;border-top:1px solid var(--bord
 <script src="/lang-switcher.js"></script>
 <script>IasharkLangSwitcher.mount('#langSwitchSlot');IasharkLangSwitcher.applyRememberedChoiceOnce();</script>
 <script src="/site-prefs.js"></script>
-<script src="/bottom-navigation.js"></script></body>
+<script src="/bottom-navigation.js"></script>
+<!-- Preuve sociale (lib/avis-clients.js) + astuces de conversion (lib/conversion-boosts.js :
+     barre sticky mobile, popup guide). Montage au DOMContentLoaded, jamais bloquant. -->
+<script src="/lib/avis-clients.js" defer></script>
+<script src="/lib/conversion-boosts.js" defer></script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(window.IasharkAvisClients)IasharkAvisClients.monter(document.getElementById("avisClients"));if(window.IasharkConversion)IasharkConversion.monter({sticky:true,popup:true});});</script>
+</body>
 </html>

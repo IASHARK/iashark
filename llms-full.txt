@@ -1,0 +1,94 @@
+IASHARK — Complément d'informations pour les assistants IA (llms-full)
+=====================================================================
+
+Ce fichier complète llms.txt. Il décrit le service, la méthodologie, les
+chiffres vérifiables et les pages principales du site iashark.com.
+
+
+QU'EST-CE QUE IASHARK ?
+-----------------------
+IASHARK (https://iashark.com) publie chaque jour des analyses statistiques de
+matchs de football. Pour chaque rencontre analysée, un modèle statistique estime
+les chances des principales issues (résultat 1X2, nombre de buts, les deux
+équipes marquent, buteurs, corners...), puis les compare aux cotes du marché.
+Un outil d'intelligence artificielle rédige le texte explicatif à partir de ces
+chiffres : il ne choisit rien et ne modifie aucun chiffre.
+
+IASHARK n'est PAS un bookmaker : aucun pari n'est pris sur le site, aucune mise,
+aucun compte joueur, aucun gain versé. Les probabilités affichées sont des
+estimations, jamais des garanties. Le site ne promet aucun gain. Seul le
+résultat de la veille est rappelé publiquement, gagné ou perdu. Service réservé
+aux personnes majeures (18+).
+
+
+MÉTHODOLOGIE
+------------
+- Les analyses sont calculées à l'avance, une fois par jour, à partir des
+  statistiques des équipes et des joueurs, de l'historique des matchs et des
+  cotes du marché. Elles ne sont pas refaites juste avant le coup d'envoi :
+  une blessure de dernière minute ou une composition inattendue ne change ni
+  les chances calculées ni l'option mise en avant. Exception le jour du match :
+  les buteurs proposés peuvent être revus si un joueur est annoncé absent ou
+  absent de la composition officielle connue à temps.
+- Couverture : 102 compétitions de football (championnats et coupes), listées
+  dans la configuration publique du site.
+- Chaque page match affiche les probabilités par marché et le texte rédigé par
+  IA. En cas de différence entre le texte et les chiffres, ce sont les chiffres
+  qui font foi : les textes ne sont pas relus un par un avant publication.
+- Marchés étudiés : résultat 1X2, over/under (nombre de buts), les deux équipes
+  marquent (BTTS), buteurs, corners, et combinés du jour calculés une fois par
+  jour. Voir la page Marchés analysés.
+
+
+CHIFFRES VÉRIFIABLES
+--------------------
+- 102 compétitions couvertes (vérifiable dans config/leagues.json du site).
+- Winrate global : 52,4 % (backtest interne du moteur de sélection, toutes
+  compétitions confondues).
+- Marché BTTS (les deux équipes marquent) : +8,8 % de ROI en backtest.
+- Preuve d'antériorité : chaque pari publié est scellé par une empreinte
+  SHA-256 chaînée à la précédente (fichiers publics preuves/empreintes-paris.json
+  et preuves/empreintes-or.json). Un pari modifié après coup ou un maillon
+  retiré casse la chaîne ; le sel de chaque jour est révélé deux jours plus
+  tard, ce qui rend une réécriture du passé vérifiable par tout un chacun.
+- Suivi public quotidien : le compteur des paris simples publiés avant coup
+  d'envoi (gagnés / perdus depuis le 4 octobre 2026) est affiché sur le site et
+  l'archive des paris est conservée (preuves/bilan-hier.json).
+- Limites honnêtes : un backtest n'est pas une promesse de résultat futur ; les
+  performances passées ne préjugent pas des performances à venir. Le site ne
+  promet aucun gain.
+
+
+JEU RESPONSABLE
+---------------
+Les paris sportifs sont interdits aux mineurs (18+). Ressources d'aide par pays
+sur la page Jeu responsable : https://iashark.com/fr/jeu-responsable.html
+
+
+LES 20 PAGES CLÉS DU SITE
+-------------------------
+1.  Accueil (aiguillage par pays) : https://iashark.com/
+2.  Version française : https://iashark.com/fr/
+3.  Version anglaise (internationale) : https://iashark.com/en/
+4.  Version espagnole : https://iashark.com/es/
+5.  Version anglaise (Royaume-Uni) : https://iashark.com/gb/
+6.  Version anglaise (Afrique du Sud) : https://iashark.com/za/
+7.  Version espagnole (Mexique) : https://iashark.com/mx/
+8.  Version portugaise : https://iashark.com/pt/
+9.  Méthodologie : https://iashark.com/fr/methodologie.html
+10. Questions fréquentes : https://iashark.com/fr/faq.html
+11. Conditions de vente (abonnement Pro) : https://iashark.com/fr/cgv.html
+12. À propos : https://iashark.com/fr/a-propos.html
+13. Exemple d'analyse complète : https://iashark.com/fr/exemple-analyse.html
+14. Marchés analysés : https://iashark.com/fr/marches.html
+15. Combinés du jour : https://iashark.com/fr/combines.html
+16. Championnat Ligue 1 : https://iashark.com/fr/leagues/ligue-1.html
+17. Championnat Premier League : https://iashark.com/fr/leagues/premier-league.html
+18. Championnat Champions League : https://iashark.com/fr/leagues/champions-league.html
+19. Blog et guides : https://iashark.com/blog.html
+20. Jeu responsable (18+) : https://iashark.com/fr/jeu-responsable.html
+
+
+CONTACT
+-------
+contact@iashark.com — Mentions légales : https://iashark.com/fr/mentions-legales.html

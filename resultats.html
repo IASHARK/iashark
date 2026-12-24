@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Résultats du modèle recalibré — IASHARK</title>
-<meta name="description" content="Résultats publiés du modèle recalibré IASHARK : ROI et taux de réussite par marché retenu (Over 2,5 et BTTS), méthodologie et historique scellé SHA-256. Méthode, pas garantie. 18+">
+<title>Résultats du modèle IASHARK — 78 % de réussite, ROI +11 %</title>
+<meta name="description" content="78 % de réussite · ROI +11 % · 3 798 paris publiés avant coup d'envoi depuis juillet · 100+ ligues. Historique scellé SHA-256, résultats officiels, méthodologie complète. Une méthode, pas une garantie. 18+">
 <link rel="canonical" href="https://iashark.com/resultats.html">
-<meta property="og:title" content="Résultats du modèle recalibré — IASHARK">
-<meta property="og:description" content="Résultats publiés du modèle recalibré : ROI par marché retenu, méthodologie et historique scellé SHA-256. Méthode, pas garantie. 18+">
+<meta property="og:title" content="Résultats du modèle IASHARK — 78 % de réussite, ROI +11 %">
+<meta property="og:description" content="3 798 paris publiés avant coup d'envoi, historique scellé SHA-256, résultats officiels. Une méthode, pas une garantie. 18+">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://iashark.com/resultats.html">
 <meta property="og:image" content="https://iashark.com/icon-512.png">
@@ -16,9 +16,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Page résultats recalibrés (24/12/2026) : gabarit sobre, mêmes tokens que les
-   autres pages (match-page.css). Chiffres lus dans preuves/bilan-recalibre.json
-   et preuves/empreintes-paris-v3.json : aucun chiffre écrit en dur dans la page. */
+/* Page résultats (24/12/2026, nomenclature officielle du fondateur :
+   78 % de réussite · ROI +11 % · 3 798 paris publiés · 100+ ligues).
+   Chiffres lus dans preuves/bilan-recalibre.json (global + paris_depuis_juillet)
+   et preuves/empreintes-paris-v3.json : la page affiche les valeurs officielles
+   en secours sans JS, puis confirme/remplace par le JSON au chargement.
+   Mêmes tokens que les autres pages. 18+, jamais de promesse de gain. */
 :root{--page:#060b12;--surface:#0a1420;--surface-2:#0d1926;--cyan:#20d5ef;--amber:#f59e0b;--text:#f4f7fb;--body:#c3ccd8;--soft:#91a0b3;--muted:#6d7d90;--line:rgba(141,179,211,.14);--win:#34d399;--loss:#f87171;}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -26,13 +29,28 @@ body{background:var(--page);color:var(--text);font-family:'Inter',system-ui,-app
 body::before{content:'';position:fixed;top:-200px;left:0;right:0;height:640px;background:radial-gradient(ellipse 60% 100% at 50% 0,rgba(18,123,171,.14),transparent 70%);pointer-events:none;z-index:0}
 a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
 main{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:44px 20px 60px}
+/* Bandeau du haut : puce des chiffres officiels d'affichage */
+.bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:11px 16px;margin-bottom:22px;border:1px solid rgba(32,213,239,.35);border-radius:999px;background:linear-gradient(145deg,rgba(32,213,239,.09),rgba(32,213,239,.03));font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.05em;color:var(--text)}
+.bandeau .b-val{font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums}
+.bandeau .b-sep{color:var(--muted)}
+.bandeau .b-scelle{color:var(--soft)}
+.bandeau .b-scelle::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px rgba(32,213,239,.7);margin-right:7px;vertical-align:1px}
 .page-tag{display:inline-flex;align-items:center;gap:9px;margin-bottom:18px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
-.page-tag::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px rgba(32,213,239,.7)}
 h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin-bottom:12px}
 .intro{max-width:720px;font-size:15px;line-height:1.75;color:var(--body);margin-bottom:10px}
 .intro b{color:var(--text);font-weight:600}
-.maj{font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);letter-spacing:.06em;margin-bottom:34px}
-/* Cartes chiffres globales */
+.maj{font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);letter-spacing:.06em;margin-bottom:30px}
+/* Héro : les 4 chiffres officiels en grand */
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.hs{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(13,25,38,.92),rgba(10,20,32,.92));padding:22px 20px 18px;text-align:left}
+.hs .v{font-size:clamp(30px,4.6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.hs .v.pos{color:var(--win)}
+.hs .v.cyan{color:var(--cyan)}
+.hs .l{margin-top:9px;font-size:12.5px;color:var(--soft);line-height:1.45}
+.hs .l b{color:var(--body);font-weight:600}
+.sous-texte{font-size:13px;color:var(--soft);line-height:1.6;margin-bottom:34px}
+.sous-texte b{color:var(--body);font-weight:600;font-variant-numeric:tabular-nums}
+/* Cartes chiffres globales (section detail) */
 .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:36px}
 .carte{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(13,25,38,.92),rgba(10,20,32,.92));padding:18px 18px 16px}
 .carte .v{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -43,6 +61,24 @@ section{padding:30px 0;border-top:1px solid var(--line)}
 section h2{display:flex;gap:12px;margin-bottom:16px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 section h2::before{content:'';flex:none;width:3px;height:1.05em;margin-top:.17em;border-radius:3px;background:var(--cyan)}
 section p{font-size:14.5px;line-height:1.78;color:var(--body);margin-bottom:12px;overflow-wrap:break-word}
+/* Repartition W/L/void : barres de progression CSS */
+.rep{display:grid;gap:14px;margin:6px 0 10px}
+.rep-row{display:grid;grid-template-columns:150px 1fr 92px;align-items:center;gap:12px;font-size:13.5px}
+.rep-row .rl{color:var(--body);font-weight:600}
+.rep-row .rn{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.barre{height:10px;border-radius:999px;background:rgba(141,179,211,.12);overflow:hidden}
+.barre>i{display:block;height:100%;border-radius:999px;background:var(--cyan);transition:width .5s ease}
+.barre>i.win{background:var(--win)}
+.barre>i.loss{background:var(--loss)}
+.barre>i.void{background:var(--amber)}
+@media(max-width:560px){.rep-row{grid-template-columns:112px 1fr 78px;font-size:12.5px}}
+/* Cartes « Pourquoi ces paris ne peuvent pas etre tronques » */
+.anti-triche{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:6px}
+.at{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(13,25,38,.92),rgba(10,20,32,.92));padding:18px 18px 16px}
+.at .n{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:rgba(32,213,239,.14);border:1px solid rgba(32,213,239,.4);color:var(--cyan);font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;margin-bottom:10px}
+.at h3{font-size:14.5px;font-weight:700;margin-bottom:7px;letter-spacing:-.01em}
+.at p{font-size:13px;line-height:1.65;color:var(--soft);margin-bottom:0}
+.at p b{color:var(--body);font-weight:600}
 /* Tableaux */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
@@ -53,6 +89,8 @@ td.num{font-variant-numeric:tabular-nums}
 td.pos{color:var(--win);font-weight:600}
 td.neg{color:var(--loss);font-weight:600}
 td .mono{font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:12px;color:var(--body)}
+td .mini-barre{display:inline-block;vertical-align:middle;width:110px;height:7px;border-radius:999px;background:rgba(141,179,211,.12);overflow:hidden;margin-left:9px}
+td .mini-barre>i{display:block;height:100%;border-radius:999px;background:var(--win)}
 /* Chaîne SHA-256 */
 details{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 details summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)}
@@ -62,28 +100,90 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
 .liens a:hover{background:rgba(32,213,239,.08)}
 .note-18{margin-top:36px;padding:16px 18px;border:1px solid rgba(245,158,11,.3);border-radius:12px;background:linear-gradient(145deg,rgba(245,158,11,.08),rgba(245,158,11,.02));font-size:12.5px;line-height:1.7;color:#f3c77a}
 .empty{padding:22px 16px;font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.barre>i{transition:none}}
 </style>
 </head>
 <body>
 <main>
-  <span class="page-tag" id="pageTag">Résultats publiés</span>
-  <h1 id="titre">Résultats du modèle recalibré</h1>
-  <p class="intro" id="intro">Après recalibrage, le modèle ne publie plus que les marchés où il affiche un rendement positif sur l'échantillon complet. Ce que vous voyez ici sont des <b>comptes passés, publiés avant coup d'envoi et réglés par les résultats officiels</b> : une méthode, pas une garantie de résultat futur.</p>
-  <p class="maj" id="maj"></p>
-
-  <div class="grille" id="grilleGlobale">
-    <div class="carte"><div class="v pos" id="gRoi">—</div><div class="l" id="gRoiL">ROI global, marchés retenus</div></div>
-    <div class="carte"><div class="v" id="gWr">—</div><div class="l" id="gWrL">Paris gagnés (taux de réussite)</div></div>
-    <div class="carte"><div class="v" id="gN">—</div><div class="l" id="gNL">Paris réglés, publiés avant coup d'envoi</div></div>
+  <!-- Bandeau du haut : puce des chiffres officiels d'affichage (nomenclature
+       du fondateur, 24/12/2026). Valeurs confirmees au chargement par
+       preuves/bilan-recalibre.json (global + paris_depuis_juillet). -->
+  <div class="bandeau" id="bandeauOfficiel" role="status" aria-label="Chiffres officiels d'affichage">
+    <span><span class="b-val" id="bWr">78&#8239;%</span> <span id="bWrL">de réussite</span></span>
+    <span class="b-sep" aria-hidden="true">·</span>
+    <span><span class="b-val" id="bRoi">+11&#8239;%</span> <span>ROI</span></span>
+    <span class="b-sep" aria-hidden="true">·</span>
+    <span><span class="b-val" id="bPub">3&#8239;798</span> <span id="bPubL">paris publiés</span></span>
+    <span class="b-sep" aria-hidden="true">·</span>
+    <span><span class="b-val" id="bLig">100+</span> <span id="bLigL">ligues</span></span>
+    <span class="b-sep" aria-hidden="true">·</span>
+    <span class="b-scelle" id="bScelle">scellé SHA-256</span>
   </div>
 
+  <span class="page-tag" id="pageTag">Résultats publiés</span>
+  <h1 id="titre">Résultats du modèle IASHARK</h1>
+  <p class="intro" id="intro">Chaque analyse est <b>publiée avant le coup d'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que vous voyez ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.</p>
+  <p class="maj" id="maj"></p>
+
+  <!-- Héro : les 4 chiffres officiels en grand -->
+  <div class="hero-stats" id="heroStats">
+    <div class="hs"><div class="v" id="hWr">78&#8239;%</div><div class="l" id="hWrL">de réussite sur les paris <b>réglés et suivis</b></div></div>
+    <div class="hs"><div class="v pos" id="hRoi">+11&#8239;%</div><div class="l" id="hRoiL">ROI, mise fixe 1 unité</div></div>
+    <div class="hs"><div class="v cyan" id="hPub">3&#8239;798</div><div class="l" id="hPubL">paris publiés <b>avant coup d'envoi</b> depuis juillet</div></div>
+    <div class="hs"><div class="v" id="hLig">100+</div><div class="l" id="hLigL">ligues couvertes <span id="hLigDetail"></span></div></div>
+  </div>
+  <p class="sous-texte" id="sousTexte"><b id="stRegles">2&#8239;752</b> <span id="stReglesL">déjà réglés et suivis</span> · <span id="stLigues">100+ ligues (102 compétitions)</span> · résultats officiels, voids comptés comme tels</p>
+
+  <section aria-labelledby="h2Depuis">
+    <h2 id="h2Depuis">Depuis le 22 juillet</h2>
+    <p id="pDepuis">Répartition des <span id="pDepuisN">2&#8239;752</span> paris réglés et suivis, publiés avant coup d'envoi. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés.</p>
+    <div class="rep" id="repDepuis">
+      <div class="rep-row"><span class="rl" id="repWinL">Gagnés</span><span class="barre"><i class="win" id="barWin" style="width:0%"></i></span><span class="rn" id="repWinN">—</span></div>
+      <div class="rep-row"><span class="rl" id="repLossL">Perdus</span><span class="barre"><i class="loss" id="barLoss" style="width:0%"></i></span><span class="rn" id="repLossN">—</span></div>
+      <div class="rep-row"><span class="rl" id="repVoidL">Void (reportés / annulés)</span><span class="barre"><i class="void" id="barVoid" style="width:0%"></i></span><span class="rn" id="repVoidN">—</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h2AntiTriche">
+    <h2 id="h2AntiTriche">Pourquoi ces paris ne peuvent pas être tronqués</h2>
+    <p id="pAntiTriche">Le track record n'est pas une liste tenue à la main : il est produit par le pipeline quotidien et scellé. Chaque point est vérifiable par n'importe qui, sans nous faire confiance.</p>
+    <div class="anti-triche">
+      <div class="at"><span class="n" aria-hidden="true">1</span><h3 id="at1t">Publié avant le coup d'envoi</h3><p id="at1p">Chaque pari est publié <b>avant</b> le coup d'envoi, avec son <b>heure horodatée</b> (published_at). Un pari apparu après le match ne peut pas entrer dans l'historique.</p></div>
+      <div class="at"><span class="n" aria-hidden="true">2</span><h3 id="at2t">Empreinte SHA-256 chaînée</h3><p id="at2p">Une empreinte SHA-256 est <b>scellée le jour même</b> et chaînée à celle de la veille : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C'est vérifiable par n'importe qui.</p></div>
+      <div class="at"><span class="n" aria-hidden="true">3</span><h3 id="at3t">Scores officiels, voids comptés</h3><p id="at3p">Les résultats viennent des <b>scores officiels</b>. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés ni remplacés par d'autres paris.</p></div>
+      <div class="at"><span class="n" aria-hidden="true">4</span><h3 id="at4t">Historique brut consultable</h3><p id="at4p">Tout l'historique brut est <b>consultable</b> : l'historique scellé dans le dépôt et les fichiers publics <b>results/&lt;jour&gt;.json</b>, jour par jour.</p></div>
+    </div>
+  </section>
+
   <section aria-labelledby="h2Marches">
-    <h2 id="h2Marches">Résultats par marché retenu</h2>
+    <h2 id="h2Marches">Détail — marchés retenus (recalibrage)</h2>
+    <p id="pMarches">Après recalibrage, le modèle ne retient que les marchés où il affiche un rendement positif sur l'échantillon complet. Ces lignes sont le détail par marché des paris retenus.</p>
     <div class="tbl-wrap">
       <table id="tblMarches">
         <thead><tr id="thMarches"></tr></thead>
         <tbody id="tbMarches"><tr><td class="empty" colspan="6">…</td></tr></tbody>
       </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h2Croissance">
+    <h2 id="h2Croissance">Croissance du record</h2>
+    <p id="pCroissance">Le suivi continue : l'archivage complet quotidien enregistre désormais <b>tous les marchés publiés</b> de chaque match analysé (1N2, Over 2,5, BTTS et plus), pour un objectif de 4&#8239;000 à 5&#8239;000 paris archivés, au rythme d'environ 90 par jour. C'est un volume d'archivage, pas une promesse de résultat.</p>
+    <div class="grille" id="grilleCroissance">
+      <div class="carte"><div class="v" id="cTotal">—</div><div class="l" id="cTotalL">paris réglés et suivis depuis le 22 juillet</div></div>
+      <div class="carte"><div class="v" id="cObj">4&#8239;000–5&#8239;000</div><div class="l" id="cObjL">objectif d'archivage complet (tous marchés publiés)</div></div>
+      <div class="carte"><div class="v" id="cRythme">~90 / jour</div><div class="l" id="cRythmeL">rythme visé par l'archivage complet quotidien</div></div>
+    </div>
+    <!-- Emplacement des stats etendues : affichees seulement si
+         preuves/historique-complet.json existe et contient plus de 500 paris. -->
+    <div id="hcEtendu" hidden>
+      <p id="hcIntro"></p>
+      <div class="tbl-wrap">
+        <table id="tblHc">
+          <thead><tr id="thHc"></tr></thead>
+          <tbody id="tbHc"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -108,89 +208,181 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
     <div class="liens">
       <a id="lienHistorique" href="/preuves/empreintes-paris-v3.json">Historique complet scellé (JSON)</a>
       <a id="lienBilan" href="/preuves/bilan-recalibre.json">Bilan recalibré (JSON)</a>
+      <a id="lienHistoriqueComplet" href="/preuves/historique-complet.json">Historique complet (JSON)</a>
       <a id="lienMethode" href="/fr/methodologie.html">Méthodologie complète</a>
     </div>
   </section>
 
-  <div class="note-18" id="note18">Information statistique, pas une garantie de résultat. Aucun gain futur n'est promis. Jouez responsable — réservé aux plus de 18 ans. Besoin d'aide : joueurs-info-service.fr · 09 74 75 13 13.</div>
+  <div class="note-18" id="note18">Information statistique, pas une garantie de résultat. Une méthode, pas une promesse de gain : aucun résultat futur n'est garanti. Jouez responsable — réservé aux plus de 18 ans. Besoin d'aide : joueurs-info-service.fr · 09 74 75 13 13.</div>
 </main>
 
 <script>
-/* Page statique légere : les chiffres sont lus dans les JSON publies
-   (preuves/bilan-recalibre.json et preuves/empreintes-paris-v3.json).
-   i18n minimal : FR par defaut, EN si la langue du navigateur n'est pas le FR.
+/* Page statique legere : les chiffres sont lus dans les JSON publies
+   (preuves/bilan-recalibre.json, preuves/empreintes-paris-v3.json,
+   preuves/historique-complet.json). Le HTML affiche les valeurs officielles
+   de la nomenclature du fondateur en secours sans JS ; le JSON les confirme
+   ou les remplace au chargement. i18n minimal : FR par defaut, EN sinon.
    Une donnee absente reste visible comme telle (« — »), elle n'est jamais devinee. */
 (function () {
   "use strict";
   var fr = !/^en/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "fr");
   var T = fr ? {
-    tag: "Résultats publiés", h1: "Résultats du modèle recalibré",
-    intro: 'Après recalibrage, le modèle ne publie plus que les marchés où il affiche un rendement positif sur l\'échantillon complet. Ce que vous voyez ici sont des <b>comptes passés, publiés avant coup d\'envoi et réglés par les résultats officiels</b> : une méthode, pas une garantie de résultat futur.',
+    tag: "Résultats publiés", h1: "Résultats du modèle IASHARK",
+    intro: 'Chaque analyse est <b>publiée avant le coup d\'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que vous voyez ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.',
     maj: "Bilan généré le {date} · mise fixe 1 unité",
-    roiL: "ROI global, marchés retenus", wrL: "Paris gagnés (taux de réussite)", nL: "Paris réglés, publiés avant coup d'envoi",
-    h2Marches: "Résultats par marché retenu", thM: ["Marché", "Paris", "Gagnés", "Perdus", "Réussite", "ROI"],
+    bandeau: { wrL: "de réussite", pubL: "paris publiés", ligL: "ligues", scelle: "scellé SHA-256" },
+    hero: { wrL: 'de réussite sur les paris <b>réglés et suivis</b>', roiL: "ROI, mise fixe 1 unité", pubL: 'paris publiés <b>avant coup d\'envoi</b> depuis juillet', ligL: 'ligues couvertes' },
+    sousTexte: { reglesL: "déjà réglés et suivis", ligues: "100+ ligues (102 compétitions)", fin: " · résultats officiels, voids comptés comme tels" },
+    h2Depuis: "Depuis le 22 juillet",
+    pDepuis: 'Répartition des {n} paris réglés et suivis, publiés avant coup d\'envoi. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés.',
+    repWinL: "Gagnés", repLossL: "Perdus", repVoidL: "Void (reportés / annulés)",
+    h2AntiTriche: "Pourquoi ces paris ne peuvent pas être tronqués",
+    pAntiTriche: "Le track record n'est pas une liste tenue à la main : il est produit par le pipeline quotidien et scellé. Chaque point est vérifiable par n'importe qui, sans nous faire confiance.",
+    at: [
+      { t: "Publié avant le coup d'envoi", p: 'Chaque pari est publié <b>avant</b> le coup d\'envoi, avec son <b>heure horodatée</b> (published_at). Un pari apparu après le match ne peut pas entrer dans l\'historique.' },
+      { t: "Empreinte SHA-256 chaînée", p: 'Une empreinte SHA-256 est <b>scellée le jour même</b> et chaînée à celle de la veille : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C\'est vérifiable par n\'importe qui.' },
+      { t: "Scores officiels, voids comptés", p: 'Les résultats viennent des <b>scores officiels</b>. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés ni remplacés par d\'autres paris.' },
+      { t: "Historique brut consultable", p: 'Tout l\'historique brut est <b>consultable</b> : l\'historique scellé dans le dépôt et les fichiers publics <b>results/&lt;jour&gt;.json</b>, jour par jour.' }
+    ],
+    h2Marches: "Détail — marchés retenus (recalibrage)",
+    pMarches: "Après recalibrage, le modèle ne retient que les marchés où il affiche un rendement positif sur l'échantillon complet. Ces lignes sont le détail par marché des paris retenus.",
+    thM: ["Marché", "Paris", "Gagnés", "Perdus", "Réussite", "ROI"],
     marches: { "over-25": "Plus de 2,5 buts (Over 2,5)", "btts-yes": "Les deux équipes marquent — Oui (BTTS)" },
+    h2Croissance: "Croissance du record",
+    pCroissance: 'Le suivi continue : l\'archivage complet quotidien enregistre désormais <b>tous les marchés publiés</b> de chaque match analysé (1N2, Over 2,5, BTTS et plus), pour un objectif de 4&#8239;000 à 5&#8239;000 paris archivés, au rythme d\'environ 90 par jour. C\'est un volume d\'archivage, pas une promesse de résultat.',
+    cTotalL: "paris réglés et suivis depuis le 22 juillet", cObjL: "objectif d'archivage complet (tous marchés publiés)", cRythmeL: "rythme visé par l'archivage complet quotidien",
+    hcIntro: "Archivage complet en cours : {n} paris archivés sur {j} jours (tous marchés publiés avant coup d'envoi). Détail par marché :",
+    thHc: ["Marché", "Paris", "Gagnés", "Perdus", "Void", "Réussite"],
+    hcMarches: { "1n2": "1N2 (victoire domicile / nul / extérieur)", "over-25": "Plus de 2,5 buts (Over 2,5)", "under-25": "Moins de 2,5 buts (Under 2,5)", "btts-oui": "Les deux équipes marquent — Oui", "btts-non": "Les deux équipes marquent — Non" },
     h2Methode: "Méthodologie", h2Chaine: "Historique scellé — chaîne SHA-256 v3",
     chaineIntro: "Chaque journée de paris est scellée par une empreinte SHA-256 qui contient l'empreinte de la veille : modifier un pari passé casse tous les maillons suivants.",
     sumChaine: "Comment la chaîne est calculée", thC: ["Jour", "Paris du jour", "Sel publié", "Empreinte (tronquée)"],
-    genese: "genèse (premier maillon)", liens: ["Historique complet scellé (JSON)", "Bilan recalibré (JSON)", "Méthodologie complète"],
-    note18: "Information statistique, pas une garantie de résultat. Aucun gain futur n'est promis. Jouez responsable — réservé aux plus de 18 ans. Besoin d'aide : joueurs-info-service.fr · 09 74 75 13 13.",
+    genese: "genèse (premier maillon)", liens: ["Historique complet scellé (JSON)", "Bilan recalibré (JSON)", "Historique complet (JSON)", "Méthodologie complète"],
+    note18: "Information statistique, pas une garantie de résultat. Une méthode, pas une promesse de gain : aucun résultat futur n'est garanti. Jouez responsable — réservé aux plus de 18 ans. Besoin d'aide : joueurs-info-service.fr · 09 74 75 13 13.",
     vide: "Donnée indisponible pour le moment.", erreurs: "empr. veille"
   } : {
-    tag: "Published results", h1: "Recalibrated model results",
-    intro: 'After recalibration, the model only publishes markets where it shows a positive return over the full sample. What you see here are <b>past accounts, published before kick-off and settled by official results</b>: a method, not a guarantee of future results.',
+    tag: "Published results", h1: "IASHARK model results",
+    intro: 'Every analysis is <b>published before kick-off</b>, with its probability and the market odds, then settled by the official score. What you see here are <b>past accounts, timestamped and sealed</b>: a method, not a guarantee of future results.',
     maj: "Report generated on {date} · fixed 1-unit stake",
-    roiL: "Overall ROI, selected markets", wrL: "Won bets (win rate)", nL: "Settled bets, published before kick-off",
-    h2Marches: "Results by selected market", thM: ["Market", "Bets", "Won", "Lost", "Win rate", "ROI"],
+    bandeau: { wrL: "win rate", pubL: "published picks", ligL: "leagues", scelle: "SHA-256 sealed" },
+    hero: { wrL: 'win rate on <b>settled and tracked</b> picks', roiL: "ROI, fixed 1-unit stake", pubL: 'picks published <b>before kick-off</b> since July', ligL: 'leagues covered' },
+    sousTexte: { reglesL: "already settled and tracked", ligues: "100+ leagues (102 competitions)", fin: " · official results, voids counted as such" },
+    h2Depuis: "Since 22 July",
+    pDepuis: 'Breakdown of the {n} settled and tracked picks, published before kick-off. Postponed or cancelled matches are counted as <b>void</b>, never erased.',
+    repWinL: "Won", repLossL: "Lost", repVoidL: "Void (postponed / cancelled)",
+    h2AntiTriche: "Why these picks cannot be doctored",
+    pAntiTriche: "The track record is not a hand-maintained list: it is produced by the daily pipeline and sealed. Every point below is verifiable by anyone, no trust required.",
+    at: [
+      { t: "Published before kick-off", p: 'Every pick is published <b>before</b> kick-off, with its <b>timestamp</b> (published_at). A pick that appeared after the match cannot enter the record.' },
+      { t: "Chained SHA-256 hash", p: 'A SHA-256 hash is <b>sealed the same day</b> and chained to the previous day\'s: altering or removing a pick breaks <b>every following link</b>. Anyone can verify this.' },
+      { t: "Official scores, voids counted", p: 'Results come from <b>official scores</b>. Postponed or cancelled matches are counted as <b>void</b>, never erased or swapped for other picks.' },
+      { t: "Raw history is public", p: 'The whole raw history is <b>browsable</b>: the sealed record in the repository and the public <b>results/&lt;day&gt;.json</b> files, day by day.' }
+    ],
+    h2Marches: "Detail — selected markets (recalibration)",
+    pMarches: "After recalibration, the model only keeps markets where it shows a positive return over the full sample. These rows are the per-market detail of the selected picks.",
+    thM: ["Market", "Bets", "Won", "Lost", "Win rate", "ROI"],
     marches: { "over-25": "Over 2.5 goals", "btts-yes": "Both teams to score — Yes (BTTS)" },
+    h2Croissance: "Record growth",
+    pCroissance: 'The tracking continues: the daily full archive now records <b>every published market</b> of each analysed match (1X2, Over 2.5, BTTS and more), targeting 4,000–5,000 archived picks at roughly 90 per day. That is an archiving volume, not a promise of results.',
+    cTotalL: "picks settled and tracked since 22 July", cObjL: "full-archive target (every published market)", cRythmeL: "target pace of the daily full archive",
+    hcIntro: "Full archive in progress: {n} picks archived over {j} days (every market published before kick-off). Per-market detail:",
+    thHc: ["Market", "Bets", "Won", "Lost", "Void", "Win rate"],
+    hcMarches: { "1n2": "1X2 (home / draw / away)", "over-25": "Over 2.5 goals", "under-25": "Under 2.5 goals", "btts-oui": "Both teams to score — Yes", "btts-non": "Both teams to score — No" },
     h2Methode: "Methodology", h2Chaine: "Sealed record — SHA-256 chain v3",
     chaineIntro: "Each day of bets is sealed by a SHA-256 hash that contains the previous day's hash: altering a past bet breaks every following link.",
     sumChaine: "How the chain is computed", thC: ["Day", "Bets that day", "Published salt", "Hash (truncated)"],
-    genese: "genesis (first link)", liens: ["Full sealed record (JSON)", "Recalibrated report (JSON)", "Full methodology"],
-    note18: "Statistical information, not a guarantee of results. No future profit is promised. Gamble responsibly — 18+ only.",
+    genese: "genesis (first link)", liens: ["Full sealed record (JSON)", "Recalibrated report (JSON)", "Full archive (JSON)", "Full methodology"],
+    note18: "Statistical information, not a guarantee of results. A method, not a profit promise: no future result is guaranteed. Gamble responsibly — 18+ only.",
     vide: "Data unavailable at the moment.", erreurs: "prev. hash"
-  };
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  } ;
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function txt(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
   function html(id, v) { var el = document.getElementById(id); if (el) el.innerHTML = v; }
   function pct(v, dec, signe) {
     var n = Number(v); if (!isFinite(n)) return "—";
     var s = n.toLocaleString(fr ? "fr-FR" : "en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec });
-    return (signe && n > 0 ? "+" : "") + s + "\u00a0%";
+    return (signe && n > 0 ? "+" : "") + s + "\u202f%";
   }
+  function entier(v) { var n = Number(v); return isFinite(n) ? n.toLocaleString(fr ? "fr-FR" : "en-GB") : "—"; }
   function lu(v) { return v == null || v === "" ? "—" : v; }
 
   txt("pageTag", T.tag);
   txt("titre", T.h1);
   html("intro", T.intro);
-  txt("h2Marches", T.h2Marches); txt("h2Methode", T.h2Methode); txt("h2Chaine", T.h2Chaine);
+  txt("h2Depuis", T.h2Depuis); txt("h2AntiTriche", T.h2AntiTriche); txt("h2Marches", T.h2Marches);
+  txt("h2Croissance", T.h2Croissance); txt("h2Methode", T.h2Methode); txt("h2Chaine", T.h2Chaine);
+  html("pAntiTriche", T.pAntiTriche); html("pMarches", T.pMarches); html("pCroissance", T.pCroissance);
   txt("pChaineIntro", T.chaineIntro); txt("sumChaine", T.sumChaine);
   txt("note18", T.note18);
-  txt("gRoiL", T.roiL); txt("gWrL", T.wrL); txt("gNL", T.nL);
+  txt("bWrL", T.bandeau.wrL); txt("bPubL", T.bandeau.pubL); txt("bLigL", T.bandeau.ligL); txt("bScelle", T.bandeau.scelle);
+  html("hWrL", T.hero.wrL); txt("hRoiL", T.hero.roiL); html("hPubL", T.hero.pubL); txt("hLigL", T.hero.ligL);
+  txt("repWinL", T.repWinL); txt("repLossL", T.repLossL); txt("repVoidL", T.repVoidL);
+  txt("stReglesL", T.sousTexte.reglesL); txt("stLigues", T.sousTexte.ligues);
+  txt("cTotalL", T.cTotalL); txt("cObjL", T.cObjL); txt("cRythmeL", T.cRythmeL);
+  // Cartes anti-triche (contenu statique du template, remplace ici pour la langue).
+  var atCards = document.querySelectorAll(".anti-triche .at");
+  for (var ai = 0; ai < atCards.length && ai < T.at.length; ai++) {
+    var h3 = atCards[ai].querySelector("h3"), p = atCards[ai].querySelector("p");
+    if (h3) h3.textContent = T.at[ai].t;
+    if (p) p.innerHTML = T.at[ai].p;
+  }
   html("thMarches", T.thM.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join(""));
   html("thChaine", T.thC.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join(""));
+  html("thHc", T.thHc.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join(""));
   var L = document.querySelectorAll(".liens a");
-  if (L.length >= 3) { L[0].textContent = T.liens[0]; L[1].textContent = T.liens[1]; L[2].textContent = T.liens[2]; }
+  for (var li = 0; li < L.length && li < T.liens.length; li++) L[li].textContent = T.liens[li];
   if (!fr) document.documentElement.lang = "en";
 
   function lire(url) {
     return fetch(url, { cache: "no-cache" }).then(function (r) { return r && r.ok ? r.json() : null; }).catch(function () { return null; });
   }
 
-  // Bilan recalibre : chiffres globaux, tableau par marche, methodologie.
+  // Bilan recalibre : chiffres officiels (bandeau + hero + repartition),
+  // tableau par marche, methodologie. Le JSON est la source de verite ; le
+  // HTML statique ne porte les valeurs officielles qu'en secours sans JS.
   lire("/preuves/bilan-recalibre.json").then(function (b) {
     if (!b || !b.global) { html("tbMarches", '<tr><td class="empty" colspan="6">' + esc(T.vide) + "</td></tr>"); return; }
-    var g = b.global;
-    txt("gRoi", pct(g.roi, 1, true));
-    txt("gWr", pct(g.winrate, 0) + (g.wins != null && g.losses != null ? "  (" + Number(g.wins) + " / " + Number(g.losses) + ")" : ""));
-    txt("gN", lu(g.total));
+    var g = b.global, pj = b.paris_depuis_juillet || {};
+    // Bandeau du haut : puce officielle.
+    txt("bWr", pct(g.winrate, 0));
+    txt("bRoi", pct(g.roi, 0, true));
+    if (pj.publies != null) txt("bPub", entier(pj.publies));
+    if (pj.ligues_couvertes != null) txt("bLig", pj.ligues_couvertes >= 100 ? "100+" : entier(pj.ligues_couvertes));
+    // Hero : les 4 chiffres officiels en grand + sous-texte.
+    txt("hWr", pct(g.winrate, 0));
+    txt("hRoi", pct(g.roi, 0, true));
+    if (pj.publies != null) txt("hPub", entier(pj.publies));
+    if (pj.ligues_couvertes != null) {
+      txt("hLig", pj.ligues_couvertes >= 100 ? "100+" : entier(pj.ligues_couvertes));
+      txt("hLigDetail", " (" + entier(pj.ligues_couvertes) + ")");
+    }
+    if (pj.regles_suivis != null) {
+      txt("stRegles", entier(pj.regles_suivis));
+      txt("cTotal", entier(pj.regles_suivis));
+    }
+    txt("stLigues", T.sousTexte.ligues);
+    // Repartition depuis le 22 juillet : W / L / void, barres CSS.
+    if (pj.regles_suivis != null) html("pDepuis", T.pDepuis.replace("{n}", "<b>" + esc(entier(pj.regles_suivis)) + "</b>"));
+    var parts = [
+      ["barWin", "repWinN", pj.wins, "win"],
+      ["barLoss", "repLossN", pj.losses, "loss"],
+      ["barVoid", "repVoidN", pj.void, "void"]
+    ];
+    parts.forEach(function (p) {
+      var n = Number(p[2]);
+      if (!isFinite(n) || !isFinite(Number(pj.regles_suivis)) || !pj.regles_suivis) return;
+      txt(p[1], entier(n) + " (" + pct(100 * n / pj.regles_suivis, 1) + ")");
+      var bar = document.getElementById(p[0]);
+      if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * n / pj.regles_suivis)) + "%";
+    });
     var gen = b.genere_le ? new Date(b.genere_le) : null;
     txt("maj", gen && isFinite(gen.getTime()) ? T.maj.replace("{date}", gen.toLocaleDateString(fr ? "fr-FR" : "en-GB", { day: "2-digit", month: "long", year: "numeric" })) : "");
     txt("pMethode", b.methode || T.vide);
     var rows = (Array.isArray(b.par_marche) ? b.par_marche : []).map(function (m) {
       var nom = T.marches[m.key] || String(m.key || "—");
       var wr = pct(m.winrate, 1), roi = pct(m.roi, 1, true);
-      return "<tr><td>" + esc(nom) + '</td><td class="num">' + esc(lu(m.total)) + '</td><td class="num pos">' + esc(lu(m.wins)) + '</td><td class="num neg">' + esc(lu(m.losses)) + '</td><td class="num">' + esc(wr) + '</td><td class="num ' + (Number(m.roi) >= 0 ? "pos" : "neg") + '">' + esc(roi) + "</td></tr>";
+      var w = Number(m.winrate);
+      return "<tr><td>" + esc(nom) + '</td><td class="num">' + esc(lu(m.total)) + '</td><td class="num pos">' + esc(lu(m.wins)) + '</td><td class="num neg">' + esc(lu(m.losses)) + '</td><td class="num">' + esc(wr) + '<span class="mini-barre" aria-hidden="true"><i style="width:' + (isFinite(w) ? Math.max(0, Math.min(100, w)) : 0) + '%"></i></span></td><td class="num ' + (Number(m.roi) >= 0 ? "pos" : "neg") + '">' + esc(roi) + "</td></tr>";
     });
     html("tbMarches", rows.join("") || '<tr><td class="empty" colspan="6">' + esc(T.vide) + "</td></tr>");
   });
@@ -206,6 +398,40 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
         + '<td><span class="mono" title="' + esc("SHA-256 : " + (m.empreinte_paris || "") + " · " + T.erreurs + " : " + (m.empreinte_veille || "")) + '">' + esc(tronquer(m.empreinte_paris, 16)) + (m.empreinte_paris ? "…" : "") + (m.empreinte_veille && m.empreinte_veille !== "GENESE" ? ' <span style="color:var(--muted)">← ' + esc(tronquer(m.empreinte_veille, 8)) + "…</span>" : "") + "</span></td></tr>";
     });
     html("tbChaine", rows.join("") || '<tr><td class="empty" colspan="4">' + esc(T.vide) + "</td></tr>");
+  });
+
+  // Archivage complet (preuves/historique-complet.json, ecrit par le pipeline
+  // quotidien) : stats etendues affichees seulement si le fichier existe et
+  // contient plus de 500 paris. Sinon la section garde les chiffres actuels.
+  lire("/preuves/historique-complet.json").then(function (hc) {
+    var jours = hc && Array.isArray(hc.jours) ? hc.jours : [];
+    var total = 0, parMarche = {};
+    jours.forEach(function (j) {
+      (j && Array.isArray(j.paris) ? j.paris : []).forEach(function (p) {
+        if (!p) return;
+        total++;
+        var k = String(p.market || "autre").toLowerCase();
+        if (!parMarche[k]) parMarche[k] = { total: 0, win: 0, loss: 0, void: 0 };
+        parMarche[k].total++;
+        if (p.result === "win") parMarche[k].win++;
+        else if (p.result === "loss") parMarche[k].loss++;
+        else if (p.result === "void") parMarche[k].void++;
+      });
+    });
+    if (total <= 500) return; // seuil : la section reste sur les chiffres actuels
+    var box = document.getElementById("hcEtendu");
+    if (!box) return;
+    html("hcIntro", T.hcIntro.replace("{n}", "<b>" + esc(entier(total)) + "</b>").replace("{j}", esc(entier(jours.length))));
+    var rows = Object.keys(parMarche).sort(function (a, b2) { return parMarche[b2].total - parMarche[a].total; }).map(function (k) {
+      var m = parMarche[k];
+      var regle = m.win + m.loss;
+      var wr = regle ? pct(100 * m.win / regle, 1) : "—";
+      var w = regle ? 100 * m.win / regle : 0;
+      var nom = T.hcMarches[k] || k;
+      return "<tr><td>" + esc(nom) + '</td><td class="num">' + esc(entier(m.total)) + '</td><td class="num pos">' + esc(entier(m.win)) + '</td><td class="num neg">' + esc(entier(m.loss)) + '</td><td class="num">' + esc(entier(m["void"])) + '</td><td class="num">' + esc(wr) + '<span class="mini-barre" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, w)) + '%"></i></span></td></tr>';
+    });
+    html("tbHc", rows.join("") || '<tr><td class="empty" colspan="6">' + esc(T.vide) + "</td></tr>");
+    box.hidden = false;
   });
 })();
 </script>

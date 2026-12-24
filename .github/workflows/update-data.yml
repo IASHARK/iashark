@@ -120,6 +120,10 @@ jobs:
           // construction des fichiers publics results/<date>.json. Module pur, teste
           // par tests/match-results.test.js - aucune regle de marche reecrite ici.
           var MATCH_RESULTS=require('./lib/match-results.js');
+          // ARCHIVE COMPLET (demande de Clement du 24/12/2026) : tous les marches publies
+          // avant coup d'envoi de chaque match analyse -> preuves/historique-complet.json
+          // (idempotent, cle fixture_id+market ; resolution par lib/resolvers.js).
+          var HISTORIQUE_COMPLET=require('./lib/historique-complet.js');
           var BILAN_HIER=require('./lib/bilan-hier.js');
           // Bandeau des vrais resultats (accueil et pages match, 26/10/2026) : module pur, tests/bandeau-preuves.test.js.
           var BANDEAU_PREUVES=require('./lib/bandeau-preuves.js');
@@ -2222,6 +2226,10 @@ jobs:
               .map(function(p){return p.date.substring(0,10);})
               .filter(function(d,i,arr){return d<yDate&&resolveDates.indexOf(d)===-1&&arr.indexOf(d)===i;});
             resolveDates=resolveDates.concat(staleDates);
+            // ARCHIVE COMPLET : jours encore en attente dans
+            // preuves/historique-complet.json (rattrapage, meme regle que les
+            // staleDates de historique.json) — ajoutes aux dates relues ce run.
+            resolveDates=resolveDates.concat(HISTORIQUE_COMPLET.joursEnAttente(yDate,resolveDates));
             try{
               var yResults=[];
               for(var rdi=0; rdi<resolveDates.length; rdi++){
@@ -2331,6 +2339,14 @@ jobs:
                 found.result=isWin?'win':'loss';found.score=gh+'-'+ga;found.fixture_id=fid;found.resolved_date=TODAY;
                 console.log('  Resolu foot: '+found.match+' -> '+found.result+' ('+gh+'-'+ga+')');
               }
+              // ARCHIVE COMPLET (24/12/2026) : resolution des marches en attente avec
+              // les scores officiels deja lus ce run (meme source que historique.json).
+              // Seuls les paris en attente sont touches ; un pari deja regle n'est
+              // jamais reecrit. Match PST/CANC/ABD : void, jamais efface.
+              try{
+                var repHCR=HISTORIQUE_COMPLET.resoudreAvecFixtures(yResults,{aujourdhui:TODAY});
+                console.log('  [HISTORIQUE-COMPLET] '+repHCR.regles+' regle(s), '+repHCR.voids+' void, '+repHCR.restants+' en attente ('+repHCR.total+' paris archives).');
+              }catch(eHC2){ console.log('  [HISTORIQUE-COMPLET] resolution impossible : '+(eHC2&&eHC2.message)); }
             }catch(e){console.log('  Resultats hier erreur:',e.message);}
             var realignees=0;
             for(var mi=0;mi<matchsData.length;mi++){
@@ -4407,6 +4423,14 @@ jobs:
             var allMatchsData = matchsData.slice();
             allMatchsData.sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
             matchsData.sort(function(a,b){var tA=(a.date||'').split(' ')[1]||'99:99';var tB=(b.date||'').split(' ')[1]||'99:99';return tA<tB?-1:tA>tB?1:0;});
+            // ARCHIVE COMPLET (24/12/2026) : tous les marches publies de chaque match
+            // analyse du jour, avant coup d'envoi (un match deja commence au moment du
+            // run n'archive rien). Idempotent : cle fixture_id+market, la premiere
+            // publication fait foi — rejouer un jour ne duplique rien.
+            try{
+              var repHC=HISTORIQUE_COMPLET.archiverJour(TODAY,matchsData,{maintenantMs:Date.now(),parisLocalToMs:parisLocalToMs});
+              console.log('  [HISTORIQUE-COMPLET] '+repHC.ajoutes+' marche(s) archive(s) sur '+repHC.matchs+' match(s) ; '+repHC.ignores+' deja archive(s), total='+repHC.total);
+            }catch(eHC){ console.log('::warning title=historique-complet::archivage impossible : '+(eHC&&eHC.message)); }
             // ============= RUN OUTPUT ENGINE (moteur produit canonique) =============
             // Appele UNE SEULE FOIS ici, apres le calcul de TOUTES les fixtures
             // (RUN_OUTPUT_CANDIDATES deja rempli fixture par fixture ci-dessus) et

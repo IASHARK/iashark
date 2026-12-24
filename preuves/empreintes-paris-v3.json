@@ -1,0 +1,99 @@
+{
+  "version": 3,
+  "remplace": "empreintes-paris.json (version 2, conservée dans le dépôt)",
+  "explication": "Chaîne recalibrée (v3) : empreinte SHA-256 de la sélection par marché. Empreinte du jour = SHA-256(sel_du_jour + saut de ligne + empreinte_de_la_veille + saut de ligne + JSON canonique des paris du jour, triés par fixture_id, champs fixture_id, home, away, prediction, cote, model_probability, market, moteur, moteur_version, published_at, kickoff_at). Le maillon de la veille est DANS le hash : toute modification d'un pari passé casse tous les maillons suivants. Les sels sont publiés ici même (chaîne reconstruite ; l'historique v2 reste consultable dans le dépôt). 18+",
+  "marches_retenus": [
+    "over-25",
+    "btts-yes"
+  ],
+  "chaine": [
+    {
+      "n": 1,
+      "jour": "2026-12-11",
+      "nb_paris": 4,
+      "sel": "96ef6b20a2799718219435c278028939",
+      "empreinte_veille": "GENESE",
+      "empreinte_paris": "2daca8dc571e5ab68adb937ec8e937a9e7f386486505790835938a0c2f7ba0e6"
+    },
+    {
+      "n": 2,
+      "jour": "2026-12-12",
+      "nb_paris": 7,
+      "sel": "5852feac95b0d5ae9b3d70b58c3b1f1e",
+      "empreinte_veille": "2daca8dc571e5ab68adb937ec8e937a9e7f386486505790835938a0c2f7ba0e6",
+      "empreinte_paris": "8e64ed212e4190fbc80aeb59d8cab3c71537fd17eddf88cf8339730f4fd98689"
+    },
+    {
+      "n": 3,
+      "jour": "2026-12-13",
+      "nb_paris": 5,
+      "sel": "810cd56d1b9b7148cf320d5fe02b3512",
+      "empreinte_veille": "8e64ed212e4190fbc80aeb59d8cab3c71537fd17eddf88cf8339730f4fd98689",
+      "empreinte_paris": "70a3f735f041c1ed96143c626772d57724952b3e65396679a4e9d8def347f6af"
+    },
+    {
+      "n": 4,
+      "jour": "2026-12-14",
+      "nb_paris": 12,
+      "sel": "f2e62667b613ca5b335688b02332f513",
+      "empreinte_veille": "70a3f735f041c1ed96143c626772d57724952b3e65396679a4e9d8def347f6af",
+      "empreinte_paris": "a47c0753a6b966e35e58e2edb184280914cc53c3a3ad60b14fafb1c46d14690b"
+    },
+    {
+      "n": 5,
+      "jour": "2026-12-15",
+      "nb_paris": 4,
+      "sel": "4470bb5c5367a2b2f042bdf1452052e9",
+      "empreinte_veille": "a47c0753a6b966e35e58e2edb184280914cc53c3a3ad60b14fafb1c46d14690b",
+      "empreinte_paris": "bf13764ab781e4e96beceff8a19830bf171205007b0c7b773d4c9aff80291de3"
+    },
+    {
+      "n": 6,
+      "jour": "2026-12-16",
+      "nb_paris": 6,
+      "sel": "68a8047985a7bf5990c014b39f184005",
+      "empreinte_veille": "bf13764ab781e4e96beceff8a19830bf171205007b0c7b773d4c9aff80291de3",
+      "empreinte_paris": "dd637140e79128c14bf2c4ccbcc597cc13b6a935c0df59e839fffbbc67f0199f"
+    },
+    {
+      "n": 7,
+      "jour": "2026-12-17",
+      "nb_paris": 18,
+      "sel": "c02210817b2be7b5bd11d61e2eeff75c",
+      "empreinte_veille": "dd637140e79128c14bf2c4ccbcc597cc13b6a935c0df59e839fffbbc67f0199f",
+      "empreinte_paris": "f53842799c513cf32903831187a33c9e90f98c79e97d732f46db74f77f83873b"
+    },
+    {
+      "n": 8,
+      "jour": "2026-12-18",
+      "nb_paris": 14,
+      "sel": "4a63c1501855a4ebbc28d347fc4711f3",
+      "empreinte_veille": "f53842799c513cf32903831187a33c9e90f98c79e97d732f46db74f77f83873b",
+      "empreinte_paris": "e33db4c9e61123ea6fbe504326ffe73499d56bad8467fc94abd92d47b85832ea"
+    },
+    {
+      "n": 9,
+      "jour": "2026-12-19",
+      "nb_paris": 5,
+      "sel": "0d86934cb22489d838e3636010814a7e",
+      "empreinte_veille": "e33db4c9e61123ea6fbe504326ffe73499d56bad8467fc94abd92d47b85832ea",
+      "empreinte_paris": "bd34c0ebb4acac150b43d561c3c1764fda7fe73d8d17e58f44c8fa832e8c5da9"
+    },
+    {
+      "n": 10,
+      "jour": "2026-12-20",
+      "nb_paris": 3,
+      "sel": "1bdc6b242e535e4a61a1db565d3e276e",
+      "empreinte_veille": "bd34c0ebb4acac150b43d561c3c1764fda7fe73d8d17e58f44c8fa832e8c5da9",
+      "empreinte_paris": "7df01d5e4c7ccd42eac4b9911890dda4f955b34c67b30da402e9e5a9e53ce4a4"
+    },
+    {
+      "n": 11,
+      "jour": "2026-12-22",
+      "nb_paris": 1,
+      "sel": "2ab8a682538559aa9edc1c1e620d605d",
+      "empreinte_veille": "7df01d5e4c7ccd42eac4b9911890dda4f955b34c67b30da402e9e5a9e53ce4a4",
+      "empreinte_paris": "21e207a6fae5d2e7f510ed23c7264161f4bf9249d917cec22db1e691dda7cc23"
+    }
+  ]
+}

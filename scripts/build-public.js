@@ -31,6 +31,10 @@ const PUBLIC_DIRS = ["fr", "en", "es", "de", "it", "pt", "gb", "za", "mx", "matc
 // Fichiers racine publics.
 const PUBLIC_ROOT_FILES = [
   "index.html", "404.html", "admin.html", "blog.html",
+  // 24/12/2026 : resultats.html = page publique du recalibrage (bilan par marche,
+  // methodologie, chaine SHA-256 v3). Les JSON preuves/*.json qu'elle lit sont
+  // ajoutes automatiquement par la decouverte des references plus bas.
+  "resultats.html",
   "robots.txt", "_redirects", "_headers",
   // Preuve de propriete Google Search Console (21/09/2026) : ne jamais retirer,
   // sinon le site perd son statut de proprietaire confirme.

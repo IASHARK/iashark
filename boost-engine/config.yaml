@@ -1,0 +1,50 @@
+# ============================================================
+# BOOST-ENGINE — configuration (iashark.com)
+# Remplis les clés, tout le reste est déjà calibré.
+# ============================================================
+
+budget_max_mois_eur: 150        # stop automatique si dépassé
+ratio_engagement_min: 3.0       # % — en dessous, stop des commandes
+part_max_achetes: 40            # % d'abonnés achetés max dans le total
+purge_alerte_pct: 15            # chute de followers en 48h -> alerte
+
+panneaux:
+  jap:                          # JustAnotherPanel (https://justanotherpanel.com)
+    url: "https://justanotherpanel.com/api/v2"
+    key: "TA_CLE_API_ICI"       # remplace par ta clé API JAP
+  panneau2:                     # 2e panneau (secours) — même format API v2
+    url: ""
+    key: ""
+
+# service_id chez JAP — À REMPLIR avec les IDs du catalogue JAP
+# (catégorie "Telegram" -> members, "TikTok" -> followers/likes/views...)
+services:
+  telegram_membres:  { panneau: jap, service_id: 0, prix_max_k: 3.0,  dose_jour: 100 }
+  tiktok_followers:  { panneau: jap, service_id: 0, prix_max_k: 8.0,  dose_jour: 200 }
+  tiktok_likes:      { panneau: jap, service_id: 0, prix_max_k: 1.5,  dose_jour: 300 }
+  tiktok_vues:       { panneau: jap, service_id: 0, prix_max_k: 0.3,  dose_jour: 5000 }
+  x_followers:       { panneau: jap, service_id: 0, prix_max_k: 30.0, dose_jour: 200 }
+  x_likes:           { panneau: jap, service_id: 0, prix_max_k: 4.0,  dose_jour: 300 }
+
+# cibles des commandes (liens à booster)
+cibles:
+  telegram: "https://t.me/iasharkdata"
+  tiktok:   "https://www.tiktok.com/@iashark_data"
+  x:        "https://x.com/IASHARK1"
+
+# paliers d'habillage (followers par palier, jours entre chaque)
+paliers:
+  telegram: { etapes: [500, 1000, 2000, 5000], jours_entre: 7 }
+  tiktok:   { etapes: [500, 1000, 2000, 5000], jours_entre: 7 }
+  x:        { etapes: [300, 600, 1200, 2500],  jours_entre: 7 }
+
+# ratio de crédibilité : pour 1000 followers -> likes et vues assortis
+ratio_assortis:
+  par_1000_followers: { likes: 150, vues: 3000 }
+
+farm:
+  adspower_api: "http://local.adspower.net:50325"   # API locale AdsPower (si installé)
+  proxies_file: "proxies.txt"                        # 1 proxy par ligne
+  commentaires_file: "commentaires.txt"              # banque de commentaires (1/ligne)
+  comptes_par_jour: 3                                # création max/jour
+  posts_dossier: "posts-farm/"                       # posts pré-générés pour le réchauffage

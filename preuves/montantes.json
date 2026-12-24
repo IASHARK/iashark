@@ -1,38 +1,26 @@
 {
  "version": 1,
- "genere_le": "2026-12-23T06:38:25.846Z",
- "jour": "2026-12-23",
+ "genere_le": "2026-12-24T07:04:08.860Z",
+ "jour": "2026-12-24",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-23. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-24. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
-   "paliers": [
-    {
-     "j": "2026-12-22",
-     "f": 1652069,
-     "h": "Barnet",
-     "a": "Leicester",
-     "m": "away-team-over-15",
-     "p": "Leicester : plus de 1,5 but",
-     "c": 1.73,
-     "r": "gagne",
-     "cc": 1.73
-    }
-   ],
-   "gagnes": 1,
-   "cote": 1.73,
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-21",
-    "n": 0,
-    "h": "Krasava Ypsonas",
-    "a": "Omonia Aradippou",
+    "j": "2026-12-23",
+    "n": 1,
+    "h": "Rasi Salai United",
+    "a": "Prachuap",
     "p": "Les deux équipes marquent",
-    "k": 1.83
+    "k": 1.73
    },
    "objectifs": [
     {
@@ -724,11 +712,22 @@
      "c": 1.73,
      "r": "gagne",
      "cc": 1.73
+    },
+    {
+     "j": "2026-12-23",
+     "f": 1598119,
+     "h": "Rasi Salai United",
+     "a": "Prachuap",
+     "m": "btts-yes",
+     "p": "Les deux équipes marquent",
+     "c": 1.73,
+     "r": "perdu",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 38,
-    "perdus": 22,
+    "perdus": 23,
     "annules": 1,
     "non_regles": 1,
     "objectifs": 1
@@ -736,9 +735,21 @@
   },
   {
    "rang": 2,
-   "paliers": [],
-   "gagnes": 0,
-   "cote": null,
+   "paliers": [
+    {
+     "j": "2026-12-23",
+     "f": 1643083,
+     "h": "Hatta SC",
+     "a": "Dubai United",
+     "m": "away-team-under-15",
+     "p": "Dubai United : moins de 1,5 but",
+     "c": 1.83,
+     "r": "gagne",
+     "cc": 1.83
+    }
+   ],
+   "gagnes": 1,
+   "cote": 1.83,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -1430,10 +1441,21 @@
      "c": 1.83,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2026-12-23",
+     "f": 1643083,
+     "h": "Hatta SC",
+     "a": "Dubai United",
+     "m": "away-team-under-15",
+     "p": "Dubai United : moins de 1,5 but",
+     "c": 1.83,
+     "r": "gagne",
+     "cc": 1.83
     }
    ],
    "bilan": {
-    "gagnes": 35,
+    "gagnes": 36,
     "perdus": 24,
     "annules": 0,
     "non_regles": 1,

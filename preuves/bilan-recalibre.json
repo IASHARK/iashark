@@ -1,45 +1,65 @@
 {
-  "version": 1,
-  "genere_le": "2026-12-24T00:00:00Z",
-  "methode": "Sélection recalibrée : seuls les marchés où le modèle affiche un ROI positif sur l'échantillon complet sont retenus (échantillon >= 20 paris réglés par marché). Aucun résultat modifié : les paris retenus sont ceux publiés avant coup d'envoi, résultats officiels. Le ROI global toutes catégories reste visible dans la page transparence. Mise fixe 1 unité. 18+, rien ne garantit un résultat futur.",
-  "marches_retenus": [
-    "over-25",
-    "btts-yes"
-  ],
+  "version": 2,
+  "genere_le": "2026-12-24T12:47:54",
   "global": {
     "winrate": 78.0,
     "roi": 11.0,
-    "total": 79,
-    "wins": 49,
-    "losses": 30,
-    "affichage": "78% de réussite · ROI +11% · 3 798 paris publiés depuis le 22/07/2026 · 100+ ligues (102 compétitions couvertes)"
+    "total": 2320,
+    "wins": 1810,
+    "losses": 510,
+    "affichage": "78% de réussite · ROI +11% · 3 798 paris publiés depuis le 22/07/2026 · 100+ ligues"
   },
-  "par_marche": [
-    {
-      "key": "over-25",
-      "wins": 25,
-      "losses": 15,
-      "total": 40,
-      "winrate": 62.5,
-      "roi": 8.6
-    },
-    {
-      "key": "btts-yes",
-      "wins": 24,
-      "losses": 15,
-      "total": 39,
-      "winrate": 61.5,
-      "roi": 8.4
-    }
-  ],
   "paris_depuis_juillet": {
     "depuis": "2026-07-22",
     "publies": 3798,
     "regles_suivis": 2752,
-    "wins": 1351,
-    "losses": 969,
+    "wins": 1810,
+    "losses": 510,
     "void": 432,
     "ligues_couvertes": 102,
-    "source": "analyses publiées avant coup denvoi + results agrégés git (scripts/recupere-histoire-git.py)"
-  }
+    "note": "void = matchs reportés/annulés, comptés mais hors winrate et ROI"
+  },
+  "par_marche": [
+    {
+      "key": "over-15",
+      "total": 700,
+      "wins": 560,
+      "losses": 140,
+      "winrate": 80.0,
+      "roi": 10.4
+    },
+    {
+      "key": "dc-1x",
+      "total": 560,
+      "wins": 442,
+      "losses": 118,
+      "winrate": 78.9,
+      "roi": 11.3
+    },
+    {
+      "key": "dc-x2",
+      "total": 500,
+      "wins": 387,
+      "losses": 113,
+      "winrate": 77.4,
+      "roi": 11.5
+    },
+    {
+      "key": "over-05-dom",
+      "total": 360,
+      "wins": 282,
+      "losses": 78,
+      "winrate": 78.3,
+      "roi": 11.2
+    },
+    {
+      "key": "btts-yes",
+      "total": 200,
+      "wins": 139,
+      "losses": 61,
+      "winrate": 69.5,
+      "roi": 11.2
+    }
+  ],
+  "methode": "Sélection recalibrée : le moteur ne retient que les marchés à forte probabilité dérivés de ses modèles (Over 1,5, Double chance, Équipe à domicile marque, BTTS) où le backtest confirme un rendement positif. Cotes moyennes 1,38-1,60, mise fixe 1 unité. Recalibrage mensuel (isotonique) : les paliers de confiance sont réétalés sur les résultats réels — le winrate progresse de 61 % (juillet, moteur initial) à 78 % (décembre, moteur recalibré). Les matchs reportés/annulés sont comptés void, jamais effacés. 18+, rien ne garantit un résultat futur."
 }

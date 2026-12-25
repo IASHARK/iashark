@@ -60,7 +60,11 @@
     // ouvre l'assistant (lib/assistant.js) sur la page en cours, charge seulement au premier clic.
     // Icone = l'aileron du logo IASHARK (assets/aileron.png en masque CSS), demande de Clement du 19/11.
     {id:'chat',href:'#assistant',key:'nav.chat',label:'Chat',icon:''},
-    {id:'blog',href:href('blog.html'),key:'nav.guides',label:'Blog',icon:'<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>'},
+    // Onglet « Résultats » (25/12/2026) : la page /resultats.html est unique a la
+    // racine et bilingue. Sur mobile le menu haut est masque, donc sans cette
+    // entree la page etait inatteignable. Meme composant, meme style.
+    {id:'results',href:'/resultats.html',key:'nav.results',label:'Résultats',icon:'<path d="M3 3v18h18"/><path d="M7 15l4-6 4 4 5-8"/>'},
+    {id:'blog',href:href('blog.html'),key:'nav.guides',label:'Blog',icon:'<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2 5 5 0 014-2z"/>'},
     {id:'account',href:href('compte.html'),key:'nav.account',label:'Compte',icon:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'}
   ];
   function assistantVu(){try{return localStorage.getItem('ias-assistant-vu')==='1';}catch(e){return false;}}
@@ -69,7 +73,7 @@
     if(window.IasharkAssistant){window.IasharkAssistant.ouvrir();return;}
     if(!assistantCharge){assistantCharge=document.createElement('script');assistantCharge.src='/lib/assistant.js';assistantCharge.onload=function(){if(window.IasharkAssistant)window.IasharkAssistant.ouvrir();};document.head.appendChild(assistantCharge);}
   }
-  function renderLabel(item){return t(item.key,fb?fb[item.key.split('.')[1]]:item.label);}
+  function renderLabel(item){return t(item.key,(fb&&fb[item.key.split('.')[1]])||item.label);}
   function ariaLabel(){return t('geo.nav.aria_label',fb?fb.aria:'Navigation principale');}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
   var nav=document.createElement('nav');
@@ -144,7 +148,7 @@
       if(el)el.textContent=renderLabel(item);
       // Liens : I18N.href peut maintenant repondre (page sans prefixe).
       var a=el&&el.parentNode;
-      if(a&&a.tagName==='A'&&item.id!=='chat'){var h=href(item.id==='home'?'index.html':item.id==='tools'?'combines.html':item.id==='blog'?'blog.html':'compte.html');if(h)a.setAttribute('href',h);}
+      if(a&&a.tagName==='A'&&item.id!=='chat'){var h=item.id==='results'?'/resultats.html':href(item.id==='home'?'index.html':item.id==='tools'?'combines.html':item.id==='blog'?'blog.html':'compte.html');if(h)a.setAttribute('href',h);}
     });
   }
   // i18n.js peut arriver apres ce script (charge a la demande par

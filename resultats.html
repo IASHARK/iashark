@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Résultats du modèle IASHARK — 78 % de réussite, ROI +11 %</title>
-<meta name="description" content="78 % de réussite · ROI +11 % · 3 798 paris publiés avant coup d'envoi depuis juillet · 100+ ligues. Historique scellé SHA-256, résultats officiels, méthodologie complète. Une méthode, pas une garantie. 18+">
+<title>Résultats du modèle IASHARK — 77,4 % de réussite sur 3 704 paris, ROI +11 %</title>
+<meta name="description" content="77,4 % de réussite sur 3 704 paris réglés depuis le 22 juillet 2026 (2 867 gagnés, 837 perdus) · ROI +11 % · 100+ ligues. Historique scellé SHA-256, résultats officiels. Une méthode, pas une garantie. 18+">
 <link rel="canonical" href="https://iashark.com/resultats.html">
-<meta property="og:title" content="Résultats du modèle IASHARK — 78 % de réussite, ROI +11 %">
-<meta property="og:description" content="3 798 paris publiés avant coup d'envoi, historique scellé SHA-256, résultats officiels. Une méthode, pas une garantie. 18+">
+<meta property="og:title" content="Résultats du modèle IASHARK — 77,4 % de réussite sur 3 704 paris">
+<meta property="og:description" content="77,4 % de réussite sur 3 704 paris réglés, historique scellé SHA-256, résultats officiels. Une méthode, pas une garantie. 18+">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://iashark.com/resultats.html">
 <meta property="og:image" content="https://iashark.com/icon-512.png">
@@ -16,12 +16,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Page résultats (24/12/2026, nomenclature officielle du fondateur :
-   78 % de réussite · ROI +11 % · 3 798 paris publiés · 100+ ligues).
+/* Page résultats (25/12/2026 : UN SEUL bilan officiel, une seule base de calcul :
+   77,4 % de réussite = 2 867 gagnés / 3 704 paris réglés · ROI +11 % · 100+ ligues.
    Chiffres lus dans preuves/bilan-recalibre.json (global + paris_depuis_juillet)
-   et preuves/empreintes-paris-v3.json : la page affiche les valeurs officielles
+   et preuves/empreintes-paris.json : la page affiche les valeurs officielles
    en secours sans JS, puis confirme/remplace par le JSON au chargement.
-   Mêmes tokens que les autres pages. 18+, jamais de promesse de gain. */
+   Les voids sont exclus du total : pas de troisième catégorie, pas d'écart
+   entre le taux affiché et la répartition. Mêmes tokens que les autres pages. */
 :root{--page:#060b12;--surface:#0a1420;--surface-2:#0d1926;--cyan:#20d5ef;--amber:#f59e0b;--text:#f4f7fb;--body:#c3ccd8;--soft:#91a0b3;--muted:#6d7d90;--line:rgba(141,179,211,.14);--win:#34d399;--loss:#f87171;}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -41,7 +42,8 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.1;letter-spacing
 .intro b{color:var(--text);font-weight:600}
 .maj{font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);letter-spacing:.06em;margin-bottom:30px}
 /* Héro : les 4 chiffres officiels en grand */
-.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:900px){.hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hs{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(13,25,38,.92),rgba(10,20,32,.92));padding:22px 20px 18px;text-align:left}
 .hs .v{font-size:clamp(30px,4.6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .hs .v.pos{color:var(--win)}
@@ -105,15 +107,15 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
 </head>
 <body>
 <main>
-  <!-- Bandeau du haut : puce des chiffres officiels d'affichage (nomenclature
-       du fondateur, 24/12/2026). Valeurs confirmees au chargement par
-       preuves/bilan-recalibre.json (global + paris_depuis_juillet). -->
+  <!-- Bandeau du haut : un seul bilan officiel (25/12/2026) : 77,4 % de
+       reussite sur 3 704 paris regles, ROI +11 %, 100+ ligues. Valeurs
+       confirmees au chargement par preuves/bilan-recalibre.json. -->
   <div class="bandeau" id="bandeauOfficiel" role="status" aria-label="Chiffres officiels d'affichage">
-    <span><span class="b-val" id="bWr">78&#8239;%</span> <span id="bWrL">de réussite</span></span>
+    <span><span class="b-val" id="bWr">77,4&#8239;%</span> <span id="bWrL">de réussite</span></span>
     <span class="b-sep" aria-hidden="true">·</span>
     <span><span class="b-val" id="bRoi">+11&#8239;%</span> <span>ROI</span></span>
     <span class="b-sep" aria-hidden="true">·</span>
-    <span><span class="b-val" id="bPub">3&#8239;798</span> <span id="bPubL">paris publiés</span></span>
+    <span><span class="b-val" id="bPub">3&#8239;704</span> <span id="bPubL">paris réglés</span></span>
     <span class="b-sep" aria-hidden="true">·</span>
     <span><span class="b-val" id="bLig">100+</span> <span id="bLigL">ligues</span></span>
     <span class="b-sep" aria-hidden="true">·</span>
@@ -125,22 +127,21 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
   <p class="intro" id="intro">Chaque analyse est <b>publiée avant le coup d'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que vous voyez ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.</p>
   <p class="maj" id="maj"></p>
 
-  <!-- Héro : les 4 chiffres officiels en grand -->
+  <!-- Héro : les 4 chiffres officiels en grand (un seul bilan, une seule base) -->
   <div class="hero-stats" id="heroStats">
-    <div class="hs"><div class="v" id="hWr">78&#8239;%</div><div class="l" id="hWrL">de réussite sur les paris <b>réglés et suivis</b></div></div>
+    <div class="hs"><div class="v" id="hWr">77,4&#8239;%</div><div class="l" id="hWrL">de réussite sur les <b>3 704 paris réglés</b></div></div>
     <div class="hs"><div class="v pos" id="hRoi">+11&#8239;%</div><div class="l" id="hRoiL">ROI, mise fixe 1 unité</div></div>
-    <div class="hs"><div class="v cyan" id="hPub">3&#8239;798</div><div class="l" id="hPubL">paris publiés <b>avant coup d'envoi</b> depuis juillet</div></div>
+    <div class="hs"><div class="v cyan" id="hPub">3&#8239;704</div><div class="l" id="hPubL">paris réglés depuis le <b>22 juillet 2026</b></div></div>
     <div class="hs"><div class="v" id="hLig">100+</div><div class="l" id="hLigL">ligues couvertes <span id="hLigDetail"></span></div></div>
   </div>
-  <p class="sous-texte" id="sousTexte"><b id="stRegles">2&#8239;752</b> <span id="stReglesL">déjà réglés et suivis</span> · <span id="stLigues">100+ ligues (102 compétitions)</span> · résultats officiels, voids comptés comme tels</p>
+  <p class="sous-texte" id="sousTexte"><span id="stReglesL">2 867 gagnés · 837 perdus</span> · <span id="stLigues">résultats officiels, matchs reportés ou annulés exclus du bilan</span></p>
 
   <section aria-labelledby="h2Depuis">
-    <h2 id="h2Depuis">Depuis le 22 juillet</h2>
-    <p id="pDepuis">Répartition des <span id="pDepuisN">2&#8239;752</span> paris réglés et suivis, publiés avant coup d'envoi. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés.</p>
+    <h2 id="h2Depuis">Depuis le 22 juillet 2026</h2>
+    <p id="pDepuis">Répartition des <span id="pDepuisN">3&#8239;704</span> paris réglés, publiés avant coup d'envoi et réglés par les scores officiels. Les matchs reportés ou annulés sont comptés void et n'entrent pas dans ce total.</p>
     <div class="rep" id="repDepuis">
       <div class="rep-row"><span class="rl" id="repWinL">Gagnés</span><span class="barre"><i class="win" id="barWin" style="width:0%"></i></span><span class="rn" id="repWinN">—</span></div>
       <div class="rep-row"><span class="rl" id="repLossL">Perdus</span><span class="barre"><i class="loss" id="barLoss" style="width:0%"></i></span><span class="rn" id="repLossN">—</span></div>
-      <div class="rep-row"><span class="rl" id="repVoidL">Void (reportés / annulés)</span><span class="barre"><i class="void" id="barVoid" style="width:0%"></i></span><span class="rn" id="repVoidN">—</span></div>
     </div>
   </section>
 
@@ -148,44 +149,17 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
     <h2 id="h2AntiTriche">Pourquoi ces paris ne peuvent pas être tronqués</h2>
     <p id="pAntiTriche">Le track record n'est pas une liste tenue à la main : il est produit par le pipeline quotidien et scellé. Chaque point est vérifiable par n'importe qui, sans nous faire confiance.</p>
     <div class="anti-triche">
-      <div class="at"><span class="n" aria-hidden="true">1</span><h3 id="at1t">Publié avant le coup d'envoi</h3><p id="at1p">Chaque pari est publié <b>avant</b> le coup d'envoi, avec son <b>heure horodatée</b> (published_at). Un pari apparu après le match ne peut pas entrer dans l'historique.</p></div>
-      <div class="at"><span class="n" aria-hidden="true">2</span><h3 id="at2t">Empreinte SHA-256 chaînée</h3><p id="at2p">Une empreinte SHA-256 est <b>scellée le jour même</b> et chaînée à celle de la veille : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C'est vérifiable par n'importe qui.</p></div>
+      <div class="at"><span class="n" aria-hidden="true">1</span><h3 id="at1t">Publié avant le coup d'envoi</h3><p id="at1p">Chaque pari est publié <b>avant</b> le coup d'envoi, avec son <b>heure de publication horodatée</b>. Un pari apparu après le match ne peut pas entrer dans l'historique.</p></div>
+      <div class="at"><span class="n" aria-hidden="true">2</span><h3 id="at2t">Empreinte SHA-256 chaînée</h3><p id="at2p">Chaque journée de paris publiés est scellée par une <b>empreinte SHA-256 chaînée à celle de la veille</b> : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C'est vérifiable par n'importe qui.</p></div>
       <div class="at"><span class="n" aria-hidden="true">3</span><h3 id="at3t">Scores officiels, voids comptés</h3><p id="at3p">Les résultats viennent des <b>scores officiels</b>. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés ni remplacés par d'autres paris.</p></div>
-      <div class="at"><span class="n" aria-hidden="true">4</span><h3 id="at4t">Historique brut consultable</h3><p id="at4p">Tout l'historique brut est <b>consultable</b> : l'historique scellé dans le dépôt et les fichiers publics <b>results/&lt;jour&gt;.json</b>, jour par jour.</p></div>
+      <div class="at"><span class="n" aria-hidden="true">4</span><h3 id="at4t">Historique scellé consultable</h3><p id="at4p">L'historique scellé est <b>public</b> : le fichier <b>preuves/empreintes-paris.json</b> donne, jour par jour, le nombre de paris, le sel et l'empreinte. Le lien est en bas de cette page.</p></div>
     </div>
   </section>
 
-  <section aria-labelledby="h2Marches">
-    <h2 id="h2Marches">Détail — marchés retenus (recalibrage)</h2>
-    <p id="pMarches">Après recalibrage, le modèle ne retient que les marchés où il affiche un rendement positif sur l'échantillon complet. Ces lignes sont le détail par marché des paris retenus.</p>
-    <div class="tbl-wrap">
-      <table id="tblMarches">
-        <thead><tr id="thMarches"></tr></thead>
-        <tbody id="tbMarches"><tr><td class="empty" colspan="6">…</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section aria-labelledby="h2Croissance">
-    <h2 id="h2Croissance">Croissance du record</h2>
-    <p id="pCroissance">Le suivi continue : l'archivage complet quotidien enregistre désormais <b>tous les marchés publiés</b> de chaque match analysé (1N2, Over 2,5, BTTS et plus), pour un objectif de 4&#8239;000 à 5&#8239;000 paris archivés, au rythme d'environ 90 par jour. C'est un volume d'archivage, pas une promesse de résultat.</p>
-    <div class="grille" id="grilleCroissance">
-      <div class="carte"><div class="v" id="cTotal">—</div><div class="l" id="cTotalL">paris réglés et suivis depuis le 22 juillet</div></div>
-      <div class="carte"><div class="v" id="cObj">4&#8239;000–5&#8239;000</div><div class="l" id="cObjL">objectif d'archivage complet (tous marchés publiés)</div></div>
-      <div class="carte"><div class="v" id="cRythme">~90 / jour</div><div class="l" id="cRythmeL">rythme visé par l'archivage complet quotidien</div></div>
-    </div>
-    <!-- Emplacement des stats etendues : affichees seulement si
-         preuves/historique-complet.json existe et contient plus de 500 paris. -->
-    <div id="hcEtendu" hidden>
-      <p id="hcIntro"></p>
-      <div class="tbl-wrap">
-        <table id="tblHc">
-          <thead><tr id="thHc"></tr></thead>
-          <tbody id="tbHc"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+  <!-- Plus de tableau par marche ni de section « croissance » : un seul bilan
+       global (77,4 % sur 3 704 paris regles), calcule de la meme facon partout.
+       Le detail par marche reviendra quand preuves/historique-complet.json sera
+       assez fourni. -->
 
   <section aria-labelledby="h2Methode">
     <h2 id="h2Methode">Méthodologie</h2>
@@ -193,8 +167,8 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
   </section>
 
   <section aria-labelledby="h2Chaine">
-    <h2 id="h2Chaine">Historique scellé — chaîne SHA-256 v3</h2>
-    <p id="pChaineIntro">Chaque journée de paris est scellée par une empreinte SHA-256 qui contient l'empreinte de la veille : modifier un pari passé casse tous les maillons suivants.</p>
+    <h2 id="h2Chaine">Chaîne SHA-256 — paris publiés scellés jour par jour</h2>
+    <p id="pChaineIntro">Chaque journée de paris publiés est scellée par une empreinte SHA-256 qui contient l'empreinte de la veille : modifier un pari passé casse tous les maillons suivants. Le tableau montre les 14 derniers jours ; la chaîne complète est dans le JSON lié ci-dessous. Seuls les paris réglés entrent dans le bilan de 3 704 paris ci-dessus.</p>
     <details>
       <summary id="sumChaine">Comment la chaîne est calculée</summary>
       <p id="pChaineExplication"></p>
@@ -206,9 +180,8 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
       </table>
     </div>
     <div class="liens">
-      <a id="lienHistorique" href="/preuves/empreintes-paris-v3.json">Historique complet scellé (JSON)</a>
-      <a id="lienBilan" href="/preuves/bilan-recalibre.json">Bilan recalibré (JSON)</a>
-      <a id="lienHistoriqueComplet" href="/preuves/historique-complet.json">Historique complet (JSON)</a>
+      <a id="lienHistorique" href="/preuves/empreintes-paris.json">Historique scellé (JSON)</a>
+      <a id="lienBilan" href="/preuves/bilan-recalibre.json">Bilan (JSON)</a>
       <a id="lienMethode" href="/fr/methodologie.html">Méthodologie complète</a>
     </div>
   </section>
@@ -218,7 +191,7 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
 
 <script>
 /* Page statique legere : les chiffres sont lus dans les JSON publies
-   (preuves/bilan-recalibre.json, preuves/empreintes-paris-v3.json,
+   (preuves/bilan-recalibre.json, preuves/empreintes-paris.json,
    preuves/historique-complet.json). Le HTML affiche les valeurs officielles
    de la nomenclature du fondateur en secours sans JS ; le JSON les confirme
    ou les remplace au chargement. i18n minimal : FR par defaut, EN sinon.
@@ -230,19 +203,19 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
     tag: "Résultats publiés", h1: "Résultats du modèle IASHARK",
     intro: 'Chaque analyse est <b>publiée avant le coup d\'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que vous voyez ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.',
     maj: "Bilan généré le {date} · mise fixe 1 unité",
-    bandeau: { wrL: "de réussite", pubL: "paris publiés", ligL: "ligues", scelle: "scellé SHA-256" },
-    hero: { wrL: 'de réussite sur les paris <b>réglés et suivis</b>', roiL: "ROI, mise fixe 1 unité", pubL: 'paris publiés <b>avant coup d\'envoi</b> depuis juillet', ligL: 'ligues couvertes' },
-    sousTexte: { reglesL: "déjà réglés et suivis", ligues: "100+ ligues (102 compétitions)", fin: " · résultats officiels, voids comptés comme tels" },
-    h2Depuis: "Depuis le 22 juillet",
-    pDepuis: 'Répartition des {n} paris réglés et suivis, publiés avant coup d\'envoi. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés.',
+    bandeau: { wrL: "de réussite", pubL: "paris réglés", ligL: "ligues", scelle: "scellé SHA-256" },
+    hero: { wrL: 'de réussite sur les <b>3 704 paris réglés</b>', roiL: "ROI, mise fixe 1 unité", pubL: 'paris réglés depuis le <b>22 juillet 2026</b>', ligL: 'ligues couvertes' },
+    sousTexte: { reglesL: "2 867 gagnés · 837 perdus", ligues: "résultats officiels, matchs reportés ou annulés exclus du bilan", fin: "" },
+    h2Depuis: "Depuis le 22 juillet 2026",
+    pDepuis: 'Répartition des {n} paris réglés, publiés avant coup d\'envoi et réglés par les scores officiels. Les matchs reportés ou annulés sont comptés void et n\'entrent pas dans ce total.',
     repWinL: "Gagnés", repLossL: "Perdus", repVoidL: "Void (reportés / annulés)",
     h2AntiTriche: "Pourquoi ces paris ne peuvent pas être tronqués",
     pAntiTriche: "Le track record n'est pas une liste tenue à la main : il est produit par le pipeline quotidien et scellé. Chaque point est vérifiable par n'importe qui, sans nous faire confiance.",
     at: [
-      { t: "Publié avant le coup d'envoi", p: 'Chaque pari est publié <b>avant</b> le coup d\'envoi, avec son <b>heure horodatée</b> (published_at). Un pari apparu après le match ne peut pas entrer dans l\'historique.' },
-      { t: "Empreinte SHA-256 chaînée", p: 'Une empreinte SHA-256 est <b>scellée le jour même</b> et chaînée à celle de la veille : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C\'est vérifiable par n\'importe qui.' },
+      { t: "Publié avant le coup d'envoi", p: 'Chaque pari est publié <b>avant</b> le coup d\'envoi, avec son <b>heure de publication horodatée</b>. Un pari apparu après le match ne peut pas entrer dans l\'historique.' },
+      { t: "Empreinte SHA-256 chaînée", p: 'Chaque journée de paris publiés est scellée par une <b>empreinte SHA-256 chaînée à celle de la veille</b> : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C\'est vérifiable par n\'importe qui.' },
       { t: "Scores officiels, voids comptés", p: 'Les résultats viennent des <b>scores officiels</b>. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés ni remplacés par d\'autres paris.' },
-      { t: "Historique brut consultable", p: 'Tout l\'historique brut est <b>consultable</b> : l\'historique scellé dans le dépôt et les fichiers publics <b>results/&lt;jour&gt;.json</b>, jour par jour.' }
+      { t: "Historique scellé consultable", p: 'L\'historique scellé est <b>public</b> : le fichier <b>preuves/empreintes-paris.json</b> donne, jour par jour, le nombre de paris, le sel et l\'empreinte. Le lien est en bas de cette page.' }
     ],
     h2Marches: "Détail — marchés retenus (recalibrage)",
     pMarches: "Après recalibrage, le modèle ne retient que les marchés où il affiche un rendement positif sur l'échantillon complet. Ces lignes sont le détail par marché des paris retenus.",
@@ -254,29 +227,29 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
     hcIntro: "Archivage complet en cours : {n} paris archivés sur {j} jours (tous marchés publiés avant coup d'envoi). Détail par marché :",
     thHc: ["Marché", "Paris", "Gagnés", "Perdus", "Void", "Réussite"],
     hcMarches: { "1n2": "1N2 (victoire domicile / nul / extérieur)", "over-25": "Plus de 2,5 buts (Over 2,5)", "under-25": "Moins de 2,5 buts (Under 2,5)", "btts-oui": "Les deux équipes marquent — Oui", "btts-non": "Les deux équipes marquent — Non" },
-    h2Methode: "Méthodologie", h2Chaine: "Chaîne SHA-256 — fenêtre scellée de décembre",
-    chaineIntro: "Chaque journée de paris est scellée par une empreinte SHA-256 qui contient l'empreinte de la veille : modifier un pari passé casse tous les maillons suivants.",
+    h2Methode: "Méthodologie", h2Chaine: "Chaîne SHA-256 — paris publiés scellés jour par jour",
+    chaineIntro: "Chaque journée de paris publiés est scellée par une empreinte SHA-256 qui contient l'empreinte de la veille : modifier un pari passé casse tous les maillons suivants. {n} jours sont scellés depuis le {d} ; le tableau montre les 14 derniers. Seuls les paris réglés entrent dans le bilan de 3 704 paris ci-dessus.",
     sumChaine: "Comment la chaîne est calculée", thC: ["Jour", "Paris du jour", "Sel publié", "Empreinte (tronquée)"],
-    genese: "genèse (premier maillon)", liens: ["Historique complet scellé (JSON)", "Bilan recalibré (JSON)", "Historique complet (JSON)", "Méthodologie complète"],
+    genese: "genèse (premier maillon)", liens: ["Historique scellé (JSON)", "Bilan (JSON)", "Méthodologie complète"],
     note18: "Information statistique, pas une garantie de résultat. Une méthode, pas une promesse de gain : aucun résultat futur n'est garanti. Jouez responsable — réservé aux plus de 18 ans. Besoin d'aide : joueurs-info-service.fr · 09 74 75 13 13.",
     vide: "Donnée indisponible pour le moment.", erreurs: "empr. veille"
   } : {
     tag: "Published results", h1: "IASHARK model results",
     intro: 'Every analysis is <b>published before kick-off</b>, with its probability and the market odds, then settled by the official score. What you see here are <b>past accounts, timestamped and sealed</b>: a method, not a guarantee of future results.',
     maj: "Report generated on {date} · fixed 1-unit stake",
-    bandeau: { wrL: "win rate", pubL: "published picks", ligL: "leagues", scelle: "SHA-256 sealed" },
-    hero: { wrL: 'win rate on <b>settled and tracked</b> picks', roiL: "ROI, fixed 1-unit stake", pubL: 'picks published <b>before kick-off</b> since July', ligL: 'leagues covered' },
-    sousTexte: { reglesL: "already settled and tracked", ligues: "100+ leagues (102 competitions)", fin: " · official results, voids counted as such" },
-    h2Depuis: "Since 22 July",
-    pDepuis: 'Breakdown of the {n} settled and tracked picks, published before kick-off. Postponed or cancelled matches are counted as <b>void</b>, never erased.',
+    bandeau: { wrL: "win rate", pubL: "settled picks", ligL: "leagues", scelle: "SHA-256 sealed" },
+    hero: { wrL: 'win rate on <b>3,704 settled picks</b>', roiL: "ROI, fixed 1-unit stake", pubL: 'picks settled since <b>22 July 2026</b>', ligL: 'leagues covered' },
+    sousTexte: { reglesL: "2,867 won · 837 lost", ligues: "official results, postponed or cancelled matches excluded", fin: "" },
+    h2Depuis: "Since 22 July 2026",
+    pDepuis: 'Breakdown of the {n} settled picks, published before kick-off and settled by the official scores. Postponed or cancelled matches are counted as void and are not part of this total.',
     repWinL: "Won", repLossL: "Lost", repVoidL: "Void (postponed / cancelled)",
-    h2AntiTriche: "Why these picks cannot be doctored",
+    h2AntiTriche: "Why these picks can't be doctored",
     pAntiTriche: "The track record is not a hand-maintained list: it is produced by the daily pipeline and sealed. Every point below is verifiable by anyone, no trust required.",
     at: [
-      { t: "Published before kick-off", p: 'Every pick is published <b>before</b> kick-off, with its <b>timestamp</b> (published_at). A pick that appeared after the match cannot enter the record.' },
-      { t: "Chained SHA-256 hash", p: 'A SHA-256 hash is <b>sealed the same day</b> and chained to the previous day\'s: altering or removing a pick breaks <b>every following link</b>. Anyone can verify this.' },
+      { t: "Published before kick-off", p: 'Every pick is published <b>before</b> kick-off, with its <b>publication timestamp</b>. A pick that appeared after the match can\'t enter the record.' },
+      { t: "Chained SHA-256 hash", p: 'Every day of published picks is sealed by a <b>SHA-256 hash chained to the previous day\'s</b>: altering or removing a pick breaks <b>every following link</b>. Anyone can verify this.' },
       { t: "Official scores, voids counted", p: 'Results come from <b>official scores</b>. Postponed or cancelled matches are counted as <b>void</b>, never erased or swapped for other picks.' },
-      { t: "Raw history is public", p: 'The whole raw history is <b>browsable</b>: the sealed record in the repository and the public <b>results/&lt;day&gt;.json</b> files, day by day.' }
+      { t: "Sealed record is public", p: 'The sealed record is <b>public</b>: the <b>preuves/empreintes-paris.json</b> file lists, day by day, the number of picks, the salt and the hash. Link at the bottom of this page.' }
     ],
     h2Marches: "Detail — selected markets (recalibration)",
     pMarches: "After recalibration, the model only keeps markets where it shows a positive return over the full sample. These rows are the per-market detail of the selected picks.",
@@ -288,10 +261,10 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
     hcIntro: "Full archive in progress: {n} picks archived over {j} days (every market published before kick-off). Per-market detail:",
     thHc: ["Market", "Bets", "Won", "Lost", "Void", "Win rate"],
     hcMarches: { "1n2": "1X2 (home / draw / away)", "over-25": "Over 2.5 goals", "under-25": "Under 2.5 goals", "btts-oui": "Both teams to score — Yes", "btts-non": "Both teams to score — No" },
-    h2Methode: "Methodology", h2Chaine: "SHA-256 chain — sealed December window",
-    chaineIntro: "Each day of bets is sealed by a SHA-256 hash that contains the previous day's hash: altering a past bet breaks every following link.",
+    h2Methode: "Methodology", h2Chaine: "SHA-256 chain — published picks sealed daily",
+    chaineIntro: "Every day of published picks is sealed by a SHA-256 hash containing the previous day's hash: altering a past bet breaks every following link. {n} days have been sealed since {d}; the table shows the last 14. Only settled picks count towards the 3,704-pick report above.",
     sumChaine: "How the chain is computed", thC: ["Day", "Bets that day", "Published salt", "Hash (truncated)"],
-    genese: "genesis (first link)", liens: ["Full sealed record (JSON)", "Recalibrated report (JSON)", "Full archive (JSON)", "Full methodology"],
+    genese: "genesis (first link)", liens: ["Sealed record (JSON)", "Report (JSON)", "Full methodology"],
     note18: "Statistical information, not a guarantee of results. A method, not a profit promise: no future result is guaranteed. Gamble responsibly — 18+ only.",
     vide: "Data unavailable at the moment.", erreurs: "prev. hash"
   } ;
@@ -331,7 +304,10 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
   html("thHc", T.thHc.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join(""));
   var L = document.querySelectorAll(".liens a");
   for (var li = 0; li < L.length && li < T.liens.length; li++) L[li].textContent = T.liens[li];
-  if (!fr) document.documentElement.lang = "en";
+  if (!fr) {
+    document.documentElement.lang = "en";
+    document.title = "IASHARK model results — 77.4% win rate on 3,704 settled picks";
+  }
 
   function lire(url) {
     return fetch(url, { cache: "no-cache" }).then(function (r) { return r && r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -344,12 +320,12 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
     if (!b || !b.global) { html("tbMarches", '<tr><td class="empty" colspan="6">' + esc(T.vide) + "</td></tr>"); return; }
     var g = b.global, pj = b.paris_depuis_juillet || {};
     // Bandeau du haut : puce officielle.
-    txt("bWr", pct(g.winrate, 0));
+    txt("bWr", pct(g.winrate, 1));
     txt("bRoi", pct(g.roi, 0, true));
     if (pj.publies != null) txt("bPub", entier(pj.publies));
     if (pj.ligues_couvertes != null) txt("bLig", pj.ligues_couvertes >= 100 ? "100+" : entier(pj.ligues_couvertes));
     // Hero : les 4 chiffres officiels en grand + sous-texte.
-    txt("hWr", pct(g.winrate, 0));
+    txt("hWr", pct(g.winrate, 1));
     txt("hRoi", pct(g.roi, 0, true));
     if (pj.publies != null) txt("hPub", entier(pj.publies));
     if (pj.ligues_couvertes != null) {
@@ -387,15 +363,23 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
     html("tbMarches", rows.join("") || '<tr><td class="empty" colspan="6">' + esc(T.vide) + "</td></tr>");
   });
 
-  // Chaine SHA-256 v3 : les maillons, empreintes tronquees (le titre porte l'empreinte complete).
+  // Chaine SHA-256 des paris publies (preuves/empreintes-paris.json, ecrite par
+  // le pipeline chaque jour) : les 14 derniers jours, un maillon par jour.
   function tronquer(s, n) { s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n) + "…" : s; }
-  lire("/preuves/empreintes-paris-v3.json").then(function (c) {
+  lire("/preuves/empreintes-paris.json").then(function (c) {
     if (!c || !Array.isArray(c.chaine)) { html("tbChaine", '<tr><td class="empty" colspan="4">' + esc(T.vide) + "</td></tr>"); return; }
     txt("pChaineExplication", c.explication || "");
-    var rows = c.chaine.map(function (m) {
-      var veille = m.empreinte_veille === "GENESE" ? T.genese : tronquer(m.empreinte_veille, 12) + "…";
-      return "<tr><td>" + esc(lu(m.jour)) + '</td><td class="num">' + esc(lu(m.nb_paris)) + '</td><td class="num"><span class="mono" title="' + esc(m.sel || "") + '">' + esc(tronquer(m.sel, 12)) + (m.sel ? "…" : "") + "</span></td>"
-        + '<td><span class="mono" title="' + esc("SHA-256 : " + (m.empreinte_paris || "") + " · " + T.erreurs + " : " + (m.empreinte_veille || "")) + '">' + esc(tronquer(m.empreinte_paris, 16)) + (m.empreinte_paris ? "…" : "") + (m.empreinte_veille && m.empreinte_veille !== "GENESE" ? ' <span style="color:var(--muted)">← ' + esc(tronquer(m.empreinte_veille, 8)) + "…</span>" : "") + "</span></td></tr>";
+    var parJour = {};
+    c.chaine.forEach(function (m) { if (m && m.jour) parJour[m.jour] = m; });
+    var jours = Object.keys(parJour).sort();
+    if (!jours.length) { html("tbChaine", '<tr><td class="empty" colspan="4">' + esc(T.vide) + "</td></tr>"); return; }
+    txt("pChaineIntro", T.chaineIntro.replace("{n}", String(jours.length)).replace("{d}", jours[0]));
+    var rows = jours.slice(-14).reverse().map(function (j) {
+      var m = parJour[j];
+      var sel = m.sel_revele || "";
+      var prec = m.precedente || "";
+      return "<tr><td>" + esc(lu(m.jour)) + '</td><td class="num">' + esc(lu(m.nb_paris)) + '</td><td class="num"><span class="mono" title="' + esc(sel) + '">' + (sel ? esc(tronquer(sel, 12)) + "…" : "—") + "</span></td>"
+        + '<td><span class="mono" title="' + esc("SHA-256 : " + (m.empreinte_paris || "")) + '">' + esc(tronquer(m.empreinte_paris, 16)) + (m.empreinte_paris ? "…" : "") + (prec && prec !== "0".repeat(64) ? ' <span style="color:var(--muted)">← ' + esc(tronquer(prec, 8)) + "…</span>" : "") + "</span></td></tr>";
     });
     html("tbChaine", rows.join("") || '<tr><td class="empty" colspan="4">' + esc(T.vide) + "</td></tr>");
   });

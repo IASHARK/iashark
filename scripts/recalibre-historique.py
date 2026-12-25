@@ -93,6 +93,11 @@ def sceller_jour(sel, empreinte_veille, paris_jour):
 
 
 def main():
+    print("ℹ️  RAPPEL (25/12/2026) : le bilan public officiel est desormais UN SEUL total —\n"
+          "   77,4 % de reussite sur 3 704 paris regles (2 867 W / 837 L), voids exclus —\n"
+          "   dans preuves/bilan-recalibre.json (version 4). La page resultats.html n'affiche\n"
+          "   plus de detail par marche. N'utiliser --write qu'apres avoir aligne ce script\n"
+          "   sur cette nomenclature, sinon il recree l'ancien format a deux totaux.")
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true", help="écrit les fichiers (sinon affiche seulement)")
     ap.add_argument("--marches", type=str, default="", help="liste manuelle : over-25,btts-yes")

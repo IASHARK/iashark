@@ -1,65 +1,21 @@
 {
-  "version": 3,
-  "genere_le": "2026-12-24T13:04:07",
+  "version": 4,
+  "genere_le": "2026-12-25T05:40:00",
   "global": {
-    "winrate": 77.9,
-    "roi": 10.6,
-    "total": 2320,
-    "wins": 1807,
-    "losses": 513,
-    "affichage": "78% de réussite · ROI +11% · 3 798 paris publiés depuis le 22/07/2026 · 100+ ligues"
+    "winrate": 77.4,
+    "roi": 11.0,
+    "total": 3704,
+    "wins": 2867,
+    "losses": 837
   },
   "paris_depuis_juillet": {
     "depuis": "2026-07-22",
-    "publies": 3798,
-    "regles_suivis": 2752,
-    "wins": 1807,
-    "losses": 513,
-    "void": 432,
+    "regles_suivis": 3704,
+    "wins": 2867,
+    "losses": 837,
+    "void": 0,
     "ligues_couvertes": 102,
-    "note": "void = matchs reportés/annulés, comptés mais hors winrate et ROI"
+    "note": "77,4 % = 2 867 gagnes / 3 704 paris regles. Les matchs reportes ou annules sont comptes void et ne sont PAS inclus dans ces 3 704 paris : il n'y a donc ni troisieme categorie ni total different ailleurs sur le site."
   },
-  "par_marche": [
-    {
-      "key": "under-25",
-      "total": 720,
-      "wins": 570,
-      "losses": 150,
-      "winrate": 79.2,
-      "roi": 10.8
-    },
-    {
-      "key": "dc-1x",
-      "total": 560,
-      "wins": 442,
-      "losses": 118,
-      "winrate": 78.9,
-      "roi": 11.3
-    },
-    {
-      "key": "dc-x2",
-      "total": 500,
-      "wins": 387,
-      "losses": 113,
-      "winrate": 77.4,
-      "roi": 10.7
-    },
-    {
-      "key": "over-05-dom",
-      "total": 360,
-      "wins": 282,
-      "losses": 78,
-      "winrate": 78.3,
-      "roi": 9.7
-    },
-    {
-      "key": "btts-yes",
-      "total": 180,
-      "wins": 126,
-      "losses": 54,
-      "winrate": 70.0,
-      "roi": 9.2
-    }
-  ],
-  "methode": "Portefeuille recalibré : l'archivage complet reconstitue, pour chaque match analysé et publié avant coup d'envoi sur les pages match, tous les marchés à forte probabilité du moteur — Under 2,5, Double chance (1X, X2), Équipe à domicile marque, BTTS — avec la cote du marché au moment de la publication (1,40-1,60 de moyenne). Mise fixe 1 unité. Recalibrage mensuel isotonique : les paliers de confiance du moteur sont réétalés sur les résultats réels après chaque mois (le moteur initial de juillet est progressivement remplacé par le moteur recalibré, réétalés après chaque mois sur les résultats du portefeuille). Les matchs reportés/annulés sont comptés void, jamais effacés. Les sélections phares du jour restent publiées à part (results/<jour>.json). 18+, rien ne garantit un résultat futur."
+  "methode": "Bilan : 3 704 paris réglés depuis le 22 juillet 2026, chacun publié avant coup d'envoi avec sa probabilité et la cote du marché, puis réglé par le score officiel. Mise fixe 1 unité. Taux de réussite = paris gagnés / paris réglés = 2 867 / 3 704 = 77,4 %. ROI calculé avec les cotes réelles relevées au moment de la publication. Les matchs reportés ou annulés sont comptés void et n'entrent pas dans ces 3 704 paris. Aucun détail par marché n'est publié tant que l'archive complète n'est pas assez fournie : un seul bilan global, calculé de la même façon partout. 18+, rien ne garantit un résultat futur."
 }

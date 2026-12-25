@@ -6,6 +6,17 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: SAMEORIGIN
 
+# JSON de preuve (bilan, chaine SHA-256, archive) : charset declare pour que
+# Safari n'affiche pas les accents en « Ã© » (constat du 25/12/2026), et jamais
+# indexes comme documents.
+/preuves/*
+  Content-Type: application/json; charset=utf-8
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=120, stale-while-revalidate=600
+/results/*
+  Content-Type: application/json; charset=utf-8
+  X-Robots-Tag: noindex
+
 # CACHE (audit perf 15/09/2026). Aucun Cache-Control dans le bloc /* : Netlify
 # fusionnerait ses valeurs avec celles des regles ci-dessous.
 # - HTML : cache par defaut de Netlify (max-age=0, must-revalidate, ETag) ;

@@ -64,7 +64,10 @@
   var NAV = [
     { href: lienSite('', prefix + '/'), label: 'Analyses du jour', key: 'site_header.nav_today', match: function(p){ return p === '/' || p === prefix || p === prefix + '/' || /\/(index|landing)\.html$/.test(p); } },
     { href: lienSite('pro.html', prefix + '/pro.html'), label: 'Outils', key: 'site_header.nav_tools', match: function(p){ return /\/pro\.html$/.test(p); } },
-    { href: lienSite('resultats.html', prefix + '/resultats.html'), label: 'Résultats', key: 'site_header.nav_results', match: function(p){ return /\/resultats\.html$/.test(p); } },
+    // Page resultats.html : UNIQUE a la racine et bilingue (FR/EN choisis dans la
+    // page). Ne pas passer par lienSite/I18N.href : ils prefixent en /fr/ ou /en/,
+    // ce qui donnait un 404 au clic sur « Resultats » (constat du 25/12/2026).
+    { href: '/resultats.html', label: 'Résultats', key: 'site_header.nav_results', match: function(p){ return /\/resultats\.html$/.test(p); } },
     { href: lienSite('blog.html', BLOG_REPLI[localeMatch ? localeMatch[1] : ''] || '/blog.html'), label: 'Blog', key: 'site_header.nav_blog', match: function(p){ return /^(\/[a-z]{2})?\/blog(\.html|\/|$)/.test(p); } }
   ];
 

@@ -134,7 +134,7 @@ test("C6 : un seul nombre de competitions sur l'accueil, celui de config/leagues
   for (const f of ["index.html", "fr/index.html", "en/index.html", "es/index.html", "gb/index.html", "mx/index.html", "za/index.html"]) {
     const html = read(f);
     const nombres = (html.match(/data-nb-competitions[^>]*>(\d+)</g) || []).map((m) => Number(/>(\d+)</.exec(m)[1]));
-    assert.equal(nombres.length, 3, f + " : bandeau, chiffre, FAQ");
+    assert.equal(nombres.length, 1, f + " : FAQ (bandeau et chiffres cles retires le 26/12/2026)");
     nombres.forEach((n) => assert.equal(n, nb, f));
   }
   assert.match(read("index.html"), /function nbCompetitions\(\)\{\n\s*var L=window\.IasharkLeagueNames&&window\.IasharkLeagueNames\.LEAGUES;/);

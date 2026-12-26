@@ -813,7 +813,8 @@ test("accueil : lien vers la page Combines ; combines.html : bloc « Aujourd'hui
   assert.doesNotMatch(accueil, /id="buteurs-du-jour"|<script src="\/home-scorers\.js">|assets\/home-scorers\.css/, "ancien bloc retire");
   assert.doesNotMatch(accueil, /<section class="aj" id="aujourdhui"/, "plus de bloc des combines sur l'accueil");
   assert.match(accueil, /<a class="cb-lien-a" href="\/combines\.html" data-href="combines\.html">/);
-  assert.ok(accueil.indexOf('id="heroStade"') < accueil.indexOf('class="cb-lien"') && accueil.indexOf('class="cb-lien"') < accueil.indexOf('id="decisions"'), "entre le haut de page et la liste des matchs");
+  // 26/12/2026 : le lien suit la liste des matchs (l'accueil commence par le match offert puis les matchs).
+  assert.ok(accueil.indexOf('id="decisions"') < accueil.indexOf('class="cb-lien"') && accueil.indexOf('class="cb-lien"') < accueil.indexOf('id="acces"'), "apres la liste des matchs, avant les formules");
   const html = read("combines.html");
   const sec = (html.match(/<section class="aj aj--page" id="aujourdhui"[^>]*><\/section>/) || [])[0];
   assert.ok(sec, "section Aujourd'hui");

@@ -54,8 +54,6 @@ html .haut__repere{border-radius:9999px}
 html .site-bottom-nav__label{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.005em}
 html .site-bottom-nav__barre{border-color:transparent;background:#152436}
 
-/* Telephone : plus de bulle Telegram qui flotte sur les boutons ; le lien vit dans une carte de l'accueil et en pied de page. */
-@media(max-width:1023px){html #ias-tg{display:none}}
 
 /* ---------- Pied de page ---------- */
 html .seo-foot-nav{border-top:0!important;font-family:inherit!important}
@@ -157,3 +155,17 @@ html body .ao{border:0;border-radius:22px;background:var(--t-carte)}
 html body .ao .ao-b{border-radius:9999px}
 html body .topbar .btn-login{border-radius:9999px;border-color:var(--t-trait)}
 @media(max-width:480px){html body .op-tab .op-tab-nom{font-size:clamp(9.6px,2.85vw,12.5px);letter-spacing:-.02em}}
+/* Tres petits telephones (320 a 374 px) */
+.a-btn{text-align:center}
+@media(max-width:374px){
+  html .haut .haut__actions{gap:4px}
+  html .haut :is(.btn-login,.account-chip){padding-left:13px;padding-right:13px;font-size:13px}
+  html .hl-league-country{display:none}
+  html .hl-freepill{padding:0 10px;font-size:11.5px}
+  html .hl-grid{grid-template-columns:40px minmax(0,1fr) auto;column-gap:6px}
+  .a-offert{padding:16px}
+  .a-offert .a-btn{font-size:15px;padding-left:12px;padding-right:12px}
+}
+/* Page match : noms d'equipes en casse normale, lignes serrees */
+html body .hero-b .hero-name{font-size:clamp(24px,6.6vw,36px);line-height:1.08;letter-spacing:-.035em;text-transform:none}
+html body .hero-b .hero-vs{text-transform:none;letter-spacing:0;font-size:13px}

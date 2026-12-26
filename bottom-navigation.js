@@ -171,9 +171,9 @@
     items.forEach(function(item){
       var el=nav.querySelector('[data-nav-id="'+item.id+'"]');
       if(el)el.textContent=renderLabel(item);
-      // Liens : I18N.href peut maintenant repondre (page sans prefixe).
+      // Liens : I18N.href peut maintenant repondre (page sans prefixe). Resultats : page unique a la racine, lien fixe.
       var a=el&&el.parentNode;
-      if(a&&a.tagName==='A'&&item.id!=='chat'){var h=href({home:'index.html',tools:'combines.html',pricing:'pro.html'}[item.id]);if(h)a.setAttribute('href',h);}
+      if(a&&a.tagName==='A'&&item.id!=='chat'&&item.id!=='results'){var h=href({home:'index.html',tools:'combines.html',pricing:'pro.html'}[item.id]);if(h)a.setAttribute('href',h);}
     });
   }
   // i18n.js peut arriver apres ce script (charge a la demande par

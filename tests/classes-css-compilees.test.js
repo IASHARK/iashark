@@ -44,7 +44,8 @@ for (const page of PAGES) {
       const p = l + page;
       if (!fs.existsSync(path.join(RACINE, p))) continue;
       const html = lire(p);
-      let autres = "";
+      // Le theme commun est ajoute a toutes les pages par le build (scripts/theme-html.js).
+      let autres = lire("assets/theme.css");
       html.replace(/<style[^>]*>([\s\S]*?)<\/style>/g, (m, c) => { autres += c; return m; });
       html.replace(/<link[^>]+href="\/?(assets\/[^"?#]+\.css)/g, (m, f) => { if (!/tailwind/.test(f) && fs.existsSync(path.join(RACINE, f))) autres += lire(f); return m; });
       const definies = classesDefinies(autres);

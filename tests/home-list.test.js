@@ -61,21 +61,12 @@ test("ligne verrouillee : aucun champ premium lu, aucun chiffre ni pari dans le 
 
 // 04/10/2026 (controle UX) : pastille HyperUI « Badges » n° 2 avec les icones Lucide
 // « signal » (3, 2 ou 1 barre) et « info » ; plus de barres ni de « i » dessines a la main.
-test("pastille de niveau : 3 libelles, icone Lucide signal (haut, moyen, bas), note « pas une garantie », valeur hors liste ignoree", () => {
-  const expected = { high: ["Probabilité élevée", "signal-high"], good: ["Bonne probabilité", "signal-medium"], moderate: ["Probabilité modérée", "signal-low"] };
-  for (const band of Object.keys(expected)) {
+test("ligne fermee : un cadenas discret, sans pastille de niveau ni bouton Pro (26/12/2026)", () => {
+  for (const band of ["high", "good", "moderate", "77"]) {
     const html = HL.renderMatchRow(base({ prob_band: band }), ctx(), helpers(), 0);
-    const pill = html.match(/<span class="hu-badge hl-band is-[a-z]+"[\s\S]*?lucide-info hl-ico hl-band-i[\s\S]*?<\/svg><\/span>/)[0];
-    assert.match(pill, new RegExp('class="hu-badge hl-band is-' + band + '"'));
-    assert.match(pill, new RegExp(expected[band][0]));
-    assert.match(pill, new RegExp('lucide-' + expected[band][1] + ' hl-ico'));
-    assert.doesNotMatch(pill, /<i class=/, "aucune barre dessinee");
-    assert.match(pill, /title="Estimation du modèle, pas une garantie\. Le match offert s’ouvre avec un compte gratuit ; les autres matchs avec Pro\."/);
-    assert.match(html, /aria-label="[^"]*Estimation du modèle, pas une garantie/);
-    assert.doesNotMatch(pill, /confiance/i);
+    assert.match(html, /hl-probadge/);
+    assert.doesNotMatch(html, /hl-band|Débloquer/);
   }
-  const bad = HL.renderMatchRow(base({ prob_band: "77" }), ctx(), helpers(), 0);
-  assert.doesNotMatch(bad, /hl-band/);
   assert.equal(HL.probBandOf({ prob_band: "high" }), "high");
   assert.equal(HL.probBandOf({ prob_band: 0.8 }), null);
 });
@@ -181,7 +172,7 @@ test("favoris : competitions favorites en tete de la meme liste, matchs favoris 
   assert.deepEqual(reads, []);
   assert.match(lockedMine, /is-locked/);
   assert.match(lockedMine, /hl-probadge/);
-  assert.match(lockedMine, /hl-band is-high/);
+  assert.doesNotMatch(lockedMine, /hl-band/, "26/12/2026 : une ligne fermee ne montre que le cadenas");
 });
 
 test("matchs favoris : store {id, ko}, nettoyage des matchs passes, fusion avec user_metadata.fav_matches", async () => {

@@ -42,7 +42,7 @@ test("aucun bouton de connexion sociale n'est propose", () => {
 test("l'inscription ne promet pas d'email de verification", () => {
   assert.ok(!/v[eé]rifiez votre bo[iî]te/i.test(inscription), "l'inscription promet un email de verification inexistant");
   // La page de mot de passe oublie, elle, envoie bien un vrai email.
-  assert.match(oubli, /V[eé]rifiez votre bo[iî]te mail/i);
+  assert.match(oubli, /V[eé]rifie ta bo[iî]te mail/i);
 });
 
 test("le mot de passe peut etre affiche, et les champs portent le bon autocomplete", () => {

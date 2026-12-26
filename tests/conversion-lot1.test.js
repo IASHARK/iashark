@@ -50,7 +50,7 @@ test('build : supabase-js servi par le site quand assets/vendor/supabase-2.116.0
   assert.match(b, /SUPABASE_LOCAL = "\/assets\/vendor\/supabase-2\.116\.0\.min\.js"/);
   assert.match(b, /SUPABASE_CDN = "https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\.116\.0\//);
   assert.match(b, /const localSupabase = pub\.has\(/);
-  assert.match(b, /headHints\(r, webpLogo\(useLocalSupabase\(html\)\)\)/);
+  assert.match(b, /headHints\(r, webpLogo\(useLocalSupabase\(appliquerTheme\(html\)\)\)\)/);
   // meme version epinglee que celle des pages
   assert.match(R('site-header.js'), /supabase-js@2\.116\.0\//);
 });

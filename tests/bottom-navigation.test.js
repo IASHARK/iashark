@@ -58,6 +58,8 @@ test('la navigation partagée contient exactement les cinq destinations validée
   assert.match(js,/href:href\('pro\.html'\)/);
   assert.match(js,/class="site-bottom-nav__centre" href="#assistant"/);
   assert.match(js,/href:'#assistant'/);
+  // Le lien fixe de Résultats n'est jamais recalculé (href(undefined) ramenait à l'accueil).
+  assert.match(js,/item\.id!=='results'\)\{var h=href\(/);
   assert.match(js,/'\/lib\/assistant\.js'/);
   assert.doesNotMatch(js,/label:'Marchés'/);
   assert.match(js,/aria-current/);

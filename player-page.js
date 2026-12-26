@@ -690,7 +690,7 @@
     root.hidden = false;
     root.innerHTML = '<div class="mx-auto max-w-[520px] py-16 text-center">'
       + '<h1 class="text-[22px] font-bold tracking-tight">' + esc(e && e.message ? e.message : t('player_page.error_default_title', 'Fiche joueur indisponible')) + '</h1>'
-      + '<p class="mt-3 text-[14px] leading-relaxed text-soft">' + esc(t('player_page.error_recovery_text', 'Vous pouvez revenir aux analyses du jour et rouvrir la fiche depuis un match.')) + '</p>'
+      + '<p class="mt-3 text-[14px] leading-relaxed text-soft">' + esc(t('player_page.error_recovery_text', 'Tu peux revenir aux analyses du jour et rouvrir la fiche depuis un match.')) + '</p>'
       + '<a href="' + esc(lien('')) + '" class="mt-6 inline-flex h-11 items-center rounded-xl bg-cyan px-5 text-[14px] font-bold text-[#04141b] transition hover:bg-cyan/90">' + esc(t('player_page.error_recovery_link', 'Voir les analyses du jour')) + '</a></div>';
   });
 })();

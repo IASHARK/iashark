@@ -160,8 +160,8 @@ test("favoris : competitions favorites en tete de la meme liste, matchs favoris 
   const favL = setStore(["premier"]);
   const favM = setStore([2, 999]);
   const groups = HL.groupByLeague(list, H, favL, favM);
-  assert.deepEqual(groups.map((g) => g.key), ["premier", "el", "laliga"], "favorite d'abord, puis A->Z");
-  assert.deepEqual(groups[2].matches.map((m) => m.id), [2, 1], "match favori en tete de sa competition");
+  assert.deepEqual(groups.map((g) => g.key), ["premier", "laliga", "el"], "favorite d'abord, puis les grandes ligues");
+  assert.deepEqual(groups[1].matches.map((m) => m.id), [2, 1], "match favori en tete de sa competition");
   const html = HL.renderDayBody(list, ctx({ favorites: favL, favMatches: favM }), H);
   const mine = html.match(/<section class="hl-mine"[\s\S]*?<\/section>/);
   assert.ok(mine, "section « Mes matchs »");
@@ -208,11 +208,11 @@ test("matchs favoris : store {id, ko}, nettoyage des matchs passes, fusion avec 
   assert.deepEqual(calls, [{ data: { fav_matches: [{ id: "8", ko: now + 1e6 }] } }], "seul fav_matches est ecrit (fav_leagues intact)");
 });
 
-test("competition : favoris puis A->Z, en-tete « N matchs » sans decompte d'analyses, ajout aux favoris suivi", () => {
+test("competition : favoris puis grandes ligues, en-tete « N matchs » sans decompte d'analyses, ajout aux favoris suivi", () => {
   const H = helpers();
   const groups = HL.groupByLeague([base({ league: "La Liga" }), base({ id: 2, league_key: "el", league: "Europa League", has_signal: false, no_signal: true }), base({ id: 3 })], H);
-  assert.deepEqual(groups.map((g) => g.name), ["Europa League", "La Liga"]);
-  const block = HL.renderLeagueBlock(groups[1], ctx(), H, 0);
+  assert.deepEqual(groups.map((g) => g.name), ["La Liga", "Europa League"]);
+  const block = HL.renderLeagueBlock(groups[0], ctx(), H, 0);
   // Le decompte « M analyses prêtes » a ete retire de l'en-tete le 16/09/2026 :
   // il repetait ce que chaque ligne dit deja, et chargeait la barre de competition.
   assert.match(block, />2 matchs</);
@@ -222,8 +222,26 @@ test("competition : favoris puis A->Z, en-tete « N matchs » sans decompte d'an
   // lecteur d'ecran : c'est la seule mention qui doit subsister.
   assert.match(block, /aria-label="[^"]*Analyse prête, réservée aux abonnés Pro/);
   assert.match(block, /data-track="laliga" data-track-kind="home_fav_add"/);
-  const favBlock = HL.renderLeagueBlock(groups[1], ctx({ favorites: { has: () => true, list: () => ["laliga"] } }), H, 0);
+  const favBlock = HL.renderLeagueBlock(groups[0], ctx({ favorites: { has: () => true, list: () => ["laliga"] } }), H, 0);
   assert.doesNotMatch(favBlock, /home_fav_add/, "retrait d'un favori : pas d'evenement d'ajout");
+});
+
+test("ordre : favorites, grandes ligues, puis pays A->Z, divisions dans l'ordre, coupe en dernier (26/12/2026)", () => {
+  const pays = { league_two: "Angleterre", championship: "Angleterre", league_one: "Angleterre", fa_cup: "Angleterre", italy_serieb: "Italie", belgium_pro: "Belgique", australia_aleague: "Australie", premier: "Angleterre", ldc: "UEFA", ligue1: "France" };
+  const H = Object.assign(helpers(), { leagueCountry: (m) => pays[m.league_key] });
+  const list = ["fa_cup", "league_two", "italy_serieb", "league_one", "australia_aleague", "ligue1", "championship", "belgium_pro", "premier", "ldc"].map((k, i) => base({ id: i + 1, league_key: k, league: k }));
+  assert.deepEqual(HL.groupByLeague(list, H).map((g) => g.key),
+    ["ldc", "premier", "ligue1", "championship", "league_one", "league_two", "fa_cup", "australia_aleague", "belgium_pro", "italy_serieb"]);
+  assert.equal(HL.groupByLeague(list, H, setStore(["italy_serieb"]))[0].key, "italy_serieb");
+  // Au depart : grandes ligues ouvertes, les autres repliees ; le choix du visiteur l'emporte.
+  const ouvert = (html, k) => new RegExp('id="hl-h-' + k + '"[^>]*aria-expanded="true"').test(html);
+  let html = HL.renderDayBody(list, ctx(), H);
+  assert.ok(ouvert(html, "premier") && !ouvert(html, "league_two"));
+  html = HL.renderDayBody(list, ctx({ collapsed: { premier: 1, league_two: 0 } }), H);
+  assert.ok(!ouvert(html, "premier") && ouvert(html, "league_two"));
+  // Aucune grande ligue : la premiere reste ouverte.
+  html = HL.renderDayBody(list.filter((m) => !["ldc", "premier", "ligue1"].includes(m.league_key)), ctx(), H);
+  assert.ok(ouvert(html, "championship") && !ouvert(html, "league_one"));
 });
 
 test("favoris : store local + fusion avec le compte (user_metadata.fav_leagues), sauvegarde si la fusion ajoute", async () => {

@@ -51,9 +51,10 @@ test('la navigation partagée contient exactement les cinq destinations validée
   const js=fs.readFileSync(path.join(root,'bottom-navigation.js'),'utf8');
   // 21/10/2026 : l'onglet « Outils » devient « Combinés » et ouvre la page des combinés du jour.
   // 19/11/2026 : onglet « Chat » entre Combinés et Blog, il ouvre l'assistant (lib/assistant.js).
-  for(const label of ['Accueil','Combinés','Chat','Tarifs','Compte'])assert.match(js,new RegExp("label:'"+label+"'"));
-  // 26/12/2026 (« menu 3 » choisi par Clément) : Tarifs remplace Blog et Résultats, bouton rond du chat au centre.
-  assert.doesNotMatch(js,/label:'(Blog|Résultats)',lucide/);
+  for(const label of ['Accueil','Combinés','Chat','Résultats','Tarifs'])assert.match(js,new RegExp("label:'"+label+"'"));
+  // 26/12/2026 (« menu 3 » choisi par Clément) : Tarifs remplace Blog, bouton rond du chat au centre.
+  // Même jour, demande de Clément : Résultats revient à la place de Compte (le compte s'ouvre par le haut de page).
+  assert.doesNotMatch(js,/label:'(Blog|Compte)',lucide/);
   assert.match(js,/href:href\('pro\.html'\)/);
   assert.match(js,/class="site-bottom-nav__centre" href="#assistant"/);
   assert.match(js,/href:'#assistant'/);

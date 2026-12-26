@@ -31,7 +31,7 @@
   // Onglet « Combinés » allume sur combines.html seulement (26/10/2026) : il l'etait aussi sur
   // pro.html, du temps ou cet onglet s'appelait « Outils » et menait a l'offre Pro.
   var rest=(dir?location.pathname.slice(dir.length+1):location.pathname).replace(/\/+$/,'')||'/';
-  var active=/\/(pro|abonnement)\.html$/.test(rest)?'pricing':/\/combines\.html$/.test(rest)?'tools':/\/compte\.html$/.test(rest)?'account':(rest==='/'||/^\/(index|landing)\.html$/.test(rest))?'home':'';
+  var active=/\/(pro|abonnement)\.html$/.test(rest)?'pricing':/\/combines\.html$/.test(rest)?'tools':/^\/resultats\.html$/.test(rest)?'results':(rest==='/'||/^\/(index|landing)\.html$/.test(rest))?'home':'';
   // Libelles : les 4 valeurs label ci-dessous sont le repli FR. Cles
   // dictionnaire : nav.home/tools/guides/account et geo.nav.aria_label
   // (i18n/dict/*.json). Tant que i18n.js n'est pas charge (il l'est parfois
@@ -54,14 +54,15 @@
   // quel (controle UX du 04/10/2026 : plus aucune icone dessinee a la main). Ce script est
   // charge seul sur chaque page (sans lib/icones.js) : les traces sont donc ici.
   // 26/12/2026, « menu 3 » choisi par Clement sur maquette (Flowbite « Bottom Navigation ») : barre
-  // arrondie, bouton rond de l'aileron au centre pour le chat, « Tarifs » a droite. « Résultats »
-  // reste dans le haut de page (ordinateur), le bandeau des resultats et le pied de page.
+  // arrondie, bouton rond de l'aileron au centre pour le chat, « Tarifs » a droite. « Résultats » est
+  // revenu dans la barre le 26/12/2026 (demande de Clement), a la place du compte.
   var items=[
     {id:'home',href:href('index.html'),key:'nav.home',label:'Accueil',lucide:'house',icon:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'},
     {id:'tools',href:href('combines.html'),key:'nav.tools',label:'Combinés',lucide:'ticket',icon:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>'},
     {id:'chat',href:'#assistant',key:'nav.chat',label:'Chat',icon:''},
-    {id:'pricing',href:href('pro.html'),key:'haut.pricing',label:'Tarifs',lucide:'tag',icon:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'},
-    {id:'account',href:href('compte.html'),key:'nav.account',label:'Compte',lucide:'circle-user-round',icon:'<path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>'}
+    // « Résultats » a la place de « Compte » (26/12/2026, demande de Clement) : le compte reste en haut de page.
+    {id:'results',href:'/resultats.html',key:'haut.results',label:'Résultats',lucide:'chart-column-increasing',icon:'<path d="M13 17V9"/><path d="M18 17V5"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-3"/>'},
+    {id:'pricing',href:href('pro.html'),key:'haut.pricing',label:'Tarifs',lucide:'tag',icon:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'}
   ];
   function assistantVu(){try{return localStorage.getItem('ias-assistant-vu')==='1';}catch(e){return false;}}
   var assistantCharge=null;
@@ -156,7 +157,7 @@
     }
     document.documentElement.classList.add('haut-liens');
     if(n.querySelector('.haut__repere'))return;
-    var ici={home:'haut.matches',tools:'haut.combos',pricing:'haut.pricing'}[active]||(/^\/resultats\.html$/.test(rest)?'haut.results':'');
+    var ici={home:'haut.matches',tools:'haut.combos',results:'haut.results',pricing:'haut.pricing'}[active]||'';
     var r=document.createElement('span');r.className='haut__repere';r.setAttribute('aria-hidden','true');n.insertBefore(r,n.firstChild);
     n.querySelectorAll('a').forEach(function(a){
       if(ici&&a.getAttribute('data-i18n')===ici)a.setAttribute('aria-current','page');
@@ -172,7 +173,7 @@
       if(el)el.textContent=renderLabel(item);
       // Liens : I18N.href peut maintenant repondre (page sans prefixe).
       var a=el&&el.parentNode;
-      if(a&&a.tagName==='A'&&item.id!=='chat'){var h=href({home:'index.html',tools:'combines.html',pricing:'pro.html',account:'compte.html'}[item.id]);if(h)a.setAttribute('href',h);}
+      if(a&&a.tagName==='A'&&item.id!=='chat'){var h=href({home:'index.html',tools:'combines.html',pricing:'pro.html'}[item.id]);if(h)a.setAttribute('href',h);}
     });
   }
   // i18n.js peut arriver apres ce script (charge a la demande par

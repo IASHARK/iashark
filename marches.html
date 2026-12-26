@@ -283,7 +283,7 @@ function renderMatchMarkets(){
   });
   var wrap=document.getElementById('matchMarketsWrap');
   if(!list.length){
-    wrap.innerHTML='<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></div>AUCUN MARCHÉ EXPLOITABLE AUJOURD\'HUI<br><span style="color:var(--muted)">Revenez plus tard, ou consultez le catalogue des marchés ci-dessous.</span></div>';
+    wrap.innerHTML='<div class="empty-state"><div class="empty-state-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></div>AUCUN MARCHÉ EXPLOITABLE AUJOURD\'HUI<br><span style="color:var(--muted)">Reviens plus tard, ou regarde le catalogue des marchés ci-dessous.</span></div>';
     return;
   }
   wrap.innerHTML='<table class="mtable"><thead><tr><th>Match</th><th>Heure</th><th>Marché</th><th>Proba modèle</th><th>Cote</th><th>Écart</th><th>Qualité</th></tr></thead><tbody>'

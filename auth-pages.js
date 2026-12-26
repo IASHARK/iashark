@@ -54,13 +54,13 @@
     if (/Email not confirmed/i.test(m)) return t('auth.err_email_not_confirmed', 'Cette adresse doit encore être confirmée.');
     if (/User already registered|already been registered/i.test(m)) return t('auth.err_already_registered', 'Un compte existe déjà avec cette adresse.');
     if (/Password should be at least/i.test(m)) return t('auth.err_password_too_short', 'Mot de passe trop court : ' + MIN_PASSWORD + ' caractères minimum.').replace('{min}', MIN_PASSWORD);
-    if (/weak.?password/i.test(m)) return t('auth.err_weak_password', 'Ce mot de passe est trop simple. Choisissez-en un autre.');
-    if (/rate limit|too many|429/i.test(m)) return t('auth.err_rate_limit', 'Trop de tentatives. Réessayez dans quelques minutes.');
-    if (/Anonymous sign-ins are disabled/i.test(m)) return t('auth.err_invalid_email_generic', 'Saisissez une adresse email valide.');
+    if (/weak.?password/i.test(m)) return t('auth.err_weak_password', 'Ce mot de passe est trop simple. Choisis-en un autre.');
+    if (/rate limit|too many|429/i.test(m)) return t('auth.err_rate_limit', 'Trop de tentatives. Réessaie dans quelques minutes.');
+    if (/Anonymous sign-ins are disabled/i.test(m)) return t('auth.err_invalid_email_generic', 'Saisis une adresse email valide.');
     if (/same as the old password/i.test(m)) return t('auth.err_same_as_old_password', 'Ce mot de passe est identique à l’ancien.');
-    if (/Failed to fetch|NetworkError/i.test(m)) return t('auth.err_network', 'Connexion au serveur impossible. Vérifiez votre réseau.');
-    if (/expired|invalid.*token/i.test(m)) return t('auth.err_link_expired', 'Ce lien a expiré. Demandez-en un nouveau.');
-    return t('auth.err_generic', 'Une erreur est survenue. Réessayez dans quelques instants.');
+    if (/Failed to fetch|NetworkError/i.test(m)) return t('auth.err_network', 'Connexion au serveur impossible. Vérifie ton réseau.');
+    if (/expired|invalid.*token/i.test(m)) return t('auth.err_link_expired', 'Ce lien a expiré. Demandes-en un nouveau.');
+    return t('auth.err_generic', 'Une erreur est survenue. Réessaie dans quelques instants.');
   }
 
   /* Zone de message globale du formulaire. aria-live pour que les lecteurs
@@ -98,14 +98,14 @@
     v = String(v || '');
     if (!v) return t('auth.err_email_empty', 'Entre ton adresse email. Exemple : prenom@gmail.com');
     var i = v.indexOf('@');
-    if (/\s/.test(v)) return t('auth.err_enter_valid_email', 'Entrez une adresse email valide.');
+    if (/\s/.test(v)) return t('auth.err_enter_valid_email', 'Entre une adresse email valide.');
     if (i < 0) return t('auth.err_email_no_at', 'Il manque le @ dans ton adresse. Exemple : prenom@gmail.com');
     var local = v.slice(0, i), dom = v.slice(i + 1);
     if (local && DOMAINES_COURANTS.indexOf(dom.toLowerCase().replace(/\.$/, '')) !== -1) {
       return t('auth.err_email_suggest', 'Tu voulais écrire {x} ?').replace('{x}', local + '@' + dom.replace(/\.$/, '') + '.com');
     }
     if (local && (dom.indexOf('.') < 0 || /\.$/.test(dom))) return t('auth.err_email_no_domain', 'Il manque la fin de l’adresse après le @ (par exemple .com). Exemple : prenom@gmail.com');
-    return t('auth.err_enter_valid_email', 'Entrez une adresse email valide.');
+    return t('auth.err_enter_valid_email', 'Entre une adresse email valide.');
   }
 
   /* ---------- Bouton en cours ----------
@@ -292,7 +292,7 @@
     var email = $('email').value.trim(), pwd = $('password').value;
     var faute = null;
     if (!EMAIL_RE.test(email)) { champ('email', aideEmail(email)); faute = 'email'; }
-    if (!pwd) { champ('password', t('auth.err_enter_password', 'Entrez votre mot de passe.')); faute = faute || 'password'; }
+    if (!pwd) { champ('password', t('auth.err_enter_password', 'Entre ton mot de passe.')); faute = faute || 'password'; }
     if (faute) { $(faute).focus(); return; }
 
     var relacher = occuper($('submit'), t('auth.login_submit_loading', 'Connexion…'));
@@ -420,7 +420,7 @@
         return;
       }
       relacher();
-      global('formMsg', t('auth.signup_success_check_login', 'Compte créé. Connectez-vous pour continuer.'), 'success');
+      global('formMsg', t('auth.signup_success_check_login', 'Compte créé. Connecte-toi pour continuer.'), 'success');
     } catch (err) {
       relacher();
       var brut = String((err && err.message) || '');

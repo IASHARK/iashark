@@ -229,8 +229,34 @@ function analysisFor(m,ctx,H){
   return {state:'open',free:free,probNum:pn,prob:pn!=null?fmtProb(pn):null,market:market};
 }
 
-// Competitions favorites d'abord, puis A->Z ; dans chaque competition, matchs
-// favoris d'abord, puis par heure de coup d'envoi.
+// Ordre des competitions (26/12/2026, demande de Clement : « les grosses ligues en premier, puis
+// l'ordre alphabetique, et la premiere division toujours avant la deuxieme ») :
+//   1. competitions favorites ; 2. GRANDES, dans l'ordre de cette liste ;
+//   3. les autres par pays de A a Z et, dans un pays, par division, les coupes en dernier.
+// Dans chaque competition : matchs favoris d'abord, puis heure de coup d'envoi.
+var GRANDES=['wc','ldc','premier','ligue1','laliga','seriea','bundesliga','el','ecl',
+  'euro','copa_america','africa_cup','club_world_cup','nations_league'];
+// Cles de config/leagues.json. Absente d'ici : premiere division (1). 9 : coupe nationale.
+var DIVISIONS={championship:2,league_one:3,league_two:4,bundesliga2:2,germany_liga3:3,spain_segunda:2,
+  italy_serieb:2,ligue2:2,eerste_divisie:2,portugal_segunda:2,belgium_challenger:2,austria_2liga:2,
+  brazil_serieb:2,mexico_expansion:2,argentina_federal_a:3,sweden_superettan:2,turkey_1lig:2,russia_first:2,
+  dfb_pokal:9,coppa_italia:9,copa_del_rey:9,fa_cup:9,efl_cup:9,efl_trophy:9,coupe_de_france:9,copa_do_brasil:9,russia_cup:9};
+function rangGrande(k){var i=GRANDES.indexOf(k);return i===-1?GRANDES.length:i;}
+function compareLeagues(a,b,lt){
+  var az=function(x,y){return String(x||'').localeCompare(String(y||''),lt,{sensitivity:'base'});};
+  var intl=t('home_list.country_intl','International');
+  return ((a.fav?0:1)-(b.fav?0:1))||(rangGrande(a.key)-rangGrande(b.key))
+    ||az(a.country||intl,b.country||intl)||((DIVISIONS[a.key]||1)-(DIVISIONS[b.key]||1))||az(a.name,b.name);
+}
+// Competitions ouvertes au depart : favorites et grandes ligues. Les autres n'affichent que leur
+// en-tete (pays, ligue, nombre de matchs) : la journee entiere se parcourt sans tout faire defiler.
+// Peu de competitions ce jour-la, ou aucune grande : on ouvre pour ne jamais montrer une liste vide.
+function ouvrirParDefaut(groups){
+  var peu=groups.length<=4;
+  groups.forEach(function(g){g.open=peu||g.fav||rangGrande(g.key)<GRANDES.length;});
+  if(groups.length&&!groups.some(function(g){return g.open;}))groups[0].open=true;
+  return groups;
+}
 function groupByLeague(list,H,favLeagues,favMatches){
   var map={},order=[],fl=favLeagues||NO_FAVS,fm=favMatches||NO_FAVS;
   list.forEach(function(m){
@@ -245,7 +271,7 @@ function groupByLeague(list,H,favLeagues,favMatches){
     g.matches.sort(function(a,b){return ((fm.has(a.id)?0:1)-(fm.has(b.id)?0:1))||H.compareMatches(a,b);});
     g.ready=g.matches.filter(hasSignal).length;
     return g;
-  }).sort(function(a,b){return ((a.fav?0:1)-(b.fav?0:1))||String(a.name).localeCompare(String(b.name),lt,{sensitivity:'base'});});
+  }).sort(function(a,b){return compareLeagues(a,b,lt);});
 }
 
 /* ---------- Resultats de la veille : la couleur, rien d'autre ----------
@@ -341,8 +367,8 @@ function renderMatchRow(m,ctx,H,index){
   var tags=[];
   if(a.free)tags.push('<span class="hl-tag hl-tag-free">'+esc(t('home_list.free_chip','Offert'))+'</span>');
   if(derby)tags.push('<span class="hl-tag hl-tag-derby" title="'+esc(derby)+'">'+esc(t('home_list.derby_chip','Derby'))+'</span>');
-  if(cd)tags.push('<span class="hl-tag hl-tag-time is-'+cd.kind+'" data-hl-ts="'+(isFinite(ts)?ts:'')+'"'+(cd.estimated?' title="'+esc(t('home_list.status_estimated','Statut estimé d’après l’heure du coup d’envoi'))+'"':'')+'>'+esc(cd.text)+'</span>');
-  if(q)tags.push('<span class="hl-tag hl-tag-q is-'+q.level+'"><i aria-hidden="true"></i>'+esc(q.text)+'</span>');
+  // 26/12/2026 : l'heure est deja a gauche ; seuls « en cours », « termine », « reporte » et « commence bientot » se lisent ici.
+  if(cd&&cd.kind!=='in')tags.push('<span class="hl-tag hl-tag-time is-'+cd.kind+'" data-hl-ts="'+(isFinite(ts)?ts:'')+'"'+(cd.estimated?' title="'+esc(t('home_list.status_estimated','Statut estimé d’après l’heure du coup d’envoi'))+'"':'')+'>'+esc(cd.text)+'</span>');
   // 04/10/2026 : plus de pastille « N simulations ». L'ancien « 5 000 simulations »
   // ecrit en dur etait faux (le moteur v3 ne tire aucune simulation), et le
   // mathematicien interdit d'annoncer des tirages (verdicts du 04/10, d1). Le
@@ -356,9 +382,9 @@ function renderMatchRow(m,ctx,H,index){
     // (cadenas Lucide + « Débloquer avec Pro ») : plus de pilule ambree ni de fausses barres
     // dessinees (controle UX du 04/10 : l'or est reserve a la Selection en or).
     zone='<span class="hl-zone">'
-      +(a.band?'<span class="hl-zone-top">'+bandHtml(a.band)+'</span>':'')
+      
       +'<span class="hu-badge hl-probadge" aria-hidden="true">'+ICON.lock
-      +'<span>'+esc(t('home_list.unlock','Débloquer avec Pro'))+'</span></span></span>';
+      +'</span></span>';
   }else if(a.state==='open'){
     zone='<span class="hl-zone">'
       +(a.prob!=null
@@ -404,14 +430,16 @@ function renderMatchRow(m,ctx,H,index){
   return '<li class="hl-item'+(star?' has-star':'')+'">'+ouvrante
     +'<span class="hl-time"><span class="hl-kick">'+esc(heure)+'</span><span class="sd-t" data-sd-t hidden></span></span>'
     +'<span class="hl-teams">'+teamHtml(home,H,direct?'h':'')+teamHtml(away,H,direct?'a':'')+'</span>'
-    +'<span class="hl-meta">'+tags.join('')+'</span>'
+    +(tags.length?'<span class="hl-meta">'+tags.join('')+'</span>':'')
     +zone+fermante+star+'</li>';
 }
 
 /* ---------- Rendu competition ---------- */
 function renderLeagueBlock(g,ctx,H,startIndex){
   var favs=ctx.favorites||NO_FAVS;
-  var fav=!!favs.has(g.key),open=!(ctx.collapsed||{})[g.key],k=esc(g.key);
+  // Choix du visiteur (1 : replie, 0 : ouvert) ; sinon l'etat de depart (ouvrirParDefaut).
+  var choix=(ctx.collapsed||{})[g.key];
+  var fav=!!favs.has(g.key),open=choix==null?g.open!==false:!choix,k=esc(g.key);
   var hid='hl-h-'+k,pid='hl-p-'+k;
   var favLbl=tf(fav?'home_list.fav_remove':'home_list.fav_add',fav?'Retirer {league} de mes compétitions':'Ajouter {league} à mes compétitions',{league:g.name});
   var stats=esc(countLabel(g.matches.length));
@@ -422,8 +450,8 @@ function renderLeagueBlock(g,ctx,H,startIndex){
     +'<button type="button" class="hl-star'+(fav?' is-on':'')+'" data-hl-fav="'+k+'" aria-pressed="'+fav+'" aria-label="'+esc(favLbl)+'" title="'+esc(favLbl)+'"'+track+'>'+ICON.star+'</button>'
     +'<h4 class="hl-league-h"><button type="button" class="hl-league-toggle" id="'+hid+'" data-hl-toggle="'+k+'" aria-expanded="'+open+'" aria-controls="'+pid+'">'
     +(g.logo?'<span class="hl-league-logo"><img src="'+esc(g.logo)+'" width="19" height="19" alt="" loading="lazy" decoding="async"></span>':'')
-    +'<span class="hl-league-text"><span class="hl-league-l1"><span class="hl-league-name">'+esc(g.name)+'</span>'
-    +'<span class="hl-league-country">'+(g.flag?'<span aria-hidden="true">'+g.flag+'</span> ':'')+esc(g.country||t('home_list.country_intl','International'))+'</span></span>'
+    +'<span class="hl-league-text"><span class="hl-league-l1"><span class="hl-league-country">'+(g.flag?'<span aria-hidden="true">'+g.flag+'</span> ':'')+esc(g.country||t('home_list.country_intl','International'))+'</span>'
+    +'<span class="hl-league-name">'+esc(g.name)+'</span></span>'
     +'<span class="hl-league-stats">'+stats+'</span></span>'
     +ICON.chev+'</button></h4></div>'
     +'<div class="hl-league-panel" id="'+pid+'" role="region" aria-labelledby="'+hid+'"'+(open?'':' inert aria-hidden="true"')+'><div class="hl-league-inner">'
@@ -470,7 +498,7 @@ function renderDayBody(all,ctx,H){
   var mine=all.filter(function(m){return fm.has(m.id);}).sort(H.compareMatches);
   if(mine.length){html+=renderMine(mine,ctx,H,idx);idx+=mine.length;}
   if(lockedAll.some(probBandOf))html+='<p class="hl-band-note">'+ico('info','hl-ico')+esc(bandNote())+'</p>';
-  var groups=groupByLeague(all,H,favs,fm);
+  var groups=ouvrirParDefaut(groupByLeague(all,H,favs,fm));
   html+='<div class="hl-leagues">';
   groups.forEach(function(g){
     html+=renderLeagueBlock(g,ctx,H,idx);idx+=g.matches.length;
@@ -586,7 +614,7 @@ function mount(rootEl,options){
     var sec=btn.closest('.hl-league'),k=sec.getAttribute('data-league'),panel=sec.querySelector('.hl-league-panel');
     var open=btn.getAttribute('aria-expanded')!=='true';
     btn.setAttribute('aria-expanded',open);sec.classList.toggle('is-collapsed',!open);
-    if(open){panel.removeAttribute('inert');panel.removeAttribute('aria-hidden');delete collapsed[k];}
+    if(open){panel.removeAttribute('inert');panel.removeAttribute('aria-hidden');collapsed[k]=0;}
     else{panel.setAttribute('inert','');panel.setAttribute('aria-hidden','true');collapsed[k]=1;}
     try{root.sessionStorage.setItem(DEFAULTS.collapsedKey,JSON.stringify(collapsed));}catch(e){}
   }

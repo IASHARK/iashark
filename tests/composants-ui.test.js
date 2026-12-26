@@ -129,7 +129,7 @@ test("accueil et barre du bas : icones Lucide d'origine, pastille HyperUI cyan, 
   // Barre de navigation du bas : traces Lucide exacts (menu 3, 26/12/2026).
   const bn = read("bottom-navigation.js");
   for (const nom of ["house", "ticket"]) assert.ok(sansEspace(bn).includes(interieur(nom)), "barre du bas : trace Lucide " + nom);
-  for (const nom of ["tag", "circle-user-round"]) assert.ok(bn.includes("lucide:'" + nom + "'"), "barre du bas : icone Lucide " + nom);
+  for (const nom of ["tag", "chart-column-increasing"]) assert.ok(bn.includes("lucide:'" + nom + "'"), "barre du bas : icone Lucide " + nom);
   assert.doesNotMatch(bn, /M3 10\.5 12 3l9 7\.5|m12 2 2\.9 6\.6|cx="12" cy="8" r="4"/, "anciens dessins faits main");
   assert.doesNotMatch(read("assets/bottom-navigation.css"), /\.site-bottom-nav__label\{[^}]*Space Mono/, "pas de majuscules en police a chasse fixe");
   // Accueil : plus de schema « flux » dessine ; barre du bas de secours (sans JavaScript) en Lucide.

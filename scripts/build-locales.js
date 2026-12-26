@@ -359,8 +359,9 @@ function homeSeoBlock(dir) {
     '<div class="mb-4 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-soft"><span aria-hidden="true" class="h-1 w-1 rounded-full bg-cyan"></span>' + escText(h.eyebrow) + "</div>" +
     '<h2 id="seo-intro-title" class="text-[clamp(28px,3.2vw,42px)] font-extrabold leading-[1.12] tracking-[-0.035em] text-ink">' + escText(h.title) + "</h2>" +
     '<div class="mt-6 max-w-3xl">' + h.paragraphs.map(function (p) { return '<p class="mt-4 text-[14px] leading-relaxed text-soft">' + escText(p) + "</p>"; }).join("") + "</div>" +
-    '<h3 class="mt-8 text-[15.5px] font-bold text-ink">' + escText(h.leagues_title) + "</h3>" +
-    '<ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px]" style="list-style:none;padding:0">' + leagues + "</ul>" +
+    // Repliee (26/12/2026) : la longue liste ne repousse plus le bas de page ; les liens restent dans le HTML.
+    '<details class="a-replie mt-8"><summary><h3 class="m-0 text-[15.5px] font-bold text-ink">' + escText(h.leagues_title) + "</h3></summary>" +
+    '<ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px]" style="list-style:none;padding:0">' + leagues + "</ul></details>" +
     '<h3 class="mt-8 text-[15.5px] font-bold text-ink">' + escText(nav.labels.explore) + "</h3>" +
     '<ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px]" style="list-style:none;padding:0">' + sections + "</ul>" +
     '<h3 class="mt-8 text-[15.5px] font-bold text-ink">' + escText(h.guides_title) + "</h3>" +

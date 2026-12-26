@@ -12,6 +12,8 @@ module.exports = {
     "./mot-de-passe-oublie.html", "./reinitialiser-mot-de-passe.html", "./auth-pages.js",
     // Blog.
     "./blog.html",
+    // Bloc de presentation des accueils traduits (homeSeoBlock).
+    "./scripts/build-locales.js",
     // Fiche joueur.
     "./joueur.html", "./player-page.js"
   ],

@@ -16,6 +16,7 @@
 // Usage : node scripts/build-public.js [--out dist] [--check]
 const fs = require("fs");
 const path = require("path");
+const { appliquerTheme } = require("./theme-html.js"); // refonte visuelle du 26/12/2026
 
 const ROOT = path.join(__dirname, "..");
 const args = process.argv.slice(2);
@@ -348,7 +349,7 @@ function optimizeDist(outDir, published) {
   let pages = 0, preloads = 0;
   rel.filter(function (r) { return /\.html$/.test(r); }).forEach(function (r) {
     let html = readText(r);
-    html = headHints(r, webpLogo(useLocalSupabase(html)));
+    html = headHints(r, webpLogo(useLocalSupabase(appliquerTheme(html))));
     if (/rel="preload" href="\/i18n\/dict\//.test(html)) preloads++;
     fs.writeFileSync(abs(r), rewrite(r, html));
     pages++;

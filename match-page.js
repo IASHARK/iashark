@@ -634,7 +634,7 @@ function pickB(o){
   let anneau='';
   if(p!==null)anneau=`<div class="rp" data-v="${p}" style="--v:${(p/100).toFixed(2)}" role="img" aria-label="${esc(tf('match_hero.chance_aria','Chance estimée du pari : {p} %',{p}))}">${anneauChance(p)}<div class="rp-c"><div class="rp-n"><b>${p}</b><i>%</i></div><div class="rp-l">${esc(t('match_hero.chance','de chance'))}</div></div></div>`;
   else if(verrou)anneau=`<div class="rp is-locked" aria-hidden="true">${anneauChance(0)}<div class="rp-c">${cad}</div></div>`;
-  const texte=o.pari?`<p class="pick-big">${esc(o.pari)}</p>`:verrou?`<p class="pick-verrou"><span>${esc(verrou)}</span></p>`:'';
+  const texte=o.pari?`<p class="pick-big">${esc(o.pari)}</p>`:verrou?`<p class="pick-verrou"><span>${esc(verrou)}</span></p>${o.ancre?`<a class="pick-lien" href="${esc(o.ancre)}">${esc(t('refonte.see_plans','Voir les formules'))}</a>`:''}`:'';
   const cote=n(o.cote)!==null?`<span class="pick-cote">${esc(tf('match_hero.odds','cote {odds}',{odds:odds(o.cote)}))}</span>`:'';
   if(!anneau&&!texte)return '';
   return `<div class="pick-b"><section class="pick${anneau?'':' pick--sans-anneau'}" aria-label="${esc(t('match_hero.pick_aria','Notre pari'))}">${anneau}<div class="pick-txt"><p class="pick-k">${esc(t('match_hero.pick_label','Notre pari du match'))}</p>${texte}${cote}</div></section>${o.cta||''}${o.pro||''}</div>`;
@@ -1547,8 +1547,11 @@ function render(raw,o){
   });
   // Haut de page : chance, pari et cote de CE compte (connu ici : vue complete). Compte gratuit : la ligne Pro.
   const r0=o.pariReserve?null:vm.model.recommendation;
-  const pick=o.pariReserve?pickB({verrou:'pro'}):r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
+  const pick=o.pariReserve?pickB({verrou:'pro',ancre:'#sec-offre'}):r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
     pro:o.verrouPro?ligneProB(cheminMatch(raw),raw.nb_marches,suivi('match_hero_pro')):''}):'';
+  // Les formules arrivent APRES du contenu gratuit (26/12/2026, demande de Clement : « pas trop vite ») : trois blocs
+  // de chiffres d'abord, puis l'offre, puis la suite. Le cadenas de l'en-tete y mene pour qui veut y aller tout de suite.
+  if(o.pariReserve&&secs.length>1){const offre=secs.shift();secs.splice(Math.min(3,secs.length),0,offre);}
   paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick,duel:duelB(vm,false)});
   if(o.pariReserve){
     // Composant de paiement (meme que sur le mur) a la place du bouton de repli, des que le module est la.

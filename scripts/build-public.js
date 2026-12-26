@@ -269,6 +269,14 @@ function optimizeDist(outDir, published) {
     if (!anchor.test(head)) return html;
     return html.replace(anchor, function (m) { return m + hints.join(""); });
   }
+  // 26/12/2026 (Clement : « sur telephone c'est trop gros, je dois mettre le navigateur a 75 % ») :
+  // tout le site s'affiche a 75 % sur telephone. Ordinateur : le navigateur ignore cette balise.
+  // iPhone : maximum-scale evite seulement le zoom automatique dans les champs (le pincement reste possible).
+  function echelleMobile(r, html) {
+    if (/(^|\/)admin[^/]*\.html$/.test(r)) return html;
+    return html.replace(/<meta name="viewport"[^>]*>/i, '<meta name="viewport" content="width=device-width,initial-scale=0.75">'
+      + "<script>/iPhone|iPod/.test(navigator.userAgent)&&document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width,initial-scale=0.75,maximum-scale=0.75')</script>");
+  }
   // Logo : <picture> WebP + PNG, hors blocs <script> (chaines JS intactes).
   const hasWebpLogo = pub.has("assets/iashark-logo.webp");
   function webpLogo(html) {
@@ -349,7 +357,7 @@ function optimizeDist(outDir, published) {
   let pages = 0, preloads = 0;
   rel.filter(function (r) { return /\.html$/.test(r); }).forEach(function (r) {
     let html = readText(r);
-    html = headHints(r, webpLogo(useLocalSupabase(appliquerTheme(html))));
+    html = echelleMobile(r, headHints(r, webpLogo(useLocalSupabase(appliquerTheme(html)))));
     if (/rel="preload" href="\/i18n\/dict\//.test(html)) preloads++;
     fs.writeFileSync(abs(r), rewrite(r, html));
     pages++;

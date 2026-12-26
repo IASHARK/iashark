@@ -67,7 +67,7 @@ test("offre : bouton « Essayer 7 jours : 0 € aujourd'hui » AVANT la case obl
 test("Telegram : le robot ne relie que les comptes Pro, donc lien du canal gratuit ; langue precisee hors francais", () => {
   assert.equal(A.ROBOT_RELIE_LES_GRATUITS, false);
   assert.equal(A.lienTelegram(), "https://t.me/+qCEr2JFPDDBlZTFk");
-  assert.match(read("bottom-navigation.js"), /t\.me\/\+qCEr2JFPDDBlZTFk/, "meme canal que la bulle du site");
+  assert.match(read("lib/assistant.js"), /t\.me\/\+qCEr2JFPDDBlZTFk/, "meme canal que le chat du site");
   assert.ok(A.htmlTelegram(true).includes("Rejoindre le canal Telegram IASHARK : match offert et résultats") && !A.htmlTelegram(true).includes("(en français)"));
   assert.doesNotMatch(A.htmlTelegram(true), /chaque matin/, "aucune promesse de rythme");
   assert.ok(A.htmlTelegram(false).includes("(en français)"));

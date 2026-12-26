@@ -278,10 +278,8 @@ footer{padding:30px 20px 100px;text-align:center;border-top:1px solid var(--bord
 <script>IasharkLangSwitcher.mount('#langSwitchSlot');IasharkLangSwitcher.applyRememberedChoiceOnce();</script>
 <script src="/site-prefs.js"></script>
 <script src="/bottom-navigation.js"></script>
-<!-- Preuve sociale (lib/avis-clients.js) + astuces de conversion (lib/conversion-boosts.js :
-     barre sticky mobile, popup guide). Montage au DOMContentLoaded, jamais bloquant. -->
+<!-- Preuve sociale (lib/avis-clients.js). Montage au DOMContentLoaded, jamais bloquant. -->
 <script src="/lib/avis-clients.js" defer></script>
-<script src="/lib/conversion-boosts.js" defer></script>
-<script>document.addEventListener("DOMContentLoaded",function(){if(window.IasharkAvisClients)IasharkAvisClients.monter(document.getElementById("avisClients"));if(window.IasharkConversion)IasharkConversion.monter({sticky:true,popup:true});});</script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(window.IasharkAvisClients)IasharkAvisClients.monter(document.getElementById("avisClients"));});</script>
 </body>
 </html>

@@ -45,16 +45,16 @@ test("prix et bouton : LE composant de paiement, aucun prix ecrit dans la page",
   assert.match(vente, /<div id="offrePro"><section class="op op--vitrine">[\s\S]*?href="\/abonnement\.html"/);
 });
 
-test("lien gratuit : l'inscription ; deja connecte, les matchs du jour", () => {
-  const js = read("lib/pro-vente.js");
-  assert.match(js, /gratuit\.setAttribute\("href", opts\.connecte \? lien\(""\) : lien\("inscription\.html"\)\);/);
+test("26/12/2026 : rien ne detourne du paiement sous le tableau", () => {
+  assert.doesNotMatch(vente, /pv-lien|exemple-analyse|pvGratuit/);
+  assert.match(vente, /data-contact-paiement/);
 });
 
 test("i18n : pro_vente.* complet et identique dans les 7 dictionnaires et leurs parts", () => {
   const ref = Object.keys(DICTS.fr.pro_vente).sort();
   assert.deepEqual(ref, ["example_cta", "free_link", "links_aria", "offer_aria", "offer_fallback_cta", "short_sub", "short_title", "tools_sub"]);
   const cles = [...html.matchAll(/data-i18n(?:-attr="[^"]*:|=")(pro_vente\.\w+)/g)].map((m) => m[1].split(".")[1]);
-  assert.ok(cles.length >= 6);
+  assert.ok(cles.length >= 4);
   for (const k of cles) assert.ok(ref.includes(k), "cle utilisee par la page et absente : " + k);
   for (const l of LOCALES) {
     const d = DICTS[l].pro_vente;

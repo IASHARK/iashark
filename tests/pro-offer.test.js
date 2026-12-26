@@ -98,11 +98,12 @@ test("page d'abonnement : une colonne, le composant de paiement unique, ni table
   const tab = OP.html({ mode: "vitrine", contexte: "general", plans, choisi: "month", jours: 0, connecte: false, uid: "a" });
   const inclus = (iv) => [...tab.matchAll(new RegExp('<td data-iv="' + iv + '"[\\s\\S]*?<\\/td>', "g"))].map((m) => (/>Inclus</.test(m[0]) ? 1 : 0)).join("");
   assert.deepEqual([inclus("free"), inclus("pronos"), inclus("month")], ["11100000", "11111000", "11111111"], "ce que donne chaque formule");
-  assert.equal((tab.match(/data-op-direct/g) || []).length, 2, "chaque prix ouvre Stripe directement");
+  assert.equal((tab.match(/data-op-direct/g) || []).length, 4, "chaque prix ouvre Stripe directement");
   // 26/12/2026 (Clement : « on peut pas choisir prono simple ? ») : un bouton par formule.
-  assert.equal((tab.match(/class="[^"]*op-tab-prendre/g) || []).length, 2, "un bouton par formule");
-  assert.match(tab, /Choisir Pronos ·/);
-  assert.match(tab, /Choisir Pronos \+ Combinés/);
+  assert.equal((tab.slice(tab.indexOf("<tfoot>")).match(/class="[^"]*op-tab-prendre/g) || []).length, 2, "un bouton Payer au pied de chaque formule");
+  assert.match(tab, /aria-label="Payer · Pronos · 6,95 €/);
+  assert.match(tab, /aria-label="Payer · Pronos \+ Combinés · 9,95 €/);
+  assert.equal((tab.match(/op-tab-btn">Payer</g) || []).length, 2);
   assert.match(tab, /Résiliable à tout moment/);
   assert.doesNotMatch(tab, /jours gratuits|essai|garanti|gagn/i);
   // Cadenas d'un match et page de paiement : les deux cartes.

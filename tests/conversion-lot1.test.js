@@ -83,14 +83,6 @@ test('textes honnetes : « le pari retenu » n est plus promis pour chaque match
   assert.match(dict('fr').offre_pro.benefit_all_matches, /quand le modèle en retient un/);
 });
 
-test('bulle Telegram : ronde sur telephone, marge basse pour ne rien cacher', () => {
-  const b = R('bottom-navigation.js');
-  assert.match(b, /ias-has-tg body\{padding-bottom:calc\(144px/);
-  assert.match(b, /@media\(max-width:520px\)\{#ias-tg\{padding:7px/);
-  // 30/11 : sur telephone toujours en rond, jamais effacee.
-  assert.match(b, /if\(petit\|\|gene\(zone\(false\)\)\)etat='rond';/);
-});
-
 test('zones de clic : etoile « Ajouter <match> » de 44 px minimum', () => {
   const c = R('assets/home-list.css');
   assert.match(c, /\.hl-mstar\{[^}]*width:44px;height:44px/);

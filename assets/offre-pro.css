@@ -141,7 +141,9 @@
 .op-tab-choix{display:block;width:100%;padding:8px 5px 10px;border-radius:16px;color:#f4f7fb;line-height:1.2;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .op-tab thead th{vertical-align:top}
 .op-tab-choix:focus-visible{outline:2px solid #f4f7fb;outline-offset:-3px}
-.op-tab-btn{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;border-radius:12px;background:var(--op-cyan);color:#060b12;font-size:13.5px;font-weight:800;line-height:1.15;transition:background-color .2s ease}
+.op-tab-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--op-cyan);color:#060b12;font-size:13.5px;font-weight:800;line-height:1.15;transition:background-color .2s ease}
+.op-tab-pied{display:block;padding:14px 5px 6px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.op-tab-pied:focus-visible{outline:2px solid #f4f7fb;outline-offset:-3px;border-radius:16px}
 .op-tab-prendre:hover .op-tab-btn{background:#5fe6f8}
 .op-tab-prendre[aria-busy="true"] .op-tab-btn{opacity:.55}
 .op-tab td[data-iv]:not([data-iv="free"]){cursor:pointer}
@@ -172,7 +174,8 @@
   .op-tab--long .op-tab-choix b{font-size:34px}
   .op-tab-choix small{font-size:14px}
   .op-tab-choix{padding-inline:16px}
-  .op-tab-btn{min-height:48px;margin-top:18px;font-size:16px}
+  .op-tab-btn{font-size:16px}
+  .op-tab-pied{padding:20px 16px 4px}
   .op-tab tbody th{height:62px;font-size:17px}
   .op-tab-lib .lucide{display:block}
   .op-tab-s{display:none}

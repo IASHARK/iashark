@@ -14,6 +14,9 @@ function appliquerTheme(html) {
   html = html.replace(/<\/head>/i, TETE + "</head>");
   if (/<header class="hdr"/.test(html) && html.indexOf("site-header.js") === -1 && !/id="admin|<title>[^<]*Admin/i.test(html))
     html = html.replace(/<\/body>/i, '<script src="/site-header.js" defer></script></body>');
+  // Accueil (26/12/2026, Clement) : le long texte « La methode en bref » et ses liens repetaient les trois etapes de la
+  // methode et le pied de page. Le pied de page garde les championnats, clubs, articles, blog et guides.
+  html = html.replace(/<!--SEO_INTRO-->[\s\S]*?<!--\/SEO_INTRO-->/, "");
   return html.replace(/(<nav class="seo-foot-nav"[^>]*>)<p style="margin:0 0 4px"><span[^>]*>([^<]*)<\/span>([\s\S]*?)<\/p>/g,
     function (m, nav, titre, liens) { return nav + "<details><summary>" + titre.replace(/\s*:\s*$/, "") + "</summary><p>" + liens.trim() + "</p></details>"; });
 }

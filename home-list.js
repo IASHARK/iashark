@@ -69,7 +69,7 @@ function icones(){
   try{return (typeof module==='object'&&module.exports&&typeof require==='function')?require('./lib/icones.js'):null;}catch(e){return null;}
 }
 function ico(nom,cls){var I=icones();return I?I.svg(nom,cls||''):'';}
-var ICON={loupe:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>',
+var ICON={get loupe(){return ico('search','hl-ico');},
   get star(){return ico('star','hl-ico');},
   get chev(){return ico('chevron-down','hl-chev');},
   get lock(){return ico('lock','hl-lock-ico');},
@@ -220,6 +220,7 @@ function analysisFor(m,ctx,H){
   if(free&&!ctx.isPro&&!ctx.hasAccount)return {state:'gated',free:true};
   // Verrou : on sort ICI, avant de lire conf / pari_rec / market_id. Seul le
   // niveau public prob_band est repris.
+  if(!ctx.isPro&&!free&&estFini(m,H,ctx.nowTs))return {state:'bare',free:false};
   if(!ctx.isPro&&!free)return {state:'locked',band:probBandOf(m)};
   // Autre marche des bookmakers (code « F… », 06/10/2026) : libelle construit depuis le code, jamais relu.
   var market=(/^F\d+:/.test(String(m.market_id||''))?H.marketIdLabel(m):null)||(m.pari_rec?H.translateMarket(m.pari_rec):(H.marketIdLabel(m)||null));
@@ -253,11 +254,13 @@ function compareLeagues(a,b,lt){
 // Peu de competitions ce jour-la, ou aucune grande : on ouvre pour ne jamais montrer une liste vide.
 function ouvrirParDefaut(groups){
   var peu=groups.length<=4;
-  groups.forEach(function(g){g.open=peu||g.fav||rangGrande(g.key)<GRANDES.length;});
+  groups.forEach(function(g){g.open=peu||(!g.fini&&(g.fav||rangGrande(g.key)<GRANDES.length));});
   if(groups.length&&!groups.some(function(g){return g.open;}))groups[0].open=true;
   return groups;
 }
-function groupByLeague(list,H,favLeagues,favMatches){
+// Match termine (26/12/2026) : range en bas et sans bouton Pro, on ne vend pas un match deja joue.
+function estFini(m,H,nowTs){var st=matchStatus(m,H,nowTs==null?Date.now():nowTs);return !!(st&&st.kind==='finished');}
+function groupByLeague(list,H,favLeagues,favMatches,nowTs){
   var map={},order=[],fl=favLeagues||NO_FAVS,fm=favMatches||NO_FAVS;
   list.forEach(function(m){
     var k=H.leagueKey(m)||'autres';
@@ -268,10 +271,11 @@ function groupByLeague(list,H,favLeagues,favMatches){
   return order.map(function(k){
     var g=map[k];
     g.fav=!!fl.has(k);
-    g.matches.sort(function(a,b){return ((fm.has(a.id)?0:1)-(fm.has(b.id)?0:1))||H.compareMatches(a,b);});
+    g.matches.sort(function(a,b){return (estFini(a,H,nowTs)-estFini(b,H,nowTs))||((fm.has(a.id)?0:1)-(fm.has(b.id)?0:1))||H.compareMatches(a,b);});
+    g.fini=g.matches.every(function(m){return estFini(m,H,nowTs);});
     g.ready=g.matches.filter(hasSignal).length;
     return g;
-  }).sort(function(a,b){return compareLeagues(a,b,lt);});
+  }).sort(function(a,b){return (a.fini-b.fini)||compareLeagues(a,b,lt);});
 }
 
 /* ---------- Resultats de la veille : la couleur, rien d'autre ----------
@@ -491,14 +495,14 @@ function renderSkeleton(){
 // « Mes matchs » (s'il y en a), note du niveau public, competitions, un seul rappel Pro.
 function renderDayBody(all,ctx,H){
   var favs=ctx.favorites||NO_FAVS,fm=ctx.favMatches||NO_FAVS;
-  var lockedAll=ctx.isPro?[]:all.filter(function(m){return hasSignal(m)&&!isFree(m,ctx);});
+  var lockedAll=ctx.isPro?[]:all.filter(function(m){return hasSignal(m)&&!isFree(m,ctx)&&!estFini(m,H,ctx.nowTs);});
   var html='',idx=0;
   var offer=ctx.isPro?[]:all.filter(function(m){return isFree(m,ctx);});
   if(offer.length){html+=renderOffer(offer,ctx,H,idx);idx+=offer.length;}
   var mine=all.filter(function(m){return fm.has(m.id);}).sort(H.compareMatches);
   if(mine.length){html+=renderMine(mine,ctx,H,idx);idx+=mine.length;}
   if(lockedAll.some(probBandOf))html+='<p class="hl-band-note">'+ico('info','hl-ico')+esc(bandNote())+'</p>';
-  var groups=ouvrirParDefaut(groupByLeague(all,H,favs,fm));
+  var groups=ouvrirParDefaut(groupByLeague(all,H,favs,fm,ctx.nowTs));
   html+='<div class="hl-leagues">';
   groups.forEach(function(g){
     html+=renderLeagueBlock(g,ctx,H,idx);idx+=g.matches.length;

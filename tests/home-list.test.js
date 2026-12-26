@@ -391,3 +391,14 @@ test("recherche : equipe ou championnat, sans accents, tous les jours affiches, 
   assert.match(html, /Beşiktaş/);
   assert.match(HL.renderSearch(l, days, "zzz", ctx(), H), /Aucun match trouvé/);
 });
+
+test("match termine : en bas de sa competition et sans bouton Pro ; competition entierement finie apres les autres, repliee (26/12/2026)", () => {
+  const H = Object.assign(helpers(), { compareMatches: (a, b) => a.id - b.id });
+  const fini = (o) => base(Object.assign({ status: "FT", prob_band: "high" }, o));
+  const list = [fini({ id: 1 }), base({ id: 2 }), fini({ id: 3, league_key: "premier", league: "Premier League" })];
+  const groups = HL.groupByLeague(list, H, setStore([]), setStore([]), NOW);
+  assert.deepEqual(groups.map((g) => g.key), ["laliga", "premier"]);
+  assert.deepEqual(groups[0].matches.map((m) => m.id), [2, 1]);
+  assert.doesNotMatch(HL.renderMatchRow(list[0], ctx(), H, 0), /hl-probadge|Débloquer/);
+  assert.match(HL.renderMatchRow(list[1], ctx(), H, 0), /hl-probadge/);
+});

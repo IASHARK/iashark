@@ -544,8 +544,8 @@ section[aria-labelledby="seo-intro-title"] ul a:hover{text-decoration-color:curr
 <!-- Bande des derniers paris regles, gagnes et perdus (lib/bandeau-preuves.js) : tout en haut (Clement, 26/12/2026), 44 px reserves. -->
 <style>#bandeauPreuves{box-sizing:border-box;height:44px;overflow:hidden}</style><div id="bandeauPreuves" class="bp" role="region" aria-label="Derniers résultats" data-i18n-attr="aria-label:bandeau_preuves.region" style="background:#0a1420"></div>
 <main>
-<!-- ACCUEIL (refonte du 26/12/2026) : la promesse et le match offert, la liste, les combines, la methode en trois
-     etapes, les avis, et SEULEMENT ENSUITE les formules. Le visiteur voit le contenu avant le prix. -->
+<!-- ACCUEIL (refonte du 26/12/2026) : la promesse et le match offert, la liste, les combines, les formules,
+     puis la methode en trois etapes, les avis et les questions. -->
 <section class="hero-stade a-hero" id="heroStade">
   <div class="hero-stade-bg" aria-hidden="true">
     <picture class="hero-stade-layer" data-depth="0.30"><source media="(orientation: portrait)" srcset="/assets/hero/stade-nuit-portrait.webp"><img src="/assets/hero/stade-nuit.webp" alt="" fetchpriority="high" decoding="async"></picture>
@@ -590,6 +590,14 @@ section[aria-labelledby="seo-intro-title"] ul a:hover{text-decoration-color:curr
 <!-- Combines du jour (combines.html). -->
 <section class="cb-lien"><a class="cb-lien-a" href="/fr/combines.html" data-href="combines.html"><span class="a-rond"><svg class="lucide lucide-layers h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></span><span class="cb-lien-t"><b data-i18n="combines_page.home_link">Les combinés du jour</b><small data-i18n="combines_page.home_link_sub">Petit combiné, Grand combiné, Sélection en or, buteur</small></span><svg class="lucide lucide-arrow-right a-fl" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></a></section>
 
+<!-- LES FORMULES (lib/offre-pro.js, mode vitrine). Abonne Pro : « Ton abonnement Pro est actif ». -->
+<section id="acces">
+  <div class="acces-in mx-auto w-full px-4 pt-14 sm:px-8 sm:pt-24">
+    <div id="offreAccueil"><section class="op op--vitrine"><h2 class="op-title" data-i18n="offre_pro.title_general">Passe Pro : tous les matchs du jour, ouverts</h2><p class="op-billing"><b data-market-price="pro.month">9,95 €</b> <span data-i18n="offre_pro.per_month">/ mois</span></p><a class="mu-shimmer op-cta" href="/fr/abonnement.html" data-href="abonnement.html" data-i18n="offre_pro.cta_continue_month">Continuer avec le mois</a></section></div>
+    <p class="mt-4 text-center text-[13.5px] leading-snug text-soft" id="accesGratuit" data-i18n="offre_pro.free_line">Gratuit : l’analyse du match du jour, avec un compte.</p>
+  </div>
+</section>
+
 <section id="methode" class="mx-auto w-full max-w-[1200px] px-4 pt-16 sm:px-8 sm:pt-24">
   <h2 class="m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">Une analyse, <span class="text-cyan">pas un pronostic</span> balancé sans explication.</h2>
   <ol class="m-0 mt-6 grid list-none gap-3 p-0 md:mt-10 md:grid-cols-3 md:gap-5">
@@ -601,14 +609,6 @@ section[aria-labelledby="seo-intro-title"] ul a:hover{text-decoration-color:curr
 
 <!-- Avis (lib/avis-clients.js) : rempli au montage, masque tant que le fichier n'est pas lu. -->
 <div id="avisClients" hidden></div>
-
-<!-- LES FORMULES (lib/offre-pro.js, mode vitrine). Abonne Pro : « Ton abonnement Pro est actif ». -->
-<section id="acces">
-  <div class="acces-in mx-auto w-full px-4 pt-14 sm:px-8 sm:pt-24">
-    <div id="offreAccueil"><section class="op op--vitrine"><h2 class="op-title" data-i18n="offre_pro.title_general">Passe Pro : tous les matchs du jour, ouverts</h2><p class="op-billing"><b data-market-price="pro.month">9,95 €</b> <span data-i18n="offre_pro.per_month">/ mois</span></p><a class="mu-shimmer op-cta" href="/fr/abonnement.html" data-href="abonnement.html" data-i18n="offre_pro.cta_continue_month">Continuer avec le mois</a></section></div>
-    <p class="mt-4 text-center text-[13.5px] leading-snug text-soft" id="accesGratuit" data-i18n="offre_pro.free_line">Gratuit : l’analyse du match du jour, avec un compte.</p>
-  </div>
-</section>
 
 <section class="mx-auto w-full max-w-[820px] px-4 pt-16 sm:px-8 sm:pt-24">
   <h2 class="m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">Ce que tu te demandes <span class="text-cyan">avant de payer.</span></h2>

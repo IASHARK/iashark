@@ -51,7 +51,11 @@ test('la navigation partagée contient exactement les cinq destinations validée
   const js=fs.readFileSync(path.join(root,'bottom-navigation.js'),'utf8');
   // 21/10/2026 : l'onglet « Outils » devient « Combinés » et ouvre la page des combinés du jour.
   // 19/11/2026 : onglet « Chat » entre Combinés et Blog, il ouvre l'assistant (lib/assistant.js).
-  for(const label of ['Accueil','Combinés','Chat','Blog','Compte'])assert.match(js,new RegExp("label:'"+label+"'"));
+  for(const label of ['Accueil','Combinés','Chat','Tarifs','Compte'])assert.match(js,new RegExp("label:'"+label+"'"));
+  // 26/12/2026 (« menu 3 » choisi par Clément) : Tarifs remplace Blog et Résultats, bouton rond du chat au centre.
+  assert.doesNotMatch(js,/label:'(Blog|Résultats)',lucide/);
+  assert.match(js,/href:href\('pro\.html'\)/);
+  assert.match(js,/class="site-bottom-nav__centre" href="#assistant"/);
   assert.match(js,/href:'#assistant'/);
   assert.match(js,/'\/lib\/assistant\.js'/);
   assert.doesNotMatch(js,/label:'Marchés'/);
@@ -77,6 +81,7 @@ test('la navigation partagée ne dépend pas de l\'ordre de chargement d\'i18n.j
     const fb=FALLBACK[locale];
     assert.ok(fb,locale+' : repli absent');
     for(const k of ['home','tools','guides','account'])assert.equal(fb[k],dict.nav[k],locale+' nav.'+k);
+    for(const k of ['matches','combos','results','pricing'])assert.equal(fb[k],dict.haut[k],locale+' haut.'+k);
     assert.equal(fb.aria,dict.geo.nav.aria_label,locale+' geo.nav.aria_label');
   }
 });

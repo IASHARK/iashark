@@ -138,7 +138,7 @@ test("create-checkout-session (source) : aucun essai, formule dans les metadata,
   assert.ok(at("priceMatches(") < at("stripe.checkout.sessions.create"), "Price relu avant la session");
 });
 
-test("offre-pro : deux cartes (Pronos, Pronos + Combines), Pronos + Combines mise en avant, resiliable a tout moment, aucun essai", () => {
+test("offre-pro : tableau sur l'accueil, deux cartes au cadenas (Pronos, Pronos + Combines), Pronos + Combines mise en avant, resiliable a tout moment, aucun essai", () => {
   const w = { I18N: { t: (k, fb) => fb } };
   const sandbox = { window: w };
   new Function("window", read("lib/offre-pro.js"))(w);
@@ -146,7 +146,11 @@ test("offre-pro : deux cartes (Pronos, Pronos + Combines), Pronos + Combines mis
   assert.ok(OP, "module charge");
   for (const k of MARKET_KEYS) {
     const offer = lib.proOffer(MARKETS[k].prices, MARKETS[k].currency, MARKETS[k].intlLocale, MARKETS[k].checkoutOpen);
-    const html = OP.html({ mode: "vitrine", contexte: "general", plans: offer.intervals, choisi: "month", jours: 0, connecte: false, uid: "t" });
+    const tab = OP.html({ mode: "vitrine", contexte: "general", plans: offer.intervals, choisi: "month", jours: 0, connecte: false, uid: "t" });
+    assert.equal((tab.match(/class="op-tab-choix"/g) || []).length, 3, k + " : gratuit et deux formules");
+    assert.ok(offer.intervals.every((x) => tab.includes(x.text)), k + " : les deux prix dans le tableau");
+    assert.doesNotMatch(tab, /essai|jours gratuits|semaine|\/ an|Garantie|rembours/i, k);
+    const html = OP.html({ mode: "vitrine", contexte: "match", plans: offer.intervals, choisi: "month", jours: 0, connecte: false, uid: "t" });
     const cartes = html.match(/class="op-plan op-offre[^"]*"/g) || [];
     assert.equal(cartes.length, 2, k + " : deux cartes");
     assert.equal((html.match(/op-reco"|op-reco /g) || []).length >= 1, true, k);

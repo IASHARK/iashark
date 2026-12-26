@@ -94,7 +94,17 @@ test("page d'abonnement : une colonne, le composant de paiement unique, ni table
   assert.doesNotMatch(js.replace(/\/\/.*$/gm, ""), /BLEUS|CAIRO5|promo/i, "promo expiree du 25/09 retiree");
   // Ce que Pro donne : 3 ou 4 phrases ; comment on paie : carte, Stripe, sans engagement, resiliable.
   const plans = [{ interval: "pronos", amount: 6.95, text: "6,95 €", open: true }, { interval: "month", amount: 9.95, text: "9,95 €", open: true }];
-  const h = OP.html({ mode: "vitrine", contexte: "general", plans, choisi: "month", jours: 0, connecte: false, uid: "a" });
+  // Accueil et page Pro (26/12/2026, « tarifs A ») : tableau Gratuit / Pronos / Pronos + Combinés.
+  const tab = OP.html({ mode: "vitrine", contexte: "general", plans, choisi: "month", jours: 0, connecte: false, uid: "a" });
+  const inclus = (iv) => [...tab.matchAll(new RegExp('<td data-iv="' + iv + '"[\\s\\S]*?<\\/td>', "g"))].map((m) => (/>Inclus</.test(m[0]) ? 1 : 0)).join("");
+  assert.deepEqual([inclus("free"), inclus("pronos"), inclus("month")], ["110000", "111100", "111111"], "ce que donne chaque formule");
+  assert.equal((tab.match(/aria-pressed="true"/g) || []).length, 1, "une formule choisie");
+  assert.equal((tab.match(/class="mu-shimmer op-cta"/g) || []).length, 1, "un seul gros bouton");
+  assert.match(tab, /Choisir Pronos \+ Combinés/);
+  assert.match(tab, /Résiliable à tout moment/);
+  assert.doesNotMatch(tab, /jours gratuits|essai|garanti|gagn/i);
+  // Cadenas d'un match et page de paiement : les deux cartes.
+  const h = OP.html({ mode: "vitrine", contexte: "match", plans, choisi: "month", jours: 0, connecte: false, uid: "a" });
   // Deux formules : « Pronos » (2 phrases) et « Pronos + Combinés » (3 phrases).
   const blocs = [...h.matchAll(/<ul class="op-benefits">([\s\S]*?)<\/ul>/g)].map((m) => (m[1].match(/<li>/g) || []).length);
   assert.deepEqual(blocs, [2, 3], "2 phrases pour Pronos, 3 pour Pronos + Combinés");

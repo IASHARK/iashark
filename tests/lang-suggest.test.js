@@ -249,7 +249,7 @@ test("run : un seul bandeau accessible, fixe en bas, au-dessus de la barre de na
   assert.match(banner.innerHTML, /<button type="button" class="ias-lang-hint__close" aria-label="Close"/);
   const css = win.document.head.children.find((c) => c.id === "iasharkLangHintCss");
   assert.match(css.textContent, /position:fixed/);
-  assert.match(css.textContent, /\.ias-lang-hint--nav\{bottom:calc\(96px/);
+  assert.match(css.textContent, /\.ias-lang-hint--nav\{bottom:calc\(108px/);
   assert.equal(win.localStorage.data.iashark_lang_hint_seen, "1");
   assert.equal(S.run(i18n, win).reason, "already-shown");
 

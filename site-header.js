@@ -16,9 +16,7 @@
  *
  * Il charge lui-meme supabase-js puis auth-header.js si la page ne les a pas
  * deja - une page n'a donc rien d'autre a faire que d'inclure ce script.
- * Le CSS est embarque ici (et non dans une feuille externe) pour que les
- * anciennes pages du blog, qui ont leur propre theme, recoivent quand meme
- * l'en-tete aux couleurs du site sans dependre de leur feuille de style.
+ * Style : assets/bottom-navigation.css (partage, charge ici si la page ne l'a pas).
  */
 (function(){
   'use strict';
@@ -30,73 +28,38 @@
   var localeMatch = location.pathname.match(/^\/(fr|en|es|de|it|pt|gb|mx|za)(?:\/|$)/);
   var prefix = localeMatch ? '/' + localeMatch[1] : '';
 
-  var CSS = ''
-    + '.site-header{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:18px;'
-    + 'height:64px;padding:0 max(20px,calc((100vw - 1180px)/2));'
-    + 'background:rgba(4,10,17,.94);backdrop-filter:blur(12px);border-bottom:1px solid #132738;}'
-    + '.site-header__brand{display:flex;align-items:center;text-decoration:none;font-family:"Bebas Neue",Impact,sans-serif;'
-    + 'font-size:23px;letter-spacing:2.5px;color:#f4f7fa;line-height:1;}'
-    + '.site-header__brand span{color:#16d6f4;}'
-    + '.site-header__brand img{width:132px;height:40px;object-fit:contain;object-position:left center;}'
-    + '.site-header__nav{display:flex;align-items:center;gap:6px;margin-left:6px;}'
-    + '.site-header__nav a{font-family:"DM Sans",Inter,system-ui,sans-serif;font-size:14px;font-weight:600;letter-spacing:0;'
-    + 'color:#a9bccd;text-decoration:none;padding:7px 11px;border-radius:8px;transition:.18s;}'
-    + '.site-header__nav a:hover{color:#16d6f4;background:rgba(22,214,244,.07);text-decoration:none;}'
-    + '.site-header__nav a[aria-current="page"]{color:#16d6f4;background:rgba(22,214,244,.1);}'
-    + '.site-header__actions{margin-left:auto;display:flex;align-items:center;gap:12px;}'
-    + '.site-header__actions .btn-login{display:inline-block;border:1px solid #1a4960;border-radius:9px;padding:9px 14px;'
-    + 'color:#16d6f4;text-decoration:none;background:none;cursor:pointer;'
-    + 'font-family:"DM Sans",Inter,system-ui,sans-serif;font-weight:700;font-size:14px;letter-spacing:0;white-space:nowrap;}'
-    + '.site-header__actions .btn-login:hover{border-color:#16d6f4;text-decoration:none;}'
-    + '@media(max-width:720px){.site-header{gap:10px;height:58px;padding:0 14px;}'
-    + '.site-header__nav{display:none;}.site-header__brand img{width:108px;height:34px;}}';
-
   // Lien interne (I18N.href garde le visiteur dans /gb/, /mx/...) et libelle
   // traduit ; replis historiques tant que i18n/i18n.js n'est pas charge.
   function lienSite(p, repli) { return (window.I18N && window.I18N.href) ? window.I18N.href(p) : repli; }
   function tSite(key, fallback) { return (window.I18N && window.I18N.t) ? window.I18N.t(key, fallback) : fallback; }
 
-  // Liens hauts : les memes reperes que la barre du bas, pour qu'un visiteur
-  // arrive sur un article de blog par Google et retrouve immediatement le
-  // produit (c'est le chemin de conversion principal du blog).
-  // Blog de la langue du repertoire (meme regle que i18n.js / bottom-navigation.js).
-  var BLOG_REPLI = {en:'/en/blog/',gb:'/en/blog/',za:'/en/blog/',es:'/es/blog/',mx:'/mx/blog/',de:'/de/blog/',it:'/it/blog/',pt:'/pt/blog/'};
-  var NAV = [
-    { href: lienSite('', prefix + '/'), label: 'Analyses du jour', key: 'site_header.nav_today', match: function(p){ return p === '/' || p === prefix || p === prefix + '/' || /\/(index|landing)\.html$/.test(p); } },
-    { href: lienSite('pro.html', prefix + '/pro.html'), label: 'Outils', key: 'site_header.nav_tools', match: function(p){ return /\/pro\.html$/.test(p); } },
-    // Page resultats.html : UNIQUE a la racine et bilingue (FR/EN choisis dans la
-    // page). Ne pas passer par lienSite/I18N.href : ils prefixent en /fr/ ou /en/,
-    // ce qui donnait un 404 au clic sur « Resultats » (constat du 25/12/2026).
-    { href: '/resultats.html', label: 'Résultats', key: 'site_header.nav_results', match: function(p){ return /\/resultats\.html$/.test(p); } },
-    { href: lienSite('blog.html', BLOG_REPLI[localeMatch ? localeMatch[1] : ''] || '/blog.html'), label: 'Blog', key: 'site_header.nav_blog', match: function(p){ return /^(\/[a-z]{2})?\/blog(\.html|\/|$)/.test(p); } }
-  ];
-
-  function injectStyle(){
-    if (document.getElementById('iashark-site-header-style')) return;
-    var s = document.createElement('style');
-    s.id = 'iashark-site-header-style';
-    s.textContent = CSS;
-    document.head.appendChild(s);
+  // Haut de page partage (26/12/2026, « haut 2 » choisi par Clement) : le meme que l'accueil. Style :
+  // assets/bottom-navigation.css ; repere et page en cours : bottom-navigation.js#IasharkHaut.
+  function liens(){
+    // resultats.html : UNIQUE a la racine et bilingue, jamais prefixee (404 constate le 25/12/2026).
+    return [
+      { href: lienSite('', prefix + '/'), label: 'Matchs', key: 'haut.matches' },
+      { href: lienSite('combines.html', prefix + '/combines.html'), label: 'Combinés', key: 'haut.combos' },
+      { href: '/resultats.html', label: 'Résultats', key: 'haut.results' },
+      { href: '#assistant', label: 'Chat', key: 'haut.chat' },
+      { href: lienSite('pro.html', prefix + '/pro.html'), label: 'Tarifs', key: 'haut.pricing' }
+    ];
   }
 
   function buildHeader(){
-    var path = location.pathname.replace(/\/+$/, '') || '/';
     var header = document.createElement('header');
-    header.className = 'site-header';
-    header.innerHTML = ''
-      + '<a class="site-header__brand" href="' + prefix + '/" aria-label="IASHARK, accueil" data-sh-aria="site_header.aria_home">'
-      +   '<img src="/assets/iashark-logo.png" alt="IASHARK" '
-      +   'onerror="this.outerHTML=\'<span>IA</span>SHARK\'">'
-      + '</a>'
-      + '<nav class="site-header__nav" aria-label="Navigation du site" data-sh-aria="site_header.aria_nav">'
-      +   NAV.map(function(item){
-            return '<a href="' + item.href + '"' + (item.match(path) ? ' aria-current="page"' : '') + ' data-sh-text="' + item.key + '">' + item.label + '</a>';
-          }).join('')
+    header.className = 'haut';
+    header.innerHTML = '<div class="haut__in">'
+      + '<a class="haut__logo" href="' + prefix + '/" aria-label="IASHARK, accueil" data-sh-aria="site_header.aria_home">'
+      +   '<img src="/assets/iashark-logo.png" alt="IASHARK"></a>'
+      + '<nav class="haut__nav" aria-label="Navigation du site" data-sh-aria="site_header.aria_nav">'
+      +   liens().map(function(l){ return '<a href="' + l.href + '" data-i18n="' + l.key + '" data-sh-text="' + l.key + '">' + l.label + '</a>'; }).join('')
       + '</nav>'
-      + '<div class="site-header__actions">'
+      + '<div class="haut__actions">'
       +   '<span id="langSwitchSlot"></span>'
-      +   '<span id="authHeaderSlot"><a class="btn-login" href="' + lienSite('compte.html', prefix + '/compte.html') + '" data-sh-text="cta.login">CONNEXION</a></span>'
-      + '</div>';
+      +   '<span id="authHeaderSlot"><a class="btn-login" href="' + lienSite('connexion.html', prefix + '/connexion.html') + '" data-sh-text="haut.login">Connexion</a></span>'
+      +   '<a class="haut__start" href="' + lienSite('inscription.html', prefix + '/inscription.html') + '" data-sh-text="haut.start">Commencer</a>'
+      + '</div></div>';
     return header;
   }
 
@@ -144,14 +107,15 @@
   }
 
   function mountHeader(){
-    injectStyle();
+    loadStyle('/assets/bottom-navigation.css');
     var header = buildHeader();
     // Remplace l'en-tete historique de la page plutot que d'en empiler deux
     // (meme strategie que bottom-navigation.js avec .nav-bottom/.bottom-nav).
-    var legacy = document.querySelector('header.hdr, header.topbar, .topbar, header.site-header, header.site-hdr');
+    var legacy = document.querySelector('header.hdr, header.topbar, .topbar, header.site-header, header.site-hdr, header.haut');
     if (legacy) legacy.replaceWith(header);
     else document.body.insertBefore(header, document.body.firstChild);
     traduire(header);
+    if (window.IasharkHaut) window.IasharkHaut();
 
     // Langue : le selecteur renvoie vers LA MEME page dans le repertoire cible
     // (/de/a-propos.html depuis /fr/a-propos.html), et applyRememberedChoiceOnce

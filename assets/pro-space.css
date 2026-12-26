@@ -27,7 +27,7 @@ input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.8)}
 /* Formulaire d'accueil : sur telephone, la barre d'actions reste visible au
    pouce, au-dessus de la barre de navigation du bas. */
 @media (max-width:639px){
-  .ps-actions{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;
+  .ps-actions{position:sticky;bottom:calc(98px + env(safe-area-inset-bottom));z-index:5;
     margin-left:-16px;margin-right:-16px;padding:12px 16px;background:rgba(6,11,18,.94);
     border-top:1px solid rgba(141,179,211,.14);backdrop-filter:blur(8px)}
 }

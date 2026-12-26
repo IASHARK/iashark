@@ -78,7 +78,7 @@ table{border-collapse:collapse;width:100%}
    de la barre de navigation, toujours entierement visible. */
 @media(max-width:640px){
   .infobulle-texte,.infobulle-fin .infobulle-texte{position:fixed;left:16px;right:16px;top:auto;
-    bottom:calc(88px + env(safe-area-inset-bottom));width:auto;max-width:none;z-index:1100}
+    bottom:calc(108px + env(safe-area-inset-bottom));width:auto;max-width:none;z-index:1100}
 }
 /* Squelette : au moins la hauteur de l'ecran, sinon le pied de page visible
    pendant le chargement saute vers le bas au rendu (CLS 0,15 mesure). */

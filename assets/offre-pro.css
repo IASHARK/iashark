@@ -122,3 +122,60 @@
 .op .op-offre .op-prix b{font-size:34px}
 .op .op-offre .op-benefits{margin-top:4px}
 @media (min-width:560px){.op .op-duo{grid-template-columns:1fr 1fr;align-items:stretch}}
+
+/* ===== TARIFS A (26/12/2026, choisi par Clement sur maquette) : accueil et page Pro =====
+   Tableau compare HyperUI « Pricing » (MIT), colonne cyan pleine qui glisse sous la formule
+   touchee, cadre lumineux Magic UI « Border Beam » (MIT, .mu-beam). Le cadenas des matchs et
+   la page de paiement gardent leurs deux cartes. */
+.op.op--tableau{display:block;padding:0;border:0;border-radius:0;background:none;overflow:visible;overflow-x:clip;font-family:Inter,"DM Sans",system-ui,sans-serif}
+/* Le cadre lumineux depasse de la colonne : coupe au bord de l'ecran, jamais de defilement de cote. */
+@media (max-width:1159px){.op.op--tableau{margin-inline:-16px;padding-inline:16px}}
+.op-tab-titre{margin:0 0 30px;color:#f4f7fb;font:400 29px/1.14 Anton,"Bebas Neue",Impact,sans-serif;letter-spacing:0;text-align:center;text-transform:uppercase;text-wrap:balance}
+.op-tab-titre span{color:var(--op-cyan)}
+.op-tab-boite{position:relative;--w:21.5%;--n:3}
+.op-tab-col{position:absolute;top:-10px;bottom:-10px;left:calc(100% - var(--w)*(var(--n) - var(--i)));width:var(--w);border-radius:20px;background:linear-gradient(180deg,#5fe6f8,#16bcd8);box-shadow:0 20px 60px rgba(32,213,239,.35);transition:left .5s cubic-bezier(.3,1.35,.5,1)}
+.op-tab-col .mu-beam{--border-beam-width:2px}
+.op-tab-col .mu-beam-i{--size:120px;--color-from:#fff;--color-to:#fff}
+.op-tab{position:relative;width:100%;margin:0;border:0;border-collapse:collapse;border-spacing:0;table-layout:fixed;text-align:center}
+.op-tab :is(th,td){padding:0;border:0;background:none}
+.op-tab col.op-tab-c{width:var(--w)}
+.op-tab thead th{padding-bottom:6px;font-weight:400;vertical-align:bottom}
+.op-tab-choix{display:block;width:100%;min-height:96px;margin:0;padding:8px 0 6px;border:0;border-radius:16px;background:none;color:#f4f7fb;font:inherit;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .25s ease}
+.op-tab-choix[aria-pressed="true"]{color:#060b12}
+.op-tab-choix:focus-visible{outline:2px solid #f4f7fb;outline-offset:-3px}
+.op-tab-choix[aria-pressed="true"]:focus-visible{outline-color:#060b12}
+.op-tab-nom{display:flex;align-items:flex-end;justify-content:center;min-height:32px;font-size:12.5px;font-weight:600;line-height:1.25}
+.op-tab-choix b{display:block;margin-top:6px;font-size:21px;font-weight:700;line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.op-tab--long .op-tab-choix b{font-size:17px}
+@media (max-width:379px){.op-tab .op-tab-nom{font-size:10.5px}}
+.op-tab-choix small{display:block;margin-top:5px;color:#a3b1c2;font-size:12px;line-height:1.2;transition:color .25s ease}
+.op-tab-choix[aria-pressed="true"] small{color:rgba(6,11,18,.78)}
+.op-tab tbody th{height:50px;padding-right:6px;color:#f4f7fb;font-size:13.5px;font-weight:500;line-height:1.3;text-align:left}
+.op-tab-lib{display:flex;align-items:center;gap:12px}
+.op-tab-lib .lucide{display:none;flex:none;width:22px;height:22px;color:var(--op-cyan);stroke-width:1.8}
+.op-tab-l{display:none}
+.op-tab td .lucide{display:block;width:21px;height:21px;margin:0 auto;color:var(--op-cyan);stroke-width:3;transition:color .25s ease}
+.op-tab td .lucide-minus{width:16px;height:16px;color:rgba(255,255,255,.35);stroke-width:2}
+.op-tab td.is-on .lucide{color:#060b12}
+.op-tab td.is-on .lucide-minus{color:rgba(6,11,18,.5)}
+.op--tableau .op-tab-cta{max-width:448px;margin:32px auto 0}
+.op--tableau .op-cta{--radius:16px;min-height:52px;padding:0 20px;font:700 16px/1.2 Inter,"DM Sans",system-ui,sans-serif}
+.op-tab-note{margin:12px auto 0;max-width:62ch;color:#a3b1c2;font-size:12.5px;line-height:1.5;text-align:center;text-wrap:balance}
+@media (min-width:960px){
+  .op-tab-titre{margin-bottom:56px;font-size:52px}
+  .op-tab-boite{--w:20%}
+  .op-tab-col{top:-20px;bottom:-20px}
+  .op-tab thead th{padding-bottom:18px}
+  .op-tab-nom{min-height:0;font-size:17px}
+  .op-tab-choix b{margin-top:8px;font-size:40px}
+  .op-tab--long .op-tab-choix b{font-size:34px}
+  .op-tab-choix small{font-size:14px}
+  .op-tab tbody th{height:62px;font-size:17px}
+  .op-tab-lib .lucide{display:block}
+  .op-tab-s{display:none}
+  .op-tab-l{display:inline}
+  .op--tableau .op-tab-cta{margin-top:52px}
+  .op-tab-note{margin-top:18px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.op-tab-col,.op-tab-choix,.op-tab td .lucide{transition:none}}
+@media (min-width:1160px){.op.op--tableau{overflow-x:visible}}

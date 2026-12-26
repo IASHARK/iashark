@@ -81,6 +81,8 @@
   function applyRememberedChoiceOnce() {
     try {
       if (/^\/(fr|en|es|de|it|pt|gb|za|mx)(\/|$)/.test(location.pathname)) return;
+      // Resultats : page unique a la racine, sans version par pays ; y renvoyer menait a l'accueil.
+      if (/^\/resultats(\.html)?$/.test(location.pathname)) return;
       var saved = localStorage.getItem("iashark_dir");
       if (!saved || saved === "fr" || !SHORT[saved]) return;
       if (sessionStorage.getItem("iashark_lang_redirect_done")) return;

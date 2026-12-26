@@ -129,7 +129,7 @@
    la page de paiement gardent leurs deux cartes. */
 .op.op--tableau{display:block;padding:0;border:0;border-radius:0;background:none;overflow:visible;overflow-x:clip;font-family:Inter,"DM Sans",system-ui,sans-serif}
 /* Le cadre lumineux depasse de la colonne : coupe au bord de l'ecran, jamais de defilement de cote. */
-@media (max-width:899px){.op.op--tableau{margin-inline:-16px;padding-inline:16px}}
+@media (max-width:1159px){.op.op--tableau{margin-inline:-16px;padding-inline:16px}}
 .op-tab-titre{margin:0 0 30px;color:#f4f7fb;font:400 29px/1.14 Anton,"Bebas Neue",Impact,sans-serif;letter-spacing:0;text-align:center;text-transform:uppercase;text-wrap:balance}
 .op-tab-titre span{color:var(--op-cyan)}
 .op-tab-boite{position:relative;--w:21.5%;--n:3}
@@ -143,6 +143,7 @@
 .op-tab-choix{display:block;width:100%;min-height:96px;margin:0;padding:8px 0 6px;border:0;border-radius:16px;background:none;color:#f4f7fb;font:inherit;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .25s ease}
 .op-tab-choix[aria-pressed="true"]{color:#060b12}
 .op-tab-choix:focus-visible{outline:2px solid #f4f7fb;outline-offset:-3px}
+.op-tab-choix[aria-pressed="true"]:focus-visible{outline-color:#060b12}
 .op-tab-nom{display:flex;align-items:flex-end;justify-content:center;min-height:32px;font-size:12.5px;font-weight:600;line-height:1.25}
 .op-tab-choix b{display:block;margin-top:6px;font-size:21px;font-weight:700;line-height:1;letter-spacing:-.04em;white-space:nowrap}
 .op-tab--long .op-tab-choix b{font-size:17px}
@@ -160,8 +161,7 @@
 .op--tableau .op-tab-cta{max-width:448px;margin:32px auto 0}
 .op--tableau .op-cta{--radius:16px;min-height:52px;padding:0 20px;font:700 16px/1.2 Inter,"DM Sans",system-ui,sans-serif}
 .op-tab-note{margin:12px auto 0;max-width:62ch;color:#a3b1c2;font-size:12.5px;line-height:1.5;text-align:center;text-wrap:balance}
-@media (min-width:900px){
-  .op.op--tableau{overflow-x:visible}
+@media (min-width:960px){
   .op-tab-titre{margin-bottom:56px;font-size:52px}
   .op-tab-boite{--w:20%}
   .op-tab-col{top:-20px;bottom:-20px}
@@ -178,3 +178,4 @@
   .op-tab-note{margin-top:18px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.op-tab-col,.op-tab-choix,.op-tab td .lucide{transition:none}}
+@media (min-width:1160px){.op.op--tableau{overflow-x:visible}}

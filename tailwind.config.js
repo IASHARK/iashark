@@ -5,7 +5,7 @@
 module.exports = {
   content: [
     "./index.html", "./match.html", "./exemple-analyse.html", "./match-page.js",
-    "./pro.html", "./tools-page.js",
+    "./pro.html", "./tools-page.js", "./resultats.html",
     // Parcours de compte et d'authentification.
     "./compte.html", "./account-page.js",
     "./connexion.html", "./inscription.html",

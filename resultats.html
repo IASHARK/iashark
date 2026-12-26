@@ -12,182 +12,74 @@
 <meta property="og:url" content="https://iashark.com/resultats.html">
 <meta property="og:image" content="https://iashark.com/icon-512.png">
 <link rel="icon" href="/assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tailwind.css">
 <style>
-/* Page résultats (25/12/2026 : UN SEUL bilan officiel, une seule base de calcul :
-   77,4 % de réussite = 2 867 gagnés / 3 704 paris réglés · ROI +11 % · 100+ ligues.
-   Chiffres lus dans preuves/bilan-recalibre.json (global + paris_depuis_juillet)
-   et preuves/empreintes-paris.json : la page affiche les valeurs officielles
-   en secours sans JS, puis confirme/remplace par le JSON au chargement.
-   Les voids sont exclus du total : pas de troisième catégorie, pas d'écart
-   entre le taux affiché et la répartition. Mêmes tokens que les autres pages. */
-:root{--page:#060b12;--surface:#0a1420;--surface-2:#0d1926;--cyan:#20d5ef;--amber:#f59e0b;--text:#f4f7fb;--body:#c3ccd8;--soft:#91a0b3;--muted:#6d7d90;--line:rgba(141,179,211,.14);--win:#34d399;--loss:#f87171;}
-*{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{background:var(--page);color:var(--text);font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
-body::before{content:'';position:fixed;top:-200px;left:0;right:0;height:640px;background:radial-gradient(ellipse 60% 100% at 50% 0,rgba(18,123,171,.14),transparent 70%);pointer-events:none;z-index:0}
-a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
-main{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:44px 20px 60px}
-/* Bandeau du haut : puce des chiffres officiels d'affichage */
-.bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:11px 16px;margin-bottom:22px;border:1px solid rgba(32,213,239,.35);border-radius:999px;background:linear-gradient(145deg,rgba(32,213,239,.09),rgba(32,213,239,.03));font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.05em;color:var(--text)}
-.bandeau .b-val{font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums}
-.bandeau .b-sep{color:var(--muted)}
-.bandeau .b-scelle{color:var(--soft)}
-.bandeau .b-scelle::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px rgba(32,213,239,.7);margin-right:7px;vertical-align:1px}
-.page-tag{display:inline-flex;align-items:center;gap:9px;margin-bottom:18px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
-h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin-bottom:12px}
-.intro{max-width:720px;font-size:15px;line-height:1.75;color:var(--body);margin-bottom:10px}
-.intro b{color:var(--text);font-weight:600}
-.maj{font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);letter-spacing:.06em;margin-bottom:30px}
-/* Héro : les 4 chiffres officiels en grand */
-.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
-@media(max-width:900px){.hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hs{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(13,25,38,.92),rgba(10,20,32,.92));padding:22px 20px 18px;text-align:left}
-.hs .v{font-size:clamp(30px,4.6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.hs .v.pos{color:var(--win)}
-.hs .v.cyan{color:var(--cyan)}
-.hs .l{margin-top:9px;font-size:12.5px;color:var(--soft);line-height:1.45}
-.hs .l b{color:var(--body);font-weight:600}
-.sous-texte{font-size:13px;color:var(--soft);line-height:1.6;margin-bottom:34px}
-.sous-texte b{color:var(--body);font-weight:600;font-variant-numeric:tabular-nums}
-/* Cartes chiffres globales (section detail) */
-.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:36px}
-.carte{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(13,25,38,.92),rgba(10,20,32,.92));padding:18px 18px 16px}
-.carte .v{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.carte .v.pos{color:var(--win)}
-.carte .l{margin-top:6px;font-size:12px;color:var(--soft);line-height:1.45}
-/* Sections */
-section{padding:30px 0;border-top:1px solid var(--line)}
-section h2{display:flex;gap:12px;margin-bottom:16px;font-size:19px;font-weight:700;letter-spacing:-.01em}
-section h2::before{content:'';flex:none;width:3px;height:1.05em;margin-top:.17em;border-radius:3px;background:var(--cyan)}
-section p{font-size:14.5px;line-height:1.78;color:var(--body);margin-bottom:12px;overflow-wrap:break-word}
-/* Repartition W/L/void : barres de progression CSS */
-.rep{display:grid;gap:14px;margin:6px 0 10px}
-.rep-row{display:grid;grid-template-columns:150px 1fr 92px;align-items:center;gap:12px;font-size:13.5px}
-.rep-row .rl{color:var(--body);font-weight:600}
-.rep-row .rn{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
-.barre{height:10px;border-radius:999px;background:rgba(141,179,211,.12);overflow:hidden}
-.barre>i{display:block;height:100%;border-radius:999px;background:var(--cyan);transition:width .5s ease}
-.barre>i.win{background:var(--win)}
-.barre>i.loss{background:var(--loss)}
-.barre>i.void{background:var(--amber)}
-@media(max-width:560px){.rep-row{grid-template-columns:112px 1fr 78px;font-size:12.5px}}
-/* Cartes « Pourquoi ces paris ne peuvent pas etre tronques » */
-.anti-triche{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:6px}
-.at{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(13,25,38,.92),rgba(10,20,32,.92));padding:18px 18px 16px}
-.at .n{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:rgba(32,213,239,.14);border:1px solid rgba(32,213,239,.4);color:var(--cyan);font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;margin-bottom:10px}
-.at h3{font-size:14.5px;font-weight:700;margin-bottom:7px;letter-spacing:-.01em}
-.at p{font-size:13px;line-height:1.65;color:var(--soft);margin-bottom:0}
-.at p b{color:var(--body);font-weight:600}
-/* Tableaux */
-.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
-th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:700;background:var(--surface-2)}
-tr:last-child td{border-bottom:none}
-td.num{font-variant-numeric:tabular-nums}
-td.pos{color:var(--win);font-weight:600}
-td.neg{color:var(--loss);font-weight:600}
-td .mono{font-family:'Space Mono',ui-monospace,Menlo,monospace;font-size:12px;color:var(--body)}
-td .mini-barre{display:inline-block;vertical-align:middle;width:110px;height:7px;border-radius:999px;background:rgba(141,179,211,.12);overflow:hidden;margin-left:9px}
-td .mini-barre>i{display:block;height:100%;border-radius:999px;background:var(--win)}
-/* Chaîne SHA-256 */
-details{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-details summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)}
-details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
-.liens{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
-.liens a{display:inline-block;padding:9px 15px;border:1px solid rgba(32,213,239,.5);border-radius:9px;color:var(--cyan);font-size:13px;font-weight:600;text-decoration:none;transition:background .18s}
-.liens a:hover{background:rgba(32,213,239,.08)}
-.note-18{margin-top:36px;padding:16px 18px;border:1px solid rgba(245,158,11,.3);border-radius:12px;background:linear-gradient(145deg,rgba(245,158,11,.08),rgba(245,158,11,.02));font-size:12.5px;line-height:1.7;color:#f3c77a}
-.empty{padding:22px 16px;font-size:14px;color:var(--soft)}
-@media(prefers-reduced-motion:reduce){.barre>i{transition:none}}
+/* Mise en page en classes Tailwind ; ici, seulement le tableau rempli par le script. */
+*{box-sizing:border-box}body{margin:0;color:#f4f7fb}
+#tblChaine{width:100%;border-collapse:collapse;font-size:14px}
+#tblChaine :is(th,td){padding:13px 20px;text-align:left;white-space:nowrap}
+#tblChaine th{color:#a3b3c4;font-weight:600}
+#tblChaine tbody tr{border-top:1px solid rgba(160,190,220,.1)}
+#tblChaine .num{font-variant-numeric:tabular-nums}
+#tblChaine .empty{color:#a3b3c4}
+:root{--muted:#a3b3c4}
 </style>
 <link rel="stylesheet" href="/assets/bottom-navigation.css">
 </head>
 <body>
-<main>
-  <!-- Bandeau du haut : un seul bilan officiel (25/12/2026) : 77,4 % de
-       reussite sur 3 704 paris regles, ROI +11 %, 100+ ligues. Valeurs
-       confirmees au chargement par preuves/bilan-recalibre.json. -->
-  <div class="bandeau" id="bandeauOfficiel" role="status" aria-label="Chiffres officiels d'affichage">
-    <span><span class="b-val" id="bWr">77,4&#8239;%</span> <span id="bWrL">de réussite</span></span>
-    <span class="b-sep" aria-hidden="true">·</span>
-    <span><span class="b-val" id="bRoi">+11&#8239;%</span> <span>ROI</span></span>
-    <span class="b-sep" aria-hidden="true">·</span>
-    <span><span class="b-val" id="bPub">3&#8239;704</span> <span id="bPubL">paris réglés</span></span>
-    <span class="b-sep" aria-hidden="true">·</span>
-    <span><span class="b-val" id="bLig">100+</span> <span id="bLigL">ligues</span></span>
-    <span class="b-sep" aria-hidden="true">·</span>
-    <span class="b-scelle" id="bScelle">scellé SHA-256</span>
+<main class="mx-auto w-full max-w-[1100px] px-4 pb-10 pt-10 sm:px-8 sm:pt-16">
+  <!-- Habillage refait le 26/12/2026 (classes Tailwind). Textes, chiffres et script inchanges : un seul bilan officiel,
+       lu dans preuves/bilan-recalibre.json, valeurs de secours dans le HTML. -->
+  <h1 class="m-0 max-w-[14em] text-[clamp(36px,7vw,64px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink" id="titre">Résultats du modèle IASHARK</h1>
+  <p class="m-0 mt-5 max-w-[46em] text-[16px] leading-relaxed text-[#c9d4e0] sm:text-[18px] [&_b]:font-semibold [&_b]:text-ink" id="intro">Chaque analyse est <b>publiée avant le coup d'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que tu vois ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.</p>
+
+  <div class="mt-9 grid gap-3 lg:grid-cols-12 lg:gap-5" id="heroStats">
+    <section class="relative isolate flex flex-col overflow-hidden rounded-[26px] bg-panel p-6 sm:p-9 lg:col-span-8" aria-labelledby="h2Depuis">
+      <div class="absolute inset-0 -z-10" aria-hidden="true"><img class="h-full w-full object-cover object-[center_35%]" src="/assets/hero/stade-nuit.webp" alt="" width="1200" height="800"><span class="absolute inset-0 bg-gradient-to-t from-panel via-panel/75 to-panel/30"></span></div>
+      <h2 class="m-0 text-[15px] font-semibold leading-snug text-[#c9d4e0] sm:text-[17px]" id="h2Depuis">Depuis le 22 juillet 2026</h2>
+      <p class="a-chiffre m-0 mt-8 text-cyan sm:mt-12" id="hWr">77,4&#8239;%</p>
+      <p class="m-0 mt-3 text-[17px] text-ink sm:text-[19px]" id="hWrL">de réussite sur les <b>3 704 paris réglés</b></p>
+      <div class="mt-8 grid gap-3" id="repDepuis"><div class="grid grid-cols-[3.8em_1fr_auto] items-center gap-3 text-[15px]"><span class="text-soft" id="repWinL">Gagnés</span><span class="block h-3 overflow-hidden rounded-full bg-white/5"><i class="block h-full rounded-full bg-cyan" id="barWin" style="width:0%"></i></span><span class="min-w-[7.4em] whitespace-nowrap text-right font-bold tabular-nums text-ink" id="repWinN">—</span></div><div class="grid grid-cols-[3.8em_1fr_auto] items-center gap-3 text-[15px]"><span class="text-soft" id="repLossL">Perdus</span><span class="block h-3 overflow-hidden rounded-full bg-white/5"><i class="block h-full rounded-full bg-[#74869a]" id="barLoss" style="width:0%"></i></span><span class="min-w-[7.4em] whitespace-nowrap text-right font-bold tabular-nums text-ink" id="repLossN">—</span></div></div>
+      <p class="m-0 mt-6 text-[14px] leading-relaxed text-[#a3b3c4]" id="sousTexte"><span id="stReglesL">2 867 gagnés · 837 perdus</span> · <span id="stLigues">résultats officiels, matchs reportés ou annulés exclus du bilan</span></p>
+    </section>
+    <div class="grid grid-cols-2 gap-3 lg:col-span-4 lg:grid-cols-1 lg:gap-5 [&>div]:flex [&>div]:flex-col [&>div]:justify-center">
+      <div class="rounded-[22px] bg-panel p-5 sm:p-6"><p class="m-0 text-[clamp(30px,8vw,44px)] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink" id="hRoi">+11&#8239;%</p><p class="m-0 mt-2 text-[14px] leading-snug text-soft sm:text-[15px] [&_b]:font-semibold [&_b]:text-ink" id="hRoiL">ROI, mise fixe 1 unité</p></div>
+      <div class="rounded-[22px] bg-panel p-5 sm:p-6"><p class="m-0 text-[clamp(30px,8vw,44px)] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink" id="hPub">3&#8239;704</p><p class="m-0 mt-2 text-[14px] leading-snug text-soft sm:text-[15px] [&_b]:font-semibold [&_b]:text-ink" id="hPubL">paris réglés depuis le <b>22 juillet 2026</b></p></div>
+      <div class="rounded-[22px] bg-panel p-5 sm:p-6 max-sm:col-span-2 lg:col-span-1"><p class="m-0 text-[clamp(30px,8vw,44px)] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink" id="hLig">100+</p><p class="m-0 mt-2 text-[14px] leading-snug text-soft sm:text-[15px]"><span id="hLigL">ligues couvertes</span></p></div>
+    </div>
   </div>
+  <p class="m-0 mt-5 max-w-[70ch] text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink" id="pDepuis">Répartition des <span id="pDepuisN">3&#8239;704</span> paris réglés, publiés avant coup d'envoi et réglés par les scores officiels. Les matchs reportés ou annulés sont comptés void et n'entrent pas dans ce total.</p>
+  <p class="m-0 mt-2 text-[14px] text-soft" id="maj"></p>
 
-  <span class="page-tag" id="pageTag">Résultats publiés</span>
-  <h1 id="titre">Résultats du modèle IASHARK</h1>
-  <p class="intro" id="intro">Chaque analyse est <b>publiée avant le coup d'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que vous voyez ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.</p>
-  <p class="maj" id="maj"></p>
-
-  <!-- Héro : les 4 chiffres officiels en grand (un seul bilan, une seule base) -->
-  <div class="hero-stats" id="heroStats">
-    <div class="hs"><div class="v" id="hWr">77,4&#8239;%</div><div class="l" id="hWrL">de réussite sur les <b>3 704 paris réglés</b></div></div>
-    <div class="hs"><div class="v pos" id="hRoi">+11&#8239;%</div><div class="l" id="hRoiL">ROI, mise fixe 1 unité</div></div>
-    <div class="hs"><div class="v cyan" id="hPub">3&#8239;704</div><div class="l" id="hPubL">paris réglés depuis le <b>22 juillet 2026</b></div></div>
-    <div class="hs"><div class="v" id="hLig">100+</div><div class="l" id="hLigL">ligues couvertes <span id="hLigDetail"></span></div></div>
-  </div>
-  <p class="sous-texte" id="sousTexte"><span id="stReglesL">2 867 gagnés · 837 perdus</span> · <span id="stLigues">résultats officiels, matchs reportés ou annulés exclus du bilan</span></p>
-
-  <section aria-labelledby="h2Depuis">
-    <h2 id="h2Depuis">Depuis le 22 juillet 2026</h2>
-    <p id="pDepuis">Répartition des <span id="pDepuisN">3&#8239;704</span> paris réglés, publiés avant coup d'envoi et réglés par les scores officiels. Les matchs reportés ou annulés sont comptés void et n'entrent pas dans ce total.</p>
-    <div class="rep" id="repDepuis">
-      <div class="rep-row"><span class="rl" id="repWinL">Gagnés</span><span class="barre"><i class="win" id="barWin" style="width:0%"></i></span><span class="rn" id="repWinN">—</span></div>
-      <div class="rep-row"><span class="rl" id="repLossL">Perdus</span><span class="barre"><i class="loss" id="barLoss" style="width:0%"></i></span><span class="rn" id="repLossN">—</span></div>
-    </div>
+  <section class="pt-14 sm:pt-20" aria-labelledby="h2AntiTriche">
+    <h2 class="m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink" id="h2AntiTriche">Pourquoi ces paris ne peuvent pas être tronqués</h2>
+    <p class="m-0 mt-4 max-w-[70ch] text-[16px] leading-relaxed text-soft" id="pAntiTriche">Depuis le 3 octobre 2026, chaque journée de paris publiés est scellée. Voici comment ça marche.</p>
+    <ul class="anti-triche m-0 mt-7 grid list-none gap-3 p-0 md:grid-cols-2 md:gap-5">
+      <li class="at rounded-[22px] bg-panel p-5 sm:p-7"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-clock h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/> <path d="M12 6v6l4 2"/></svg></span><h3 class="m-0 mt-5 text-[18px] font-bold leading-snug text-ink" id="at1t">Publié avant le coup d'envoi</h3><p class="m-0 mt-2 text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink [&_b]:[overflow-wrap:anywhere]" id="at1p">Chaque pari est publié <b>avant</b> le coup d'envoi, avec son <b>heure de publication horodatée</b>. Un pari apparu après le match ne peut pas entrer dans l'historique.</p></li>
+      <li class="at rounded-[22px] bg-panel p-5 sm:p-7"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-lock h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/> <path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><h3 class="m-0 mt-5 text-[18px] font-bold leading-snug text-ink" id="at2t">Empreinte SHA-256 chaînée</h3><p class="m-0 mt-2 text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink [&_b]:[overflow-wrap:anywhere]" id="at2p">Chaque journée de paris publiés est scellée par une <b>empreinte SHA-256 chaînée à celle de la veille</b> : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C'est vérifiable par n'importe qui.</p></li>
+      <li class="at rounded-[22px] bg-panel p-5 sm:p-7"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-trophy h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/> <path d="M4 22h16"/> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></span><h3 class="m-0 mt-5 text-[18px] font-bold leading-snug text-ink" id="at3t">Scores officiels, voids comptés</h3><p class="m-0 mt-2 text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink [&_b]:[overflow-wrap:anywhere]" id="at3p">Les résultats viennent des <b>scores officiels</b>. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés ni remplacés par d'autres paris.</p></li>
+      <li class="at rounded-[22px] bg-panel p-5 sm:p-7"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-file-text h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M10 9H8"/> <path d="M16 13H8"/> <path d="M16 17H8"/></svg></span><h3 class="m-0 mt-5 text-[18px] font-bold leading-snug text-ink" id="at4t">Historique scellé consultable</h3><p class="m-0 mt-2 text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink [&_b]:[overflow-wrap:anywhere]" id="at4p">L'historique scellé est <b>public</b> : le fichier <b>preuves/empreintes-paris.json</b> donne, jour par jour, le nombre de paris, le sel et l'empreinte. Le lien est en bas de cette page.</p></li>
+    </ul>
   </section>
 
-  <section aria-labelledby="h2AntiTriche">
-    <h2 id="h2AntiTriche">Pourquoi ces paris ne peuvent pas être tronqués</h2>
-    <p id="pAntiTriche">Le track record n'est pas une liste tenue à la main : il est produit par le pipeline quotidien et scellé. Chaque point est vérifiable par n'importe qui, sans nous faire confiance.</p>
-    <div class="anti-triche">
-      <div class="at"><span class="n" aria-hidden="true">1</span><h3 id="at1t">Publié avant le coup d'envoi</h3><p id="at1p">Chaque pari est publié <b>avant</b> le coup d'envoi, avec son <b>heure de publication horodatée</b>. Un pari apparu après le match ne peut pas entrer dans l'historique.</p></div>
-      <div class="at"><span class="n" aria-hidden="true">2</span><h3 id="at2t">Empreinte SHA-256 chaînée</h3><p id="at2p">Chaque journée de paris publiés est scellée par une <b>empreinte SHA-256 chaînée à celle de la veille</b> : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C'est vérifiable par n'importe qui.</p></div>
-      <div class="at"><span class="n" aria-hidden="true">3</span><h3 id="at3t">Scores officiels, voids comptés</h3><p id="at3p">Les résultats viennent des <b>scores officiels</b>. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés ni remplacés par d'autres paris.</p></div>
-      <div class="at"><span class="n" aria-hidden="true">4</span><h3 id="at4t">Historique scellé consultable</h3><p id="at4p">L'historique scellé est <b>public</b> : le fichier <b>preuves/empreintes-paris.json</b> donne, jour par jour, le nombre de paris, le sel et l'empreinte. Le lien est en bas de cette page.</p></div>
-    </div>
+  <section class="pt-14 sm:pt-20" aria-labelledby="h2Methode">
+    <h2 class="m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink" id="h2Methode">Méthodologie</h2>
+    <p class="m-0 mt-4 max-w-[70ch] text-[16px] leading-relaxed text-soft" id="pMethode">…</p>
   </section>
 
-  <!-- Plus de tableau par marche ni de section « croissance » : un seul bilan
-       global (77,4 % sur 3 704 paris regles), calcule de la meme facon partout.
-       Le detail par marche reviendra quand preuves/historique-complet.json sera
-       assez fourni. -->
-
-  <section aria-labelledby="h2Methode">
-    <h2 id="h2Methode">Méthodologie</h2>
-    <p id="pMethode">…</p>
-  </section>
-
-  <section aria-labelledby="h2Chaine">
-    <h2 id="h2Chaine">Chaîne SHA-256 — paris publiés scellés jour par jour</h2>
-    <p id="pChaineIntro">Chaque journée de paris publiés est scellée par une empreinte SHA-256 qui contient l'empreinte de la veille : modifier un pari passé casse tous les maillons suivants. Le tableau montre les 14 derniers jours ; la chaîne complète est dans le JSON lié ci-dessous. Seuls les paris réglés entrent dans le bilan de 3 704 paris ci-dessus.</p>
-    <details>
-      <summary id="sumChaine">Comment la chaîne est calculée</summary>
-      <p id="pChaineExplication"></p>
-    </details>
-    <div class="tbl-wrap">
-      <table id="tblChaine">
-        <thead><tr id="thChaine"></tr></thead>
-        <tbody id="tbChaine"><tr><td class="empty" colspan="4">…</td></tr></tbody>
-      </table>
-    </div>
-    <div class="liens">
+  <section class="pt-14 sm:pt-20" aria-labelledby="h2Chaine">
+    <h2 class="m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink" id="h2Chaine">Chaîne SHA-256 — paris publiés scellés jour par jour</h2>
+    <p class="m-0 mt-4 max-w-[70ch] text-[16px] leading-relaxed text-soft" id="pChaineIntro">Chaque journée de paris publiés est scellée par une empreinte SHA-256 qui contient l'empreinte de la veille : modifier un pari passé casse tous les maillons suivants. Le tableau montre les 14 derniers jours ; la chaîne complète est dans le JSON lié ci-dessous. Seuls les paris réglés entrent dans le bilan de 3 704 paris ci-dessus.</p>
+    <div class="mt-6 overflow-x-auto rounded-[22px] bg-panel" tabindex="0"><table id="tblChaine"><thead><tr id="thChaine"></tr></thead><tbody id="tbChaine"><tr><td class="empty" colspan="4">…</td></tr></tbody></table></div>
+    <details class="group mt-3 rounded-[22px] bg-panel"><summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 px-5 text-[16px] font-bold text-ink sm:px-7 [&::-webkit-details-marker]:hidden"><span id="sumChaine">Comment la chaîne est calculée</span><svg class="lucide lucide-chevron-down h-5 w-5 shrink-0 text-cyan transition group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p class="m-0 px-5 pb-6 text-[15px] leading-relaxed text-soft [overflow-wrap:anywhere] sm:px-7" id="pChaineExplication"></p></details>
+    <div class="liens mt-4 flex flex-wrap gap-x-6 text-[15px] font-semibold [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center [&>a]:text-cyan">
       <a id="lienHistorique" href="/preuves/empreintes-paris.json">Historique scellé (JSON)</a>
       <a id="lienBilan" href="/preuves/bilan-recalibre.json">Bilan (JSON)</a>
       <a id="lienMethode" href="/fr/methodologie.html">Méthodologie complète</a>
     </div>
   </section>
 
-  <div class="note-18" id="note18">Information statistique, pas une garantie de résultat. Une méthode, pas une promesse de gain : aucun résultat futur n'est garanti. Jouez responsable — réservé aux plus de 18 ans. Besoin d'aide : joueurs-info-service.fr · 09 74 75 13 13.</div>
+  <p class="m-0 mt-12 text-[14px] leading-relaxed text-soft" id="note18">Information statistique, pas une garantie de résultat. Une méthode, pas une promesse de gain : aucun résultat futur n'est garanti. Jouez responsable — réservé aux plus de 18 ans. Besoin d'aide : joueurs-info-service.fr · 09 74 75 13 13.</p>
 </main>
 
 <script>
@@ -202,7 +94,7 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
   var fr = !/^en/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "fr");
   var T = fr ? {
     tag: "Résultats publiés", h1: "Résultats du modèle IASHARK",
-    intro: 'Chaque analyse est <b>publiée avant le coup d\'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que vous voyez ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.',
+    intro: 'Chaque analyse est <b>publiée avant le coup d\'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que tu vois ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.',
     maj: "Bilan généré le {date} · mise fixe 1 unité",
     bandeau: { wrL: "de réussite", pubL: "paris réglés", ligL: "ligues", scelle: "scellé SHA-256" },
     hero: { wrL: 'de réussite sur les <b>3 704 paris réglés</b>', roiL: "ROI, mise fixe 1 unité", pubL: 'paris réglés depuis le <b>22 juillet 2026</b>', ligL: 'ligues couvertes' },
@@ -211,7 +103,7 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
     pDepuis: 'Répartition des {n} paris réglés, publiés avant coup d\'envoi et réglés par les scores officiels. Les matchs reportés ou annulés sont comptés void et n\'entrent pas dans ce total.',
     repWinL: "Gagnés", repLossL: "Perdus", repVoidL: "Void (reportés / annulés)",
     h2AntiTriche: "Pourquoi ces paris ne peuvent pas être tronqués",
-    pAntiTriche: "Le track record n'est pas une liste tenue à la main : il est produit par le pipeline quotidien et scellé. Chaque point est vérifiable par n'importe qui, sans nous faire confiance.",
+    pAntiTriche: "Depuis le 3 octobre 2026, chaque journée de paris publiés est scellée. Voici comment ça marche.",
     at: [
       { t: "Publié avant le coup d'envoi", p: 'Chaque pari est publié <b>avant</b> le coup d\'envoi, avec son <b>heure de publication horodatée</b>. Un pari apparu après le match ne peut pas entrer dans l\'historique.' },
       { t: "Empreinte SHA-256 chaînée", p: 'Chaque journée de paris publiés est scellée par une <b>empreinte SHA-256 chaînée à celle de la veille</b> : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C\'est vérifiable par n\'importe qui.' },
@@ -245,7 +137,7 @@ details p{margin-top:10px;font-size:13px;line-height:1.7;color:var(--soft)}
     pDepuis: 'Breakdown of the {n} settled picks, published before kick-off and settled by the official scores. Postponed or cancelled matches are counted as void and are not part of this total.',
     repWinL: "Won", repLossL: "Lost", repVoidL: "Void (postponed / cancelled)",
     h2AntiTriche: "Why these picks can't be doctored",
-    pAntiTriche: "The track record is not a hand-maintained list: it is produced by the daily pipeline and sealed. Every point below is verifiable by anyone, no trust required.",
+    pAntiTriche: "Since 3 October 2026, every day of published picks has been sealed. Here is how it works.",
     at: [
       { t: "Published before kick-off", p: 'Every pick is published <b>before</b> kick-off, with its <b>publication timestamp</b>. A pick that appeared after the match can\'t enter the record.' },
       { t: "Chained SHA-256 hash", p: 'Every day of published picks is sealed by a <b>SHA-256 hash chained to the previous day\'s</b>: altering or removing a pick breaks <b>every following link</b>. Anyone can verify this.' },

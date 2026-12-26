@@ -49,3 +49,17 @@ export function metaDirect(market: unknown, dir: unknown, version: unknown, serv
     consent_server_ts: serverTs,
   };
 }
+
+// Visiteur sans compte = cle publique du site. Elle peut etre ecrite autrement que celle du serveur
+// (constate en ligne le 26/12/2026) : on lit donc le role du jeton. Le falsifier n'apporte rien, un
+// visiteur n'a aucun droit ; une session de compte, meme expiree, porte le role « authenticated ».
+export function estVisiteur(authHeader: string, cleServeur: string): boolean {
+  const jeton = authHeader.replace(/^Bearer\s+/i, "");
+  if (jeton === cleServeur || jeton.startsWith("sb_publishable_")) return true;
+  try {
+    const corps = jeton.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(corps)).role === "anon";
+  } catch (_e) {
+    return false;
+  }
+}

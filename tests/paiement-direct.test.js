@@ -48,3 +48,12 @@ test("le retour de paiement n'ouvre jamais de session", () => {
   for (const f of ["checkout-succes.html", "supabase/functions/create-checkout-session/index.ts", "supabase/functions/stripe-webhook/index.ts"])
     assert.doesNotMatch(fs.readFileSync(path.join(R, f), "utf8"), /setSession\(|signInWithPassword|access_token:\s*ouverte|"acces"/, f);
 });
+
+test("visiteur reconnu par le role du jeton, jamais une session de compte", async () => {
+  const { estVisiteur } = await imp("create-checkout-session/direct.ts");
+  const jeton = (role) => "Bearer x." + Buffer.from(JSON.stringify({ role, ref: "é?>" })).toString("base64url") + ".y";
+  assert.equal(estVisiteur(jeton("anon"), "autre"), true);
+  assert.equal(estVisiteur("Bearer sb_publishable_x", "autre"), true);
+  assert.equal(estVisiteur(jeton("authenticated"), "autre"), false);
+  assert.equal(estVisiteur("Bearer nimporte", "autre"), false);
+});

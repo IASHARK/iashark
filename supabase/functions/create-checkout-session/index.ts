@@ -1,7 +1,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
 import { validateConsent } from "./consent.ts";
-import { metaDirect, optionsDirect } from "./direct.ts";
+import { estVisiteur, metaDirect, optionsDirect } from "./direct.ts";
 import { availability, priceMatches, resolvePriceId } from "./pricing.ts";
 import { isLiveStatus, needsPaymentFix, TRIAL_INTERVALS, trialDays } from "./trial.ts";
 import { normalizeCode } from "../_shared/affiliation.ts";
@@ -227,7 +227,7 @@ Deno.serve(async (req: Request) => {
   const { data: userData, error: userError } = await supabaseAuth.auth.getUser();
   // Paiement direct sans compte : Stripe demande l'e-mail, stripe-webhook cree le compte une fois paye.
   // Seulement avec la cle publique du site : une session expiree est refusee, jamais prise pour un visiteur.
-  const invite = direct && authHeader === "Bearer " + SUPA_ANON_KEY;
+  const invite = direct && estVisiteur(authHeader, SUPA_ANON_KEY);
   if (!invite && (userError || !userData.user)) {
     return new Response(JSON.stringify({ error: "unauthorized" }), {
       status: 401,

@@ -146,11 +146,14 @@ function matchCrumbs(m, dir) {
   return items;
 }
 
+// Google refuse un evenement sans date ou sans lieu : dans ce cas la page ne
+// declare pas de SportsEvent (jamais de stade invente).
+function hasFullEvent(m) { return !!(kickoff(m) && venue(m)); }
 // JSON-LD SportsEvent : uniquement ce qui est reellement connu et affiche.
 // startDate = instant reel avec fuseau (les dates du pipeline sont en heure de
 // Paris : l'ancien gabarit y collait "Z", une a deux heures d'erreur).
 function matchEvent(m, dir, opts) {
-  var d = kickoff(m), v = venue(m), ln = leagueName(m), entry = opts && opts.entry;
+  var d = kickoff(m), v = venue(m), entry = opts && opts.entry;
   var url = SITE_URL + C.matchPath(dir, m.id);
   var ev = {
     "@context": "https://schema.org",
@@ -175,7 +178,9 @@ function matchEvent(m, dir, opts) {
     ev.previousStartDate = entry.previous_kickoff;
   }
   if (v) ev.location = { "@type": "Place", name: v };
-  if (ln) ev.superEvent = { "@type": "SportsEvent", name: ln };
+  // Pas de superEvent (championnat) : Google le lit comme un second evenement
+  // et le refuse sans date ni lieu (592 erreurs, Search Console 12/2026).
+  // Le championnat reste dans le fil d'Ariane et la description.
   return ev;
 }
 function matchJsonLd(m, dir, opts) { return JSON.stringify(matchEvent(m, dir, opts)).replace(/</g, "\\u003c"); }
@@ -202,16 +207,17 @@ function matchHeadExtras(m, dir) {
 // FAQPage, pas de note ni d'avis : rien qui ne soit sur la page.
 function matchWebPage(m, dir) {
   var url = SITE_URL + C.matchPath(dir, m.id);
-  return {
+  var page = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": url + "#webpage",
     url: url,
     name: matchTitle(m, dir),
     inLanguage: DIRS[dir].htmlLang,
-    isPartOf: { "@id": SITE_URL + "/#website" },
-    mainEntity: { "@id": url + "#event" }
+    isPartOf: { "@id": SITE_URL + "/#website" }
   };
+  if (hasFullEvent(m)) page.mainEntity = { "@id": url + "#event" };
+  return page;
 }
 
 // Bloc meta complet (meme composition que generateMatchPages du pipeline).
@@ -228,7 +234,7 @@ function matchMetaBlock(m, dir, opts) {
     '<meta name="twitter:title" content="' + esc(title) + '">' +
     '<meta name="twitter:description" content="' + esc(desc) + '">' +
     (image ? '<meta name="twitter:image" content="' + esc(image) + '">' : "") +
-    '<script type="application/ld+json">' + matchJsonLd(m, dir, opts) + "</script>" +
+    (hasFullEvent(m) ? '<script type="application/ld+json">' + matchJsonLd(m, dir, opts) + "</script>" : "") +
     matchHeadExtras(m, dir);
 }
 
@@ -848,9 +854,11 @@ function urlset(entries) {
     entries.map(function (e) { return "<url><loc>" + e.loc + "</loc><lastmod>" + e.lastmod + "</lastmod></url>"; }).join("\n") +
     "\n</urlset>\n";
 }
-// Coup d'envoi declare dans le JSON-LD SportsEvent d'une page match.
+// Coup d'envoi d'une page match : JSON-LD SportsEvent, sinon (stade inconnu,
+// pas de SportsEvent) l'heure affichee dans le bloc d'informations.
 function eventStart(html) {
   var mm = /"@type":"SportsEvent"[^<]*?"startDate":"([^"]+)"/.exec(html);
+  if (!mm && /<link rel="canonical" href="[^"]*\/match\//.test(html)) mm = /<time datetime="(\d{4}-\d{2}-\d{2}T[^"]+)"/.exec(html);
   return mm ? Date.parse(mm[1]) : NaN;
 }
 // Une page n'entre au sitemap que si elle est indexable et, pour une page match,
@@ -909,7 +917,7 @@ function writeFrMatchSitemap(root, today, now) {
 
 module.exports = {
   MIN_HUB_FIXTURES: MIN_HUB_FIXTURES, MIN_HUB_STANDING_ROWS: MIN_HUB_STANDING_ROWS, MIN_INDEXABLE_WORDS: MIN_INDEXABLE_WORDS,
-  matchTitle: matchTitle, matchH1: matchH1, matchAnswer: matchAnswer, matchDescription: matchDescription, matchJsonLd: matchJsonLd, matchEvent: matchEvent,
+  matchTitle: matchTitle, matchH1: matchH1, matchAnswer: matchAnswer, matchDescription: matchDescription, matchJsonLd: matchJsonLd, matchEvent: matchEvent, hasFullEvent: hasFullEvent,
   matchHeadExtras: matchHeadExtras, matchAnalysisHtml: matchAnalysisHtml, matchAnalysisLines: matchAnalysisLines, matchWebPage: matchWebPage, matchFactsHtml: matchFactsHtml, matchSummaryHtml: matchSummaryHtml, matchMetaBlock: matchMetaBlock,
   matchAlternates: matchAlternates, matchDirs: matchDirs, hasMatchVersion: hasMatchVersion,
   matchContentWords: matchContentWords, isThinMatch: isThinMatch, matchRobotsMeta: matchRobotsMeta,

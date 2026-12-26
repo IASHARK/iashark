@@ -133,7 +133,8 @@ test("affiches derby sur disque : SportsEvent seulement pour la prochaine confro
     assert.ok(section, p.rel + " : bloc prochaine confrontation");
     var times = [], re = /<time datetime="([^"]+)">/g, m;
     while ((m = re.exec(section))) times.push(m[1]);
-    assert.equal(ev.length, times.length ? 1 : 0, p.rel + " : un SportsEvent si et seulement si un match est programme");
+    // Un match programme sans stade connu n'est pas declare (refuse par Google).
+    assert.ok(ev.length <= (times.length ? 1 : 0), p.rel + " : un SportsEvent au plus, et seulement si un match est programme");
     if (ev.length) {
       var e = ev[0];
       assert.equal(e["@context"], "https://schema.org");

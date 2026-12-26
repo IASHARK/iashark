@@ -118,7 +118,7 @@ test("page match : analyse dans le HTML, date dans la langue de la page, aucun c
 });
 
 test("schema.org : SportsEvent conserve, WebPage autour, pas de FAQPage", () => {
-  const html = SEO.renderMatchPage(TPL, MATCH, "en", { now: NOW });
+  const html = SEO.renderMatchPage(TPL, Object.assign({}, MATCH, { stade: { nom: "Emirates Stadium" } }), "en", { now: NOW });
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const ev = ld.find((b) => b["@type"] === "SportsEvent");
   const wp = ld.find((b) => b["@type"] === "WebPage");

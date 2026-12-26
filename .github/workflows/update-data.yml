@@ -1913,7 +1913,7 @@ jobs:
                 +'<meta name="twitter:title" content="'+escHtml(title)+'">'
                 +'<meta name="twitter:description" content="'+escHtml(desc)+'">'
                 +(image?'<meta name="twitter:image" content="'+escHtml(image)+'">':'')
-                +'<script type="application/ld+json">'+seoJsonLdFor(m,entreeLc)+'</script>'
+                +(SEO_PAGES.hasFullEvent(m)?'<script type="application/ld+json">'+seoJsonLdFor(m,entreeLc)+'</script>':'')
                 +SEO_PAGES.matchHeadExtras(m,'fr');
               var page=tpl
                 .replace('<title>Analyse Match — IASHARK</title>','<title>'+escHtml(title)+'</title>')

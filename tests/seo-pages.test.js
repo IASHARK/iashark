@@ -86,7 +86,8 @@ test("page match localisee : langue, canonical, hreflang des versions generees, 
   assert.equal(ev.startDate.slice(0, 10), KICKOFF_DEMAIN.slice(0, 10));
   assert.equal(ev.location.name, "Emirates Stadium");
   assert.equal(ev.homeTeam.name, "Arsenal");
-  assert.equal(ev.superEvent.name, "Premier League");
+  // Un championnat declare comme evenement, sans date ni lieu, est refuse par Google.
+  assert.equal(ev.superEvent, undefined);
   const bc = ld.find((b) => b["@type"] === "BreadcrumbList");
   assert.deepEqual(bc.itemListElement.map((i) => i.item), ["https://iashark.com/gb/", "https://iashark.com/gb/leagues/premier-league.html", "https://iashark.com/gb/match/424242.html"]);
   assert.match(html, /UK time/);
@@ -279,4 +280,33 @@ test("pipeline : pages SEO depuis la copie assainie, publiees avec leur chemin",
   assert.match(wf, /cp -R --parents "\$p" "\$SAVE\/"/);
   assert.match(wf, /git add \$OUTPUTS \$DIR_INDEXES \$SEO_DIRS sitemap-\*\.xml/);
   assert.ok(fs.existsSync(path.join(ROOT, "seo-lastmod.json")), "le registre doit exister (git add du pipeline)");
+});
+
+test("sitemaps publies : aucune page noindex, aucune page absente", () => {
+  const racine = path.join(__dirname, "..");
+  const lire = (f) => fs.readFileSync(path.join(racine, f), "utf8");
+  const locs = (xml) => [...xml.matchAll(/<loc>https:\/\/iashark\.com\/([^<]*)<\/loc>/g)].map((m) => m[1]);
+  const fautes = [];
+  for (const sm of locs(lire("sitemap.xml"))) {
+    for (const url of locs(lire(sm))) {
+      const f = url === "" || url.endsWith("/") ? url + "index.html" : url;
+      if (/\.(?:png|jpe?g|webp|svg)$/.test(f)) continue;
+      if (!fs.existsSync(path.join(racine, f))) fautes.push(sm + " : absente " + url);
+      else if (/<meta name="robots" content="[^"]*noindex/i.test(lire(f).split(/<\/head>/i)[0])) fautes.push(sm + " : noindex " + url);
+    }
+  }
+  assert.deepEqual(fautes, []);
+});
+
+test("page match sans stade connu : pas de SportsEvent incomplet, sortie du sitemap conservee", () => {
+  const sansStade = JSON.parse(JSON.stringify(MATCH));
+  delete sansStade.venue; delete sansStade.stadium; delete sansStade.stade;
+  const html = SEO.renderMatchPage(TPL, sansStade, "gb");
+  const ld = ldBlocks(html);
+  assert.equal(ld.filter((b) => b["@type"] === "SportsEvent").length, 0);
+  assert.equal(ld.find((b) => b["@type"] === "WebPage").mainEntity, undefined);
+  const h = SEO.matchEvent(sansStade, "gb").startDate;
+  const indexable = html.replace(/<meta name="robots" content="[^"]*">/, "");
+  assert.equal(SEO.sitemapEligible(indexable, new Date(Date.parse(h) - 3600e3)), true);
+  assert.equal(SEO.sitemapEligible(indexable, new Date(Date.parse(h) + 3 * 3600e3)), false);
 });

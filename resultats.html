@@ -14,72 +14,79 @@
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="/assets/tailwind.css">
 <style>
-/* Mise en page en classes Tailwind ; ici, seulement le tableau rempli par le script. */
-*{box-sizing:border-box}body{margin:0;color:#f4f7fb}
+/* Mise en page en classes Tailwind ; ici, seulement ce que le script remplit. */
+*{box-sizing:border-box}body{margin:0;color:#f4f7fb}:root{--muted:#a3b3c4}
 #tblChaine{width:100%;border-collapse:collapse;font-size:14px}
-#tblChaine :is(th,td){padding:13px 20px;text-align:left;white-space:nowrap}
-#tblChaine th{color:#a3b3c4;font-weight:600}
-#tblChaine tbody tr{border-top:1px solid rgba(160,190,220,.1)}
-#tblChaine .num{font-variant-numeric:tabular-nums}
-#tblChaine .empty{color:#a3b3c4}
-:root{--muted:#a3b3c4}
+#tblChaine :is(th,td){padding:11px 20px 11px 0;text-align:left;white-space:nowrap}
+#tblChaine th,#tblChaine .empty{color:#a3b3c4;font-weight:500}
+#tblChaine tbody tr{border-top:1px solid rgba(141,179,211,.14)}
+.pj{margin:0;padding:18px 0 8px;font-size:14px;font-weight:600;color:#a3b3c4}
+.pl{margin:0;padding:0;list-style:none;border:1px solid rgba(141,179,211,.14);border-radius:18px;background:#0a1420;overflow:hidden}
+.pr{display:grid;grid-template-columns:1fr auto 76px;gap:2px 16px;align-items:center;padding:14px 16px;font-size:15px}
+.pr+.pr{border-top:1px solid rgba(141,179,211,.1)}
+.pe{display:flex;align-items:center;gap:9px;min-width:0;line-height:1.35}
+.pe img,.pe i{width:20px;height:20px;flex:none;object-fit:contain}
+.pe span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;line-height:1.35}
+.pp{grid-column:1/4;display:flex;justify-content:space-between;gap:12px;margin-top:7px;color:#a3b3c4;font-size:14px;line-height:1.4}.pp b{color:#f4f7fb;font-weight:600}.pp span{flex:none}
+.px{grid-column:3;grid-row:1/3;justify-self:end;font-size:14px;font-weight:600}
+.px.win{color:#34d399}.px.loss{color:#f87171}
+@media(min-width:760px){.pr{grid-template-columns:minmax(0,1.1fr) 28px minmax(0,1.3fr) 70px;column-gap:22px;padding:13px 22px}.pp{grid-column:3;grid-row:1/3;margin:0}.px{grid-column:4;grid-row:1/3}}
+#filtres button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:#a3b3c4;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+#filtres button[aria-pressed=true]{background:#1c2c3f;color:#f4f7fb}
+#filtres button:focus-visible,#voirPlus:focus-visible{outline:2px solid #20d5ef;outline-offset:2px}
 </style>
 <link rel="stylesheet" href="/assets/bottom-navigation.css">
 </head>
 <body>
-<main class="mx-auto w-full max-w-[1100px] px-4 pb-10 pt-10 sm:px-8 sm:pt-16">
-  <!-- Habillage refait le 26/12/2026 (classes Tailwind). Textes, chiffres et script inchanges : un seul bilan officiel,
-       lu dans preuves/bilan-recalibre.json, valeurs de secours dans le HTML. -->
-  <h1 class="m-0 max-w-[14em] text-[clamp(36px,7vw,64px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink" id="titre">Résultats du modèle IASHARK</h1>
-  <p class="m-0 mt-5 max-w-[46em] text-[16px] leading-relaxed text-[#c9d4e0] sm:text-[18px] [&_b]:font-semibold [&_b]:text-ink" id="intro">Chaque analyse est <b>publiée avant le coup d'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que tu vois ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.</p>
+<main class="mx-auto w-full max-w-[960px] px-4 pb-10 pt-8 sm:px-8 sm:pt-14">
+  <!-- Refait le 26/12/2026 : bilan sobre, puis les vrais paris regles un par un (preuves/bandeau.json, ordre des coups
+       d'envoi, sans tri par resultat). Bilan : preuves/bilan-recalibre.json, valeurs de secours dans le HTML. -->
+  <h1 class="m-0 text-[32px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[44px]" id="titre">Résultats du modèle IASHARK</h1>
+  <p class="m-0 mt-2 text-[14px] text-soft sm:text-[15px]"><span id="h2Depuis">Depuis le 22 juillet 2026</span> · <span id="maj"></span></p>
 
-  <div class="mt-9 grid gap-3 lg:grid-cols-12 lg:gap-5" id="heroStats">
-    <section class="relative isolate flex flex-col overflow-hidden rounded-[26px] bg-panel p-6 sm:p-9 lg:col-span-8" aria-labelledby="h2Depuis">
-      <div class="absolute inset-0 -z-10" aria-hidden="true"><img class="h-full w-full object-cover object-[center_35%]" src="/assets/hero/stade-nuit.webp" alt="" width="1200" height="800"><span class="absolute inset-0 bg-gradient-to-t from-panel via-panel/75 to-panel/30"></span></div>
-      <h2 class="m-0 text-[15px] font-semibold leading-snug text-[#c9d4e0] sm:text-[17px]" id="h2Depuis">Depuis le 22 juillet 2026</h2>
-      <p class="a-chiffre m-0 mt-8 text-cyan sm:mt-12" id="hWr">77,4&#8239;%</p>
-      <p class="m-0 mt-3 text-[17px] text-ink sm:text-[19px]" id="hWrL">de réussite sur les <b>3 704 paris réglés</b></p>
-      <div class="mt-8 grid gap-3" id="repDepuis"><div class="grid grid-cols-[3.8em_1fr_auto] items-center gap-3 text-[15px]"><span class="text-soft" id="repWinL">Gagnés</span><span class="block h-3 overflow-hidden rounded-full bg-white/5"><i class="block h-full rounded-full bg-cyan" id="barWin" style="width:0%"></i></span><span class="min-w-[7.4em] whitespace-nowrap text-right font-bold tabular-nums text-ink" id="repWinN">—</span></div><div class="grid grid-cols-[3.8em_1fr_auto] items-center gap-3 text-[15px]"><span class="text-soft" id="repLossL">Perdus</span><span class="block h-3 overflow-hidden rounded-full bg-white/5"><i class="block h-full rounded-full bg-[#74869a]" id="barLoss" style="width:0%"></i></span><span class="min-w-[7.4em] whitespace-nowrap text-right font-bold tabular-nums text-ink" id="repLossN">—</span></div></div>
-      <p class="m-0 mt-6 text-[14px] leading-relaxed text-[#a3b3c4]" id="sousTexte"><span id="stReglesL">2 867 gagnés · 837 perdus</span> · <span id="stLigues">résultats officiels, matchs reportés ou annulés exclus du bilan</span></p>
-    </section>
-    <div class="grid grid-cols-2 gap-3 lg:col-span-4 lg:grid-cols-1 lg:gap-5 [&>div]:flex [&>div]:flex-col [&>div]:justify-center">
-      <div class="rounded-[22px] bg-panel p-5 sm:p-6"><p class="m-0 text-[clamp(30px,8vw,44px)] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink" id="hRoi">+11&#8239;%</p><p class="m-0 mt-2 text-[14px] leading-snug text-soft sm:text-[15px] [&_b]:font-semibold [&_b]:text-ink" id="hRoiL">ROI, mise fixe 1 unité</p></div>
-      <div class="rounded-[22px] bg-panel p-5 sm:p-6"><p class="m-0 text-[clamp(30px,8vw,44px)] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink" id="hPub">3&#8239;704</p><p class="m-0 mt-2 text-[14px] leading-snug text-soft sm:text-[15px] [&_b]:font-semibold [&_b]:text-ink" id="hPubL">paris réglés depuis le <b>22 juillet 2026</b></p></div>
-      <div class="rounded-[22px] bg-panel p-5 sm:p-6 max-sm:col-span-2 lg:col-span-1"><p class="m-0 text-[clamp(30px,8vw,44px)] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink" id="hLig">100+</p><p class="m-0 mt-2 text-[14px] leading-snug text-soft sm:text-[15px]"><span id="hLigL">ligues couvertes</span></p></div>
+  <section class="mt-6 overflow-hidden rounded-[18px] border border-solid border-hairline bg-surface sm:mt-8" id="heroStats" aria-labelledby="titre">
+    <dl class="m-0 grid grid-cols-2 md:grid-cols-4">
+      <div class="p-5 sm:p-6"><dt class="text-[13px] leading-snug text-soft sm:text-[14px] [&_b]:font-normal" id="hWrL">Réussite</dt><dd class="m-0 mt-1.5 text-[26px] font-bold leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-[32px]" id="hWr">77,4&#8239;%</dd></div>
+      <div class="border-0 border-l border-solid border-hairline p-5 sm:p-6"><dt class="text-[13px] leading-snug text-soft sm:text-[14px] [&_b]:font-normal" id="hRoiL">ROI, mise fixe 1 unité</dt><dd class="m-0 mt-1.5 text-[26px] font-bold leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-[32px]" id="hRoi">+11&#8239;%</dd></div>
+      <div class="border-0 border-t border-solid border-hairline p-5 sm:p-6 md:border-l md:border-t-0"><dt class="text-[13px] leading-snug text-soft sm:text-[14px] [&_b]:font-normal" id="hPubL">Paris réglés</dt><dd class="m-0 mt-1.5 text-[26px] font-bold leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-[32px]" id="hPub">3&#8239;704</dd></div>
+      <div class="border-0 border-l border-t border-solid border-hairline p-5 sm:p-6 md:border-t-0"><dt class="text-[13px] leading-snug text-soft sm:text-[14px] [&_b]:font-normal" id="hLigL">Ligues couvertes</dt><dd class="m-0 mt-1.5 text-[26px] font-bold leading-none tracking-[-0.02em] tabular-nums text-ink sm:text-[32px]" id="hLig">100+</dd></div>
+    </dl>
+    <div class="border-0 border-t border-solid border-hairline p-5 sm:px-6">
+      <div class="flex justify-between gap-4 text-[14px] tabular-nums text-soft"><span><span id="repWinL">Gagnés</span> <b class="font-semibold text-ink" id="repWinN">—</b></span><span class="text-right"><span id="repLossL">Perdus</span> <b class="font-semibold text-ink" id="repLossN">—</b></span></div>
+      <div class="mt-2.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true"><i class="block bg-[#34d399]" id="barWin" style="width:0%"></i><i class="block bg-[#f87171]" id="barLoss" style="width:0%"></i></div>
     </div>
-  </div>
-  <p class="m-0 mt-5 max-w-[70ch] text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink" id="pDepuis">Répartition des <span id="pDepuisN">3&#8239;704</span> paris réglés, publiés avant coup d'envoi et réglés par les scores officiels. Les matchs reportés ou annulés sont comptés void et n'entrent pas dans ce total.</p>
-  <p class="m-0 mt-2 text-[14px] text-soft" id="maj"></p>
+  </section>
+  <style>#bandeauPreuves{box-sizing:border-box;height:44px;overflow:hidden}html #bandeauPreuves.bp{margin-top:12px;border:0;background:transparent}html #bandeauPreuves .bp-piste{padding-left:0}</style>
+  <div id="bandeauPreuves" class="bp" role="region" aria-label="Derniers résultats"></div>
+
+  <section class="pt-10 sm:pt-14" id="secDerniers" aria-labelledby="h2Derniers" hidden>
+    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div><h2 class="m-0 text-[24px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]" id="h2Derniers">Derniers paris réglés</h2><p class="m-0 mt-1.5 text-[14px] tabular-nums text-soft" id="derniersCompte"></p></div>
+      <div class="inline-flex rounded-full bg-panel p-1" id="filtres" role="group" aria-label="Filtrer"></div>
+    </div>
+    <div class="mt-5" id="derniers"></div>
+    <button type="button" class="mt-4 min-h-[48px] w-full cursor-pointer rounded-[14px] border border-solid border-hairline bg-transparent font-[inherit] text-[15px] font-semibold text-ink hover:bg-panel" id="voirPlus" hidden></button>
+  </section>
 
   <section class="pt-14 sm:pt-20" aria-labelledby="h2AntiTriche">
-    <h2 class="m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink" id="h2AntiTriche">Pourquoi ces paris ne peuvent pas être tronqués</h2>
-    <p class="m-0 mt-4 max-w-[70ch] text-[16px] leading-relaxed text-soft" id="pAntiTriche">Depuis le 3 octobre 2026, chaque journée de paris publiés est scellée. Voici comment ça marche.</p>
-    <ul class="anti-triche m-0 mt-7 grid list-none gap-3 p-0 md:grid-cols-2 md:gap-5">
-      <li class="at rounded-[22px] bg-panel p-5 sm:p-7"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-clock h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/> <path d="M12 6v6l4 2"/></svg></span><h3 class="m-0 mt-5 text-[18px] font-bold leading-snug text-ink" id="at1t">Publié avant le coup d'envoi</h3><p class="m-0 mt-2 text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink [&_b]:[overflow-wrap:anywhere]" id="at1p">Chaque pari est publié <b>avant</b> le coup d'envoi, avec son <b>heure de publication horodatée</b>. Un pari apparu après le match ne peut pas entrer dans l'historique.</p></li>
-      <li class="at rounded-[22px] bg-panel p-5 sm:p-7"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-lock h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/> <path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><h3 class="m-0 mt-5 text-[18px] font-bold leading-snug text-ink" id="at2t">Empreinte SHA-256 chaînée</h3><p class="m-0 mt-2 text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink [&_b]:[overflow-wrap:anywhere]" id="at2p">Chaque journée de paris publiés est scellée par une <b>empreinte SHA-256 chaînée à celle de la veille</b> : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C'est vérifiable par n'importe qui.</p></li>
-      <li class="at rounded-[22px] bg-panel p-5 sm:p-7"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-trophy h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/> <path d="M4 22h16"/> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></span><h3 class="m-0 mt-5 text-[18px] font-bold leading-snug text-ink" id="at3t">Scores officiels, voids comptés</h3><p class="m-0 mt-2 text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink [&_b]:[overflow-wrap:anywhere]" id="at3p">Les résultats viennent des <b>scores officiels</b>. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés ni remplacés par d'autres paris.</p></li>
-      <li class="at rounded-[22px] bg-panel p-5 sm:p-7"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-file-text h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M10 9H8"/> <path d="M16 13H8"/> <path d="M16 17H8"/></svg></span><h3 class="m-0 mt-5 text-[18px] font-bold leading-snug text-ink" id="at4t">Historique scellé consultable</h3><p class="m-0 mt-2 text-[15px] leading-relaxed text-soft [&_b]:font-semibold [&_b]:text-ink [&_b]:[overflow-wrap:anywhere]" id="at4p">L'historique scellé est <b>public</b> : le fichier <b>preuves/empreintes-paris.json</b> donne, jour par jour, le nombre de paris, le sel et l'empreinte. Le lien est en bas de cette page.</p></li>
-    </ul>
-  </section>
-
-  <section class="pt-14 sm:pt-20" aria-labelledby="h2Methode">
-    <h2 class="m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink" id="h2Methode">Méthodologie</h2>
-    <p class="m-0 mt-4 max-w-[70ch] text-[16px] leading-relaxed text-soft" id="pMethode">…</p>
-  </section>
-
-  <section class="pt-14 sm:pt-20" aria-labelledby="h2Chaine">
-    <h2 class="m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink" id="h2Chaine">Chaîne SHA-256 — paris publiés scellés jour par jour</h2>
-    <p class="m-0 mt-4 max-w-[70ch] text-[16px] leading-relaxed text-soft" id="pChaineIntro">Chaque journée de paris publiés est scellée par une empreinte SHA-256 qui contient l'empreinte de la veille : modifier un pari passé casse tous les maillons suivants. Le tableau montre les 14 derniers jours ; la chaîne complète est dans le JSON lié ci-dessous. Seuls les paris réglés entrent dans le bilan de 3 704 paris ci-dessus.</p>
-    <div class="mt-6 overflow-x-auto rounded-[22px] bg-panel" tabindex="0"><table id="tblChaine"><thead><tr id="thChaine"></tr></thead><tbody id="tbChaine"><tr><td class="empty" colspan="4">…</td></tr></tbody></table></div>
-    <details class="group mt-3 rounded-[22px] bg-panel"><summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 px-5 text-[16px] font-bold text-ink sm:px-7 [&::-webkit-details-marker]:hidden"><span id="sumChaine">Comment la chaîne est calculée</span><svg class="lucide lucide-chevron-down h-5 w-5 shrink-0 text-cyan transition group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p class="m-0 px-5 pb-6 text-[15px] leading-relaxed text-soft [overflow-wrap:anywhere] sm:px-7" id="pChaineExplication"></p></details>
-    <div class="liens mt-4 flex flex-wrap gap-x-6 text-[15px] font-semibold [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center [&>a]:text-cyan">
+    <h2 class="m-0 text-[24px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]" id="h2AntiTriche">Pourquoi ces paris ne peuvent pas être tronqués</h2>
+    <p class="m-0 mb-6 mt-2 text-[15px] leading-relaxed text-soft" id="pAntiTriche">Depuis le 3 octobre 2026, chaque journée de paris publiés est scellée.</p>
+    <ul class="anti-triche m-0 list-none p-0"><li class="at grid gap-1 border-0 border-t border-solid border-hairline py-5 md:grid-cols-[17em_1fr] md:gap-8"><h3 class="m-0 text-[16px] font-semibold leading-snug text-ink" id="at1t">Publié avant le coup d'envoi</h3><p class="m-0 text-[15px] leading-relaxed text-soft [&_b]:font-normal [overflow-wrap:anywhere]" id="at1p">Chaque pari est publié <b>avant</b> le coup d'envoi, avec son <b>heure de publication horodatée</b>. Un pari apparu après le match ne peut pas entrer dans l'historique.</p></li><li class="at grid gap-1 border-0 border-t border-solid border-hairline py-5 md:grid-cols-[17em_1fr] md:gap-8"><h3 class="m-0 text-[16px] font-semibold leading-snug text-ink" id="at2t">Empreinte SHA-256 chaînée</h3><p class="m-0 text-[15px] leading-relaxed text-soft [&_b]:font-normal [overflow-wrap:anywhere]" id="at2p">Chaque journée de paris publiés est scellée par une <b>empreinte SHA-256 chaînée à celle de la veille</b> : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C'est vérifiable par n'importe qui.</p></li><li class="at grid gap-1 border-0 border-t border-solid border-hairline py-5 md:grid-cols-[17em_1fr] md:gap-8"><h3 class="m-0 text-[16px] font-semibold leading-snug text-ink" id="at3t">Scores officiels, voids comptés</h3><p class="m-0 text-[15px] leading-relaxed text-soft [&_b]:font-normal [overflow-wrap:anywhere]" id="at3p">Les résultats viennent des <b>scores officiels</b>. Les matchs reportés ou annulés sont comptés <b>void</b>, jamais effacés ni remplacés par d'autres paris.</p></li><li class="at grid gap-1 border-0 border-t border-solid border-hairline py-5 md:grid-cols-[17em_1fr] md:gap-8"><h3 class="m-0 text-[16px] font-semibold leading-snug text-ink" id="at4t">Historique scellé consultable</h3><p class="m-0 text-[15px] leading-relaxed text-soft [&_b]:font-normal [overflow-wrap:anywhere]" id="at4p">L'historique scellé est <b>public</b> : le fichier <b>preuves/empreintes-paris.json</b> donne, jour par jour, le nombre de paris, le sel et l'empreinte. Le lien est en bas de cette page.</p></li></ul>
+    <details class="group border-0 border-t border-solid border-hairline"><summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-semibold text-ink [&::-webkit-details-marker]:hidden"><span id="h2Methode">Méthodologie</span><svg class="lucide lucide-chevron-down h-5 w-5 shrink-0 text-cyan transition group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <p class="m-0 mb-4 text-[15px] leading-relaxed text-soft" id="pDepuis">Répartition des <span id="pDepuisN">3&#8239;704</span> paris réglés, publiés avant coup d'envoi et réglés par les scores officiels. Les matchs reportés ou annulés sont comptés void et n'entrent pas dans ce total.</p>
+      <p class="m-0 pb-6 text-[15px] leading-relaxed text-soft" id="pMethode">…</p></details>
+    <details class="group border-0 border-y border-solid border-hairline"><summary class="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-semibold text-ink [&::-webkit-details-marker]:hidden"><span id="h2Chaine">Chaîne SHA-256 — paris publiés scellés jour par jour</span><svg class="lucide lucide-chevron-down h-5 w-5 shrink-0 text-cyan transition group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <p class="m-0 text-[15px] leading-relaxed text-soft sm:text-[16px]" id="pChaineIntro">Chaque journée de paris publiés est scellée par une empreinte SHA-256 qui contient l'empreinte de la veille : modifier un pari passé casse tous les maillons suivants. Le tableau montre les 14 derniers jours ; la chaîne complète est dans le JSON lié ci-dessous. Seuls les paris réglés entrent dans le bilan de 3 704 paris ci-dessus.</p>
+      <p class="m-0 mt-3 text-[15px] leading-relaxed text-soft [overflow-wrap:anywhere]" id="pChaineExplication"></p>
+      <div class="my-5 overflow-x-auto" tabindex="0"><table id="tblChaine"><thead><tr id="thChaine"></tr></thead><tbody id="tbChaine"><tr><td class="empty" colspan="4">…</td></tr></tbody></table></div></details>
+    <div class="liens mt-4 flex flex-wrap gap-x-6 text-[14px] font-semibold [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center [&>a]:text-cyan">
       <a id="lienHistorique" href="/preuves/empreintes-paris.json">Historique scellé (JSON)</a>
       <a id="lienBilan" href="/preuves/bilan-recalibre.json">Bilan (JSON)</a>
       <a id="lienMethode" href="/fr/methodologie.html">Méthodologie complète</a>
     </div>
   </section>
-
-  <p class="m-0 mt-12 text-[14px] leading-relaxed text-soft" id="note18">Information statistique, pas une garantie de résultat. Une méthode, pas une promesse de gain : aucun résultat futur n'est garanti. Jouez responsable — réservé aux plus de 18 ans. Besoin d'aide : joueurs-info-service.fr · 09 74 75 13 13.</p>
+  <p class="m-0 mt-10 text-[13px] leading-relaxed text-soft" id="note18">Information statistique, pas une garantie de résultat. Une méthode, pas une promesse de gain : aucun résultat futur n'est garanti. Jouez responsable — réservé aux plus de 18 ans. Besoin d'aide : joueurs-info-service.fr · 09 74 75 13 13.</p>
 </main>
 
 <script>
@@ -94,16 +101,16 @@
   var fr = !/^en/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "fr");
   var T = fr ? {
     tag: "Résultats publiés", h1: "Résultats du modèle IASHARK",
-    intro: 'Chaque analyse est <b>publiée avant le coup d\'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que tu vois ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.',
-    maj: "Bilan généré le {date} · mise fixe 1 unité",
+    intro: 'Chaque analyse est <b>publiée avant le coup d\'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que vous voyez ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.',
+    maj: "bilan du {date}",
     bandeau: { wrL: "de réussite", pubL: "paris réglés", ligL: "ligues", scelle: "scellé SHA-256" },
-    hero: { wrL: 'de réussite sur les <b>3 704 paris réglés</b>', roiL: "ROI, mise fixe 1 unité", pubL: 'paris réglés depuis le <b>22 juillet 2026</b>', ligL: 'ligues couvertes' },
+    hero: { wrL: 'Réussite', roiL: "ROI, mise fixe 1 unité", pubL: 'Paris réglés', ligL: 'Ligues couvertes' },
     sousTexte: { reglesL: "2 867 gagnés · 837 perdus", ligues: "résultats officiels, matchs reportés ou annulés exclus du bilan", fin: "" },
     h2Depuis: "Depuis le 22 juillet 2026",
     pDepuis: 'Répartition des {n} paris réglés, publiés avant coup d\'envoi et réglés par les scores officiels. Les matchs reportés ou annulés sont comptés void et n\'entrent pas dans ce total.',
     repWinL: "Gagnés", repLossL: "Perdus", repVoidL: "Void (reportés / annulés)",
     h2AntiTriche: "Pourquoi ces paris ne peuvent pas être tronqués",
-    pAntiTriche: "Depuis le 3 octobre 2026, chaque journée de paris publiés est scellée. Voici comment ça marche.",
+    pAntiTriche: "Depuis le 3 octobre 2026, chaque journée de paris publiés est scellée.",
     at: [
       { t: "Publié avant le coup d'envoi", p: 'Chaque pari est publié <b>avant</b> le coup d\'envoi, avec son <b>heure de publication horodatée</b>. Un pari apparu après le match ne peut pas entrer dans l\'historique.' },
       { t: "Empreinte SHA-256 chaînée", p: 'Chaque journée de paris publiés est scellée par une <b>empreinte SHA-256 chaînée à celle de la veille</b> : modifier ou retirer un pari casse <b>tous les maillons suivants</b>. C\'est vérifiable par n\'importe qui.' },
@@ -129,15 +136,15 @@
   } : {
     tag: "Published results", h1: "IASHARK model results",
     intro: 'Every analysis is <b>published before kick-off</b>, with its probability and the market odds, then settled by the official score. What you see here are <b>past accounts, timestamped and sealed</b>: a method, not a guarantee of future results.',
-    maj: "Report generated on {date} · fixed 1-unit stake",
+    maj: "report of {date}",
     bandeau: { wrL: "win rate", pubL: "settled picks", ligL: "leagues", scelle: "SHA-256 sealed" },
-    hero: { wrL: 'win rate on <b>3,704 settled picks</b>', roiL: "ROI, fixed 1-unit stake", pubL: 'picks settled since <b>22 July 2026</b>', ligL: 'leagues covered' },
+    hero: { wrL: 'Win rate', roiL: "ROI, fixed 1-unit stake", pubL: 'Settled picks', ligL: 'Leagues covered' },
     sousTexte: { reglesL: "2,867 won · 837 lost", ligues: "official results, postponed or cancelled matches excluded", fin: "" },
     h2Depuis: "Since 22 July 2026",
     pDepuis: 'Breakdown of the {n} settled picks, published before kick-off and settled by the official scores. Postponed or cancelled matches are counted as void and are not part of this total.',
     repWinL: "Won", repLossL: "Lost", repVoidL: "Void (postponed / cancelled)",
     h2AntiTriche: "Why these picks can't be doctored",
-    pAntiTriche: "Since 3 October 2026, every day of published picks has been sealed. Here is how it works.",
+    pAntiTriche: "Since 3 October 2026, every day of published picks has been sealed.",
     at: [
       { t: "Published before kick-off", p: 'Every pick is published <b>before</b> kick-off, with its <b>publication timestamp</b>. A pick that appeared after the match can\'t enter the record.' },
       { t: "Chained SHA-256 hash", p: 'Every day of published picks is sealed by a <b>SHA-256 hash chained to the previous day\'s</b>: altering or removing a pick breaks <b>every following link</b>. Anyone can verify this.' },
@@ -256,6 +263,41 @@
     html("tbMarches", rows.join("") || '<tr><td class="empty" colspan="6">' + esc(T.vide) + "</td></tr>");
   });
 
+  // Derniers paris regles : meme fichier et memes libelles que la bande de l'accueil. Ordre des coups d'envoi, gagnes
+  // et perdus ensemble ; rien n'est retire. Fichier absent : la section reste cachee.
+  var L10 = fr ? { f: ["Tous", "Gagnés", "Perdus"], c: "Les {n} derniers : {g} gagnés, {p} perdus", r: { win: "Gagné", loss: "Perdu" }, plus: "Voir les paris précédents", cote: "Cote", h: "Derniers paris réglés" }
+    : { f: ["All", "Won", "Lost"], c: "Last {n}: {g} won, {p} lost", r: { win: "Won", loss: "Lost" }, plus: "Show earlier picks", cote: "Odds", h: "Latest settled picks" };
+  document.addEventListener("DOMContentLoaded", function () {
+    lire("/preuves/bandeau.json").then(function (d) {
+      var B = window.IasharkMarketLabels, tous = ((d && d.simples && d.simples.items) || []).filter(function (x) { return x.r === "win" || x.r === "loss"; });
+      if (!B || !tous.length) return;
+      var filtre = 0, max = 12, zone = document.getElementById("filtres"), plus = document.getElementById("voirPlus");
+      var g = tous.filter(function (x) { return x.r === "win"; }).length;
+      var logo = function (id) { return Number(id) > 0 ? '<img src="https://media.api-sports.io/football/teams/' + Number(id) + '.png" alt="" width="20" height="20" loading="lazy" decoding="async">' : "<i></i>"; };
+      var jour = function (k) { var j = new Date(k).toLocaleDateString(fr ? "fr-FR" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }); return j.charAt(0).toUpperCase() + j.slice(1); };
+      var libelle = function (B, x) {
+        var eq = { home: x.h, away: x.a }, a = null;
+        try { a = x.m && B.marketIdLabel(x.m, eq); if (!a || a === x.m) a = x.p && B.marketLabel(x.p, eq); } catch (e) {}
+        return a || x.p || x.m || "";
+      };
+      function dessiner() {
+        var l = tous.filter(function (x) { return !filtre || x.r === (filtre === 1 ? "win" : "loss"); }), vu = "", h = "";
+        l.slice(0, max).forEach(function (x) {
+          var j = jour(x.k), sc = String(x.s || "").split("-");
+          if (j !== vu) { h += (vu ? "</ul>" : "") + '<h3 class="pj">' + esc(j) + '</h3><ul class="pl">'; vu = j; }
+          h += '<li class="pr"><div class="pe">' + logo(x.hi) + "<span>" + esc(x.h) + '</span></div><span class="ps">' + esc(sc.length === 2 ? sc[0] : "") + '</span><div class="pe">' + logo(x.ai) + "<span>" + esc(x.a) + '</span></div><span class="ps">' + esc(sc.length === 2 ? sc[1] : "") + '</span><div class="pp"><b>' + esc(libelle(B, x)) + "</b> <span>" + L10.cote + " " + esc(Number(x.c).toLocaleString(fr ? "fr-FR" : "en-GB", { minimumFractionDigits: 2 })) + '</span></div><span class="px ' + x.r + '">' + L10.r[x.r] + "</span></li>";
+        });
+        html("derniers", h + "</ul>"); plus.hidden = l.length <= max;
+        for (var i = 0; i < 3; i++) zone.children[i].setAttribute("aria-pressed", String(i === filtre));
+      }
+      zone.innerHTML = L10.f.map(function (x) { return '<button type="button">' + x + "</button>"; }).join("");
+      [].forEach.call(zone.children, function (b, i) { b.onclick = function () { filtre = i; max = 12; dessiner(); }; });
+      plus.textContent = L10.plus; plus.onclick = function () { max += 40; dessiner(); };
+      txt("h2Derniers", L10.h); txt("derniersCompte", L10.c.replace("{n}", tous.length).replace("{g}", g).replace("{p}", tous.length - g));
+      dessiner(); document.getElementById("secDerniers").hidden = false;
+    });
+  });
+
   // Chaine SHA-256 des paris publies (preuves/empreintes-paris.json, ecrite par
   // le pipeline chaque jour) : les 14 derniers jours, un maillon par jour.
   function tronquer(s, n) { s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n) + "…" : s; }
@@ -313,6 +355,7 @@
 })();
 </script>
 <script src="/site-header.js" defer></script>
+<script src="/lib/market-labels.js" defer></script><script src="/lib/bandeau-preuves.js" defer></script><script>document.addEventListener("DOMContentLoaded",function(){if(window.IasharkBandeauPreuves)IasharkBandeauPreuves.monter(document.getElementById("bandeauPreuves"));});</script>
 <script src="/bottom-navigation.js"></script>
 </body>
 </html>

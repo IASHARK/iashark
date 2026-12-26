@@ -34,5 +34,5 @@ test('la page match ouvre le formulaire sur le bouton du cadenas du match offert
   const f = mp.slice(debut, mp.indexOf('\n}', debut));
   assert.match(f, /besoin\('IasharkInscriptionRapide','\/lib\/inscription-rapide\.js'\)/);
   assert.match(f, /if\(IR\.ouvrir\(boutonCompte\)\)ev\.preventDefault\(\)/);
-  assert.match(f, /lien\('inscription\.html\?next='\+retour\)/);
+  assert.match(mp, /lien\('inscription\.html\?next='\+r\)/);
 });

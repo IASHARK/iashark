@@ -809,7 +809,7 @@ a{color:inherit}
 
 /* ===== Haut de page, proposition B (30/11/2026, choix de Clement) =====
    Noms en grand (Anton), equipe exterieure en cyan, anneau de chance (composant 21st.dev Radial Progress),
-   bouton du visiteur, ligne Pro, duel en chiffres. Une seule chance en % dans le haut de page. */
+   bouton du visiteur, ligne Pro. Une seule chance en % dans le haut de page. */
 .card.hero-b{position:relative;overflow:hidden;display:grid;gap:14px;padding:16px 16px 18px;background:radial-gradient(80% 90% at 85% 0%,rgba(32,213,239,.20),transparent 62%),linear-gradient(115deg,transparent 58%,rgba(32,213,239,.05) 58%,rgba(32,213,239,.05) 60%,transparent 60%),var(--card)}
 .hero-b .hero-top{justify-content:flex-start;gap:6px 12px}
 .hero-b .hero-teams{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:0}
@@ -851,22 +851,6 @@ a{color:inherit}
 .pro-b i{font-style:normal}
 .hero-b .ir{margin:0}
 @media (hover:hover) and (pointer:fine){.btn-b:hover{filter:brightness(1.06)}.pro-b:hover{border-color:var(--cyan)}}
-.duel-b{display:grid;gap:22px;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
-.duel-b h2,.duel-forme h3{margin:0 0 10px;font:600 13px var(--body);color:var(--muted)}
-.duel-eq{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px;font:600 12px var(--body);color:var(--muted)}
-.duel-eq span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.duel-eq span:last-child{color:var(--cyan);text-align:right}
-.dr{margin-bottom:14px}.dr:last-child{margin-bottom:0}
-.dr .top{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;margin-bottom:5px;font-size:14px}
-.dr .top span{text-align:center;color:var(--soft)}
-.dr .top b{font:800 16px var(--body);font-variant-numeric:tabular-nums}
-.dr .tr{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:8px}
-.dr .tr i{display:block;position:relative;overflow:hidden;border-radius:4px;background:#1a2a3b}
-.dr .tr u{position:absolute;top:0;bottom:0;border-radius:4px;background:#7f93a8;text-decoration:none}
-.dr .tr i:first-child u{right:0}
-.dr .tr i:last-child u{left:0;background:var(--cyan)}
-.duel-forme .df{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
-.duel-forme .df span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Une seule chance en haut de page : le badge de fiabilite de l'Avis (compte connecte) s'efface, la ligne de fiabilite reste dans l'Avis. */
 .signal-card.avis .sig-head .sig-rel{display:none}
 @media (min-width:900px){
@@ -879,30 +863,68 @@ a{color:inherit}
   .hero-b .hero-vs{margin-left:72px}
   .hero-b .hero-name{font-size:clamp(44px,5.4vw,60px)}
   .rp{width:160px;height:160px}.rp-n{font-size:44px}
-  .duel-b--2{grid-template-columns:1fr 1fr;gap:40px}
 }
 @media (prefers-reduced-motion:reduce){.rp-arc{transition:none}}
 
-/* ONGLETS ET CARTES D'ACCES (26/12/2026) */
+/* ONGLETS (26/12/2026) */
 .mt-nav .mnav-chips{gap:6px;justify-content:flex-start}
 .mt-nav .mnav-chip{flex:1 1 0;justify-content:center;height:46px;border-radius:14px;font-size:15px;cursor:pointer}
 .mt-nav .mt-suite{display:contents;list-style:none}
 .mt-pan{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .mt-pan[hidden]{display:none}
-.mt-carte{padding:22px 18px;border-radius:22px;background:#0d1926;color:#f4f7fb}
-.mt-carte h2{margin:0;font-size:21px;font-weight:800;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
-.mt-carte p{margin:10px 0 0;color:#a3b1c2;font-size:15px;line-height:1.5}
-.mt-carte .op-sub{margin-top:12px}
-.mt-carte ul{display:grid;gap:11px;margin:16px 0 0;padding:0;list-style:none}
-.mt-carte li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.4}
-.mt-carte li .lucide{flex:none;width:19px;height:19px;margin-top:1px;color:#20d5ef;stroke-width:2.6}
-.mt-carte .btn-b{margin-top:16px}
-.mt-login{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:4px;color:#f4f7fb;font-size:14.5px;text-decoration:underline;text-underline-offset:4px}
-.mt-libre a{color:#20d5ef;font-weight:700}
-@media(min-width:720px){.mt-nav .mnav-chip{flex:0 1 200px}.mt-nav .mnav-chips{justify-content:center;flex-wrap:nowrap}.mt-carte{padding:28px}.mt-carte .btn-b,.mt-login{max-width:380px}}
-@media(min-width:900px){
-  .mt-carte:has(ul){display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:40px;align-items:center}
-  .mt-carte:has(ul) h2{grid-column:1/-1}
-  .mt-carte:has(ul) ul{grid-row:2/span 3}
-  .mt-carte:has(ul) :is(p,.btn-b,.mt-login){grid-column:2;text-align:center}
+@media(min-width:720px){.mt-nav .mnav-chip{flex:0 1 200px}.mt-nav .mnav-chips{justify-content:center;flex-wrap:nowrap}}
+
+/* AFFICHE FACE A FACE SUR LE STADE (26/12/2026, modele choisi par Clement) : une equipe de chaque cote, l'heure au centre. */
+html body .card.hero-b{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:10px;padding:22px 12px 16px;background:linear-gradient(180deg,rgba(6,11,18,.30),rgba(6,11,18,.62) 62%,rgba(6,11,18,.86)),url(/assets/hero/stade-nuit.webp) 50% 38%/cover no-repeat,#0d1926}
+html body .hero-b .hero-teams{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,.8fr) minmax(0,1fr);align-items:start;gap:4px}
+html body .hero-b .hero-team{flex-direction:column;align-items:center;gap:12px;text-align:center}
+html body .hero-b .hero-team--away{grid-column:3}
+html body .hero-b .hero-team img{width:76px;height:76px}
+html body .card.hero-b .hero-team .hero-name{font-size:clamp(18px,4.6vw,32px);line-height:1.12;color:#fff}
+html body .hero-b .hero-vs{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+html body .hero-b .hero-top{grid-column:1;grid-row:1;justify-self:center;z-index:1;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:8px;max-width:32%;font-size:13.5px;text-align:center;color:#dbe4ee}
+html body .hero-b .hero-league{flex-direction:column;gap:6px;line-height:1.2;color:#fff}
+html body .hero-b .hero-league img{width:30px;height:30px}
+html body .hero-b .hero-time{display:grid;justify-items:center;gap:2px}
+html body .hero-b .hero-time b{font-size:clamp(28px,7.4vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.03em;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body .hero-b .hero-time small{font-size:12.5px;color:#c3cfdb}
+html body .hero-b .hero-meta{grid-column:1;grid-row:auto;grid-template-columns:minmax(0,1fr) minmax(108px,.8fr) minmax(0,1fr);gap:4px;margin:0}
+html body .hero-b .hero-meta>div{align-items:center;text-align:center}
+html body .hero-b .hero-meta>div:last-child{grid-column:3}
+html body .hero-b .hero-meta small{color:#dbe4ee}
+html body .hero-b .hero-venue{grid-column:1;grid-row:auto;justify-content:center;border:0;padding:0;color:#dbe4ee}
+html body .hero-b .pick-b{grid-column:1;grid-row:auto}
+@media(min-width:720px){
+  html body .card.hero-b{gap:14px;padding:32px 28px 22px}
+  html body .hero-b .hero-team img{width:116px;height:116px}
+  html body .hero-b .hero-top{font-size:16px;gap:12px}
+  html body .hero-b .hero-league img{width:38px;height:38px}
+  html body .hero-b .hero-time b{font-size:54px}
 }
+/* Onglets soulignes */
+html body .mt-nav .mnav-chips{gap:0;border-bottom:1px solid var(--line2)}
+html body .mt-nav .mnav-chip{flex:1 1 0;max-width:none;height:50px;margin-bottom:-1px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#dbe4ee;font-size:16px}
+html body .mt-nav .mnav-chip.is-active{border-bottom-color:var(--cyan);background:none;color:var(--cyan)}
+/* Le bloc pose sur l'analyse floutee */
+.mt-porte{position:relative;display:grid;justify-items:center;overflow:hidden;padding:104px 12px 14px;border-radius:22px;background:#0d1926;color:#f4f7fb}
+.mt-flou{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 14px;filter:blur(5px);opacity:.85}
+.mt-flou i{flex:none;width:42%}
+.mt-rond{aspect-ratio:1;border-radius:50%;background:conic-gradient(#20d5ef 44%,#4a5b70 0 71%,#a3b1c2 0);-webkit-mask:radial-gradient(closest-side,transparent 60%,#000 61%);mask:radial-gradient(closest-side,transparent 60%,#000 61%)}
+.mt-barres{aspect-ratio:2;background:
+  linear-gradient(#20d5ef 0 0) 0 100%/7.5% 50%,linear-gradient(#a3b1c2 0 0) 8.7% 100%/7.5% 33%,
+  linear-gradient(#20d5ef 0 0) 23% 100%/7.5% 69%,linear-gradient(#a3b1c2 0 0) 31.7% 100%/7.5% 45%,
+  linear-gradient(#20d5ef 0 0) 46% 100%/7.5% 43%,linear-gradient(#a3b1c2 0 0) 54.7% 100%/7.5% 28%,
+  linear-gradient(#20d5ef 0 0) 69% 100%/7.5% 86%,linear-gradient(#a3b1c2 0 0) 77.7% 100%/7.5% 56%,
+  linear-gradient(#20d5ef 0 0) 91.3% 100%/7.5% 100%,linear-gradient(#a3b1c2 0 0) 100% 100%/7.5% 65%;background-repeat:no-repeat}
+.mt-bloc{position:relative;display:grid;justify-items:center;width:min(100%,430px);padding:24px 20px 20px;border:1.5px solid var(--cyan);border-radius:20px;background:#0a1420}
+.mt-badge{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.mt-badge svg{width:30px;height:30px;color:var(--cyan)}
+.mt-badge span{padding:5px 14px;border-radius:999px;background:var(--cyan);color:#060b12;font-size:14px;font-weight:800}
+.mt-bloc h2{margin:0;font-size:23px;font-weight:800;line-height:1.2;letter-spacing:-.02em;text-align:center;text-wrap:balance}
+.mt-sous{margin:8px 0 0;font-size:15px;color:#a3b1c2;text-align:center}
+.mt-bloc ul{display:grid;gap:11px;margin:18px 0 20px;padding:0;list-style:none}
+.mt-bloc li{display:flex;align-items:flex-start;gap:10px;font-size:15.5px;line-height:1.35}
+.mt-bloc li svg{flex:none;width:19px;height:19px;margin-top:1px;color:var(--cyan);stroke-width:2.6}
+.mt-bloc .btn-b{width:100%}
+.mt-lien{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:#f4f7fb;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+@media(min-width:720px){.mt-porte{padding:56px 24px}.mt-flou{align-items:center;padding:0 34px;filter:blur(7px)}.mt-flou i{width:36%}.mt-bloc{width:480px;padding:30px 34px 24px}.mt-bloc h2{font-size:26px}}

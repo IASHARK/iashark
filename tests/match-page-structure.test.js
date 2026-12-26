@@ -72,7 +72,7 @@ test("la page match assemble les sections dans l'ordre demande",()=>{
   // Page match V4 (04/10/2026) : l'Avis IASHARK puis, dans cet ordre, la
   // simulation (10 000 matchs), le film, le premier but, les jumeaux, les deux
   // equipes, les joueurs, l'arbitre ; panneau Marches a gauche / en tiroir.
-  const rendu=blocDe("function render(raw,o)","function enTeteOffre");
+  const rendu=blocDe("function render(raw,o)","function sortieGratuite");
   dansLOrdre(rendu,["['avis',signalCard(vm)","MS.clesAvis(vm,raw,dit)","MS.sections(c)","MS.panneau(c)"],"abonne");
   const ms=read("lib/match-sections.js");
   dansLOrdre(ms.slice(ms.indexOf("function sections(c)")),['["sim", simulation(c)','["film", film(c)','["premier", premier(c)','["jumeaux", jumeaux(c)','["equipes", equipes(c)','["joueurs", joueurs(c)','["arbitre", arbitre(c)'],"sections");
@@ -83,12 +83,15 @@ test("la page match assemble les sections dans l'ordre demande",()=>{
   // Sommaire : une puce par theme (blocs d'un meme theme sous la puce de leur premiere section).
   const groupes=JSON.parse(js.match(/const GROUPES_NAV=(\{[^}]*\});/)[1].replace(/'/g,'"').replace(/(\w+):/g,'"$1":'));
   assert.deepEqual(groupes,{modele:'sim',scenario:'film',forme:'equipes',classement:'equipes',comparatif:'equipes',compos:'equipes',buteurs:'joueurs'});
-  dansLOrdre(rendu,["MS.sections(c)","par.modele=[modeleCarte(vm,dit)","par.buteurs=[marchesJoueursCarte(vm,dit)","par.questions=[faqCarte(vm)","ORDRE_PAGE.forEach","paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick,duel:duelB(vm,false)})"],"blocs remis apres les sections (registre rempli)");
+  dansLOrdre(rendu,["MS.sections(c)","par.modele=[modeleCarte(vm,dit)","par.buteurs=[marchesJoueursCarte(vm,dit)","par.questions=[faqCarte(vm)","ORDRE_PAGE.forEach","paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick})"],"blocs remis apres les sections (registre rempli)");
   // Match bloque : le composant de paiement juste sous l'en-tete, l'apercu flou dessous.
   // Apercu HONNETE (controle UX du 04/10, tour 2) : seulement ce que le visiteur aura (pro_sections).
-  dansLOrdre(blocDe("function renderProWall(raw,ctx)","function renderAuthWall"),["['offre',","MS.apercuFlou({contenus,pari:","['apercu',ap","paint(vm,secs,{sansStats:true"],"mur Pro");
+  // 26/12/2026 : le meme bloc (sectionsPorte) sur le mur Pro, le match offert et les matchs payants.
+  assert.match(blocDe("function renderProWall(raw,ctx)","function renderAuthWall"),/sectionsPorte\(raw,rubriques\(vm\),false,blocsPublics\(vm\)\)/,"mur Pro");
   // 30/11/2026 (haut de page, proposition B) : le pari offert (servi par match-data) est dans l'en-tete (anneau, pari, cote), puis la demande de compte.
-  dansLOrdre(blocDe("function renderAuthWall(raw,appel)","function renderApercu"),["pickB({chance:donnees","['offre',carte","MS.apercuFlou({offert:true,contenus,pari","['apercu',ap","paint(vm,secs,{sansStats:true,pick,duel:duelB(vm,true)})"],"match offert sans compte");
+  dansLOrdre(blocDe("function renderAuthWall(raw,appel)","function renderApercu"),["pickB({chance:donnees","sectionsPorte(raw,k=>k==='pari_montre'?!!pick:la(k),true,blocsPublics(vm))"],"match offert sans compte");
+  assert.match(rendu,/sectionsPorte\(raw,k=>cles\.includes\(k\),false,pubs\)/,"match payant");
+  assert.doesNotMatch(js,/duelB|duel-b/,"« Le match en chiffres » retire le 26/12/2026");
   assert.match(js,/hero\(viewModel\(raw\),\{sansStats:true\}\)/,"apercu de chargement sans stats non plus");
   // 04/10/2026, soir : la barre du pari (signalSticky) revient, dans le sommaire collant, vue complete seulement.
   for(const parti of ["rappelCta","analyseVisiteur","ctaBar","bindCtaBar"])assert.doesNotMatch(js,new RegExp("function\\s+"+parti+"\\s*\\("),parti+" reintroduit");
@@ -109,15 +112,16 @@ test("les blocs retires a la demande de l'utilisateur ne reviennent pas",()=>{
 test("vue visiteur : un seul bouton Debloquer par vue, avec son identifiant de suivi",()=>{
   assert.match(js,/const suivi=kind=>` data-track="\$\{kind\}" data-track-kind="\$\{kind\}"`;/);
   // Bouton « compte gratuit » : match offert sans compte, et carte « compte » des autres matchs (26/12/2026).
-  assert.equal((js.match(/suivi\('match_avis_unlock'\)/g)||[]).length,2);
-  const carte=blocDe("function cartePari(raw)","function carteCompte");
+  assert.equal((js.match(/suivi\('match_avis_unlock'\)/g)||[]).length,1);
+  const carte=blocDe("function blocAcces(","function sectionsPorte");
+  // La regle (26/12/2026) : match offert = compte gratuit ; tous les autres = page Tarifs.
+  assert.match(carte,/offert\s*\?`<a class="btn-b" href="\$\{esc\(lien\('inscription\.html/);
+  assert.match(carte,/:`<a class="btn-b" href="\$\{esc\(lien\('pro\.html\?formule=pronos&next='\+r\)\)\}"/);
   assert.equal((carte.match(/suivi\('match_gate_unlock'\)/g)||[]).length,1);
   // Match bloque : LE composant de paiement porte le suivi et le seul bouton ; le panneau
   // Marches flou de l'ordinateur n'a plus de bouton (controle UX du 04/10 : un deuxieme
   // « Passe Pro ↑ » montait vers un bloc place a droite).
   const mur=blocDe("function renderProWall(raw,ctx)","function renderAuthWall");
-  assert.match(mur,/cartePari\(raw\)/);
-  assert.match(mur,/MS\.panneauFlou\(pub\.nb_marches,''\)/);
   assert.doesNotMatch(mur,/data-mk-scroll|boutonShimmer/);
   for(const k of ["match_recall_unlock","match_analysis_unlock","match_faq_unlock","match_bar_unlock"]){
     assert.ok(!js.includes(k),k+" : emplacement retire le 19/09/2026");
@@ -197,7 +201,7 @@ test("l'avis IASHARK montre pari, cote, deux barres, ecart, fiabilite, raisons e
 // analyse, rappel, barre mobile) et la vue visiteur ne lisent aucune sortie du
 // modele ; l'en-tete commun (hero) ne montre aucune probabilite.
 test("vue visiteur : blocs fermes sans aucune donnee du modele, copie publique avant tout calcul",()=>{
-  const gate=js.slice(js.indexOf("function enTeteOffre(raw)"),js.indexOf("function renderApercu"));
+  const gate=js.slice(js.indexOf("function sortieGratuite(raw,list)"),js.indexOf("function renderApercu"))+blocDe("function fondFlou()","function render(raw,o)");
   assert.ok(gate.length>1500,"vue visiteur introuvable");
   for(const fn of ["function renderProWall","function renderAuthWall"])assert.ok(gate.includes(fn),fn+" hors de la tranche controlee");
   for(const interdit of ["recommendation","probabilities","marketTable","recommendedOdds","recommendedEdge","recommendedImplied","scoringProbability","signalReasons","expectedGoals","goalTiming","simulationCount","pari_rec","cote_rec","model_probability","market_id","riskCode","odds(","pct(","pts(","confMeter","signalCard(","MS.sections(","MS.panneau(","sim_15min","marches_panneau","v3_buteurs"]){
@@ -205,8 +209,8 @@ test("vue visiteur : blocs fermes sans aucune donnee du modele, copie publique a
   }
   assert.doesNotMatch(gate,/\.conf\b/);
   assert.equal((gate.match(/const vm=viewModel\(publicCopy\(raw\)\);/g)||[]).length,2,"copie publique avant tout calcul, dans les deux murs");
-  assert.match(gate,/etatAnalyse\(raw\)/);
-  assert.match(gate,/bandeDe\(raw\)/);
+  // Aucun pari retenu : le bloc le dit au lieu de le vendre.
+  assert.match(gate,/etatAnalyse\(publicCopy\(raw\)\)==='none'/);
   assert.match(js,/const bandeDe=m=>m&&Object\.prototype\.hasOwnProperty\.call\(BANDES,m\.prob_band\)\?m\.prob_band:null;/);
   // Copie locale de la liste premium : au moins lib/premium-fields.js, plus les
   // champs du 04/10 (panneau, simulation, jumeaux) meme avant leur ajout la-bas.
@@ -423,8 +427,8 @@ test("mur Pro : un seul panneau, apercu factice sans aucune donnee, bouton ambre
   // reserve a la Selection en or) ; prix lus dans config/markets.json.
   const mur=blocDe("function renderProWall(raw,ctx)","function renderAuthWall");
   // 26/12/2026 : une carte courte vers la page Tarifs, retour sur ce match.
-  assert.match(mur,/cartePari\(raw\)/);
-  assert.match(blocDe("function cartePari(raw)","function carteCompte"),/pro\.html\?formule=pronos&next='\+encodeURIComponent\(cheminMatch\(raw\)\)/);
+  assert.match(mur,/sectionsPorte\(/);
+
   assert.doesNotMatch(js,/\d+[,.]\d\d\s?€|€\s?\d|£|MX\$|\bR\s?\d/,"aucun prix ecrit en dur");
   const auth=blocDe("function renderAuthWall(raw)","function renderApercu");
   assert.doesNotMatch(auth,/IasharkOffrePro|proOffer|IASHARK_MARKET|price/,"le mur du match offert ne lit aucun prix lui-meme (la ligne Pro vient de ligneProB, source des prix)");

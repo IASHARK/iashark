@@ -149,17 +149,7 @@ function duoBars(o){
 // ---- Niveau public prob_band (lib/public-data-split.js#probBand) ----
 // 3 niveaux, 3 barres, JAMAIS un chiffre. Libelles partages avec l'accueil.
 const BANDES={high:['home_list.band_high','Probabilité élevée',3],good:['home_list.band_good','Bonne probabilité',2],moderate:['home_list.band_moderate','Probabilité modérée',1]};
-const BANDES_COURTES={high:'Proba. élevée',good:'Bonne proba.',moderate:'Proba. modérée'};
 const bandeDe=m=>m&&Object.prototype.hasOwnProperty.call(BANDES,m.prob_band)?m.prob_band:null;
-function bandBadge(b,court){
-  if(!BANDES[b])return '';
-  const [k,fb,niveau]=BANDES[b];
-  const label=court?t(k+'_short',BANDES_COURTES[b]):t(k,fb);
-  // Jauge lisible (26/10/2026, comme l'accueil) : les quatre barres en sourdine, le niveau allume
-  // par-dessus. Seule, l'icone « signal-low » se lisait comme deux points (« ., »).
-  const niv=lucide(['signal-low','signal-medium','signal-high'][niveau-1]||'signal-low','band-ico band-niv');
-  return `<span class="band is-${b}"><span class="band-sig">${lucide('signal-high','band-ico band-piste')}${niv}</span><b>${esc(label)}</b></span>`;
-}
 // Etat PUBLIC de l'analyse : 'ready' (has_signal / no_signal:false), 'none'
 // (no_signal:true), 'unknown'.
 function etatAnalyse(raw){
@@ -175,7 +165,7 @@ function etatAnalyse(raw){
 // prob_band, has_signal, no_signal
 // et nb_marches restent : ils sont publics.
 // 06/12/2026 : copie de lib/premium-fields.js, SEUL LE PARI recommande est reserve (chiffres et analyses du modele ouverts).
-const CHAMPS_PREMIUM=["pari_rec","cote_rec","model_probability","markets_compared","market_id","marche","kelly","edge","verdict_shark","dropping_odds","player_markets","verdict_shark_i18n","conf","paris_safe","paris_risque","vbet","val","hot","risque","mise","pick_downgrade","odds_available","is_canonical_pick","conseil_public","conseil_public_i18n","v3_pari","v3_marches","v3_suivi","chance_iashark","chance_iashark_source","cote_bookmaker","cote_source","cote_releve_a","sans_marge_anj","pronostic","marches_flux","option_cote","chance_correction","marches_panneau"];
+const CHAMPS_PREMIUM=["pari_rec","cote_rec","model_probability","markets_compared","market_id","marche","kelly","edge","verdict_shark","dropping_odds","player_markets","verdict_shark_i18n","conf","paris_safe","paris_risque","vbet","val","hot","risque","mise","pick_downgrade","odds_available","is_canonical_pick","conseil_public","conseil_public_i18n","v3_pari","v3_marches","v3_suivi","chance_iashark","chance_iashark_source","cote_bookmaker","cote_source","cote_releve_a","sans_marge_anj","pronostic","marches_flux","option_cote","chance_correction","marches_panneau","facteur_x","facteur_x_i18n","verdict_shark_i18n","analyse_card","analyse_card_i18n","decision_factors"];
 function publicCopy(raw){
   const copie={};
   Object.keys(raw||{}).forEach(k=>{if(CHAMPS_PREMIUM.indexOf(k)===-1)copie[k]=raw[k];});
@@ -253,6 +243,11 @@ function meteo(desc){
 // EN-TETE. Le h1 unique de la page : les deux equipes. Competition, heure
 // locale avec fuseau, stade, meteo, rang et forme. AUCUNE probabilite du
 // modele : l'en-tete est aussi celui des murs d'acces (match payant sans Pro).
+// « 13:30 UTC+1 » : l'heure en grand, le fuseau en petit dessous.
+function heureHero(h){
+  const m=String(h||'—').match(/^(\d{1,2}[:.h]\d{2}(?:\s?[AaPp]\.?\s?[Mm]\.?)?)\s*(.*)$/);
+  return m?`<b>${esc(m[1])}</b>${m[2]?` <small>${esc(m[2])}</small>`:''}`:`<b>${esc(h||'—')}</b>`;
+}
 function hero(vm,o){
   o=o||{};
   const i=vm.identity,s=i.standings||{},dh=dateHeure(vm),ln=nomLigue(i,vm),f=vm.form||{};
@@ -269,7 +264,7 @@ function hero(vm,o){
   return `<header class="card hero hero-b">
     <div class="hero-top">
       <span class="hero-league">${img(i.league.logo,'',18,18,{eager:true})}<span>${esc(ln)}</span></span>
-      <span class="hero-time">${esc(dh.date||t('match_page.date_tbc','Date à confirmer'))} · <b>${esc(dh.time||'—')}</b></span>
+      <span class="hero-time"><span>${esc(dh.date||t('match_page.date_tbc','Date à confirmer'))}</span> ${heureHero(dh.time)}</span>
     </div>
     ${titreOuvrant}
       <span class="hero-team hero-team--home">${img(i.home.logo,'',60,60,{eager:true,priority:true})}<span class="hero-name">${esc(i.home.name)}</span></span>
@@ -634,7 +629,7 @@ function pickB(o){
   let anneau='';
   if(p!==null)anneau=`<div class="rp" data-v="${p}" style="--v:${(p/100).toFixed(2)}" role="img" aria-label="${esc(tf('match_hero.chance_aria','Chance estimée du pari : {p} %',{p}))}">${anneauChance(p)}<div class="rp-c"><div class="rp-n"><b>${p}</b><i>%</i></div><div class="rp-l">${esc(t('match_hero.chance','de chance'))}</div></div></div>`;
   else if(verrou)anneau=`<div class="rp is-locked" aria-hidden="true">${anneauChance(0)}<div class="rp-c">${cad}</div></div>`;
-  const texte=o.pari?`<p class="pick-big">${esc(o.pari)}</p>`:verrou?`<p class="pick-verrou"><span>${esc(verrou)}</span></p>${o.ancre?`<a class="pick-lien" href="${esc(o.ancre)}">${esc(t('tarifs.see','Voir les tarifs'))}</a>`:''}`:'';
+  const texte=o.pari?`<p class="pick-big">${esc(o.pari)}</p>`:verrou?`<p class="pick-verrou"><span>${esc(verrou)}</span></p>`:'';
   const cote=n(o.cote)!==null?`<span class="pick-cote">${esc(tf('match_hero.odds','cote {odds}',{odds:odds(o.cote)}))}</span>`:'';
   if(!anneau&&!texte)return '';
   return `<div class="pick-b"><section class="pick${anneau?'':' pick--sans-anneau'}" aria-label="${esc(t('match_hero.pick_aria','Notre pari'))}">${anneau}<div class="pick-txt"><p class="pick-k">${esc(t('match_hero.pick_label','Notre pari du match'))}</p>${texte}${cote}</div></section>${o.cta||''}${o.pro||''}</div>`;
@@ -659,30 +654,6 @@ function ligneProB(next,nb,attrs){
   const txt=estFr()&&k!==null&&k>0?tf('match_hero.pro_markets','Pro : les {n} marchés du match',{n:k}):t('match_hero.pro_all','Pro : tous les matchs du jour');
   const href=lien('pro.html?formule=pronos&next='+encodeURIComponent(next));
   return `<a class="pro-b" href="${esc(href)}"${attrs||''}><span>${esc(txt).replace(/^Pro/,'<b>Pro</b>')}</span>${prix?`<span class="pro-b-prix">${esc(tf('match_hero.pro_from','dès {amount}',{amount:prix}))} <i aria-hidden="true">→</i></span>`:'<i aria-hidden="true">→</i>'}</a>`;
-}
-// Duel en chiffres : buts attendus (par match, saison), tirs cadres et buts encaisses (par match) des DEUX equipes,
-// lus dans les stats publiques du match. Une ligne n'apparait que si les deux valeurs existent ; moins de deux
-// lignes : rien. avecForme : les 5 derniers resultats de chaque equipe (murs, ou l'en-tete n'a pas de forme).
-function duelB(vm,avecForme){
-  const dom=vm.identity.home.name,ext=vm.identity.away.name;
-  const f=(vm.editorial&&vm.editorial.exclusiveFacts)||{};
-  const rows=vm.comparison&&Array.isArray(vm.comparison.rows)?vm.comparison.rows:[];
-  const ligne=l=>rows.find(r=>r.label===l);
-  const lignes=[];
-  const ajout=(cle,fb,h,a)=>{if(n(h)!==null&&n(a)!==null&&(Number(h)>0||Number(a)>0))lignes.push({lab:t(cle,fb),h:Number(h),a:Number(a)});};
-  if(f.xg)ajout('match_hero.duel_xg','Buts attendus',f.xg.home,f.xg.away);
-  const tc=ligne('Tirs cadrés');if(tc)ajout('match_hero.duel_shots_on','Tirs cadrés',tc.home,tc.away);
-  const bc=ligne('Buts concédés');if(bc)ajout('match_hero.duel_conceded','Buts encaissés',bc.home,bc.away);
-  if(lignes.length<2)return '';
-  const nb=v=>Number(v).toLocaleString(localeTag(),{minimumFractionDigits:1,maximumFractionDigits:2});
-  const barres=lignes.map(x=>{
-    const m=Math.max(x.h,x.a)||1;
-    return `<div class="dr"><div class="top"><b>${esc(nb(x.h))}</b><span>${esc(x.lab)}</span><b>${esc(nb(x.a))}</b></div><div class="tr" aria-hidden="true"><i><u style="width:${Math.round(x.h/m*100)}%"></u></i><i><u style="width:${Math.round(x.a/m*100)}%"></u></i></div></div>`;
-  }).join('');
-  const fm=vm.form||{};
-  const forme=avecForme&&fm.home&&fm.home.length&&fm.away&&fm.away.length
-    ?`<div class="duel-forme"><h3>${esc(t('match_hero.form_title','La forme'))}</h3><div class="df"><span>${esc(dom)}</span>${formStrip(fm.home)}</div><div class="df"><span>${esc(ext)}</span>${formStrip(fm.away)}</div></div>`:'';
-  return `<div class="duel-b${forme?' duel-b--2':''}"><section aria-labelledby="duelBT"><h2 id="duelBT">${esc(t('match_hero.duel_title','Le match en chiffres'))}</h2><div class="duel-eq" aria-hidden="true"><span>${esc(dom)}</span><span>${esc(ext)}</span></div>${barres}</section>${forme}</div>`;
 }
 // Anneau : il se remplit et le chiffre monte une fois au chargement (pas de mouvement si l'appareil le demande).
 function animerAnneaux(){
@@ -1324,7 +1295,7 @@ function navChips(items,apres,sticky){
   </nav>`;
 }
 // ONGLETS (26/12/2026, Clement : « mal organise ») : la page tient en trois onglets au lieu d'une longue page.
-const ONGLET_DE={forme:'equipes',classement:'equipes',equipes:'equipes',comparatif:'equipes',compos:'equipes',arbitre:'equipes',compte_equipes:'equipes',joueurs:'joueurs',buteurs:'joueurs',compte_joueurs:'joueurs'};
+const ONGLET_DE={forme:'equipes',classement:'equipes',equipes:'equipes',comparatif:'equipes',compos:'equipes',arbitre:'equipes',porte_equipes:'equipes',joueurs:'joueurs',buteurs:'joueurs',compte_joueurs:'joueurs'};
 const ONGLETS=[['analyse',()=>t('match_onglets.analyse','Analyse')],['equipes',()=>t('match_v4.nav_teams','Équipes')],['joueurs',()=>t('match_v4.nav_players','Buteurs')]];
 function ongletsHtml(cles,apres,sticky){
   return `<div class="mnav mt-nav" id="matchNav"><div class="mnav-chips" role="tablist" aria-label="${esc(t('match_page.nav_aria','Sommaire du match'))}">${ONGLETS.filter(o=>cles.includes(o[0])).map((o,i)=>`<button type="button" class="mnav-chip${i?'':' is-active'}" role="tab" id="mt-${o[0]}" aria-controls="mp-${o[0]}" aria-selected="${!i}" tabindex="${i?-1:0}" data-mt="${o[0]}">${esc(o[1]())}</button>`).join('')}${apres?`<ul class="mt-suite">${apres}</ul>`:''}</div>${sticky||''}</div>`;
@@ -1482,7 +1453,7 @@ function paint(vm,sections,opts){
   const puce=mk&&mk.fab?`<li class="mnav-mk"><button type="button" class="mnav-chip" data-mk-open>${esc(libMk)}${mk.flou?cardIcon('lock'):''}</button></li>`:'';
   const fab=mk&&mk.fab?`<button type="button" class="mk-fab" data-mk-open>${esc(libMk)}${mk.nb?` <b>· ${esc(Number(mk.nb).toLocaleString(localeTag()))}</b>`:''}${mk.flou?cardIcon('lock'):''}</button>`:'';
   document.body.classList.remove('has-cta-bar');
-  root.innerHTML=`<div class="page${mk?' has-mk':''}">${mk?`<aside class="mk-col${mk.flou?' is-locked':''}" id="mkCol" aria-labelledby="mkTitle">${mk.html}</aside>`:''}<div class="page-main">${hero(vm,opts)}${opts.duel||''}${enOnglets?ongletsHtml(cles,puce,opts.sticky):navChips(items,puce,opts.sticky)}<div class="secs">${corps}</div></div></div>${fab}`;
+  root.innerHTML=`<div class="page${mk?' has-mk':''}">${mk?`<aside class="mk-col${mk.flou?' is-locked':''}" id="mkCol" aria-labelledby="mkTitle">${mk.html}</aside>`:''}<div class="page-main">${hero(vm,opts)}${enOnglets?ongletsHtml(cles,puce,opts.sticky):navChips(items,puce,opts.sticky)}<div class="secs">${corps}</div></div></div>${fab}`;
   remplirBoutonsParieur(root,vm._raw);
   animerAnneaux();
   bindMotion();
@@ -1526,17 +1497,43 @@ const ORDRE_PAGE=['sim','modele','probas','film','scenario','premier','jumeaux',
 // Sommaire : une puce par theme (controle des captures du 04/10/2026, soir : 14 puces = trois lignes
 // sur ordinateur). Les blocs d'un meme theme partagent la puce de leur premiere section.
 const GROUPES_NAV={modele:'sim',scenario:'film',forme:'equipes',classement:'equipes',comparatif:'equipes',compos:'equipes',buteurs:'joueurs'};
-// Le pari, reserve aux abonnes : une carte courte, un bouton vers la page Tarifs (plus les deux formules au milieu du match).
-function cartePari(raw){
-  const pub=publicCopy(raw),s=sortieGratuite(raw,listeDuJour),et=enTeteOffre(pub);
-  return `<section class="mt-carte gate" id="offreMatch" aria-labelledby="mtPariT"><h2 id="mtPariT">${esc(t('match_onglets.pari_titre','Notre pari sur ce match'))}</h2>${et?`<div class="op-sub">${et}</div>`:''}<p>${esc(t('match_onglets.pari_texte','Le pari retenu, sa chance et pourquoi : avec un abonnement.'))}</p>`
-    +`<a class="btn-b" href="${esc(lien('pro.html?formule=pronos&next='+encodeURIComponent(cheminMatch(raw))))}"${suivi('match_gate_unlock')}>${esc(t('tarifs.see','Voir les tarifs'))}</a>${s?`<p class="mt-libre">${esc(t('match_onglets.offert','Offert aujourd’hui :'))} <a href="${esc(s.href)}">${esc(s.match)}</a></p>`:''}</section>`;
+// LE BLOC QUI OUVRE L'ANALYSE (26/12/2026, modele choisi par Clement) : une carte posee sur l'analyse floutee, ce qu'il y a
+// VRAIMENT dedans sur ce match, un seul bouton. Match offert du jour : il s'ouvre en creant un compte gratuit. Tous les
+// autres matchs : abonnement (page Tarifs). Le fond flou est un dessin fixe, jamais une donnee du match.
+function fondFlou(){
+  return `<div class="mt-flou" aria-hidden="true"><i class="mt-rond"></i><i class="mt-barres"></i></div>`;
 }
-// Le reste de l'analyse : ouvert avec un compte gratuit (retour sur ce match).
-function carteCompte(raw,titre,liste){
-  const r=encodeURIComponent(cheminMatch(raw));
-  return `<section class="mt-carte gate"><h2>${esc(titre)}</h2>${liste?`<ul>${liste.map(x=>`<li>${lucide('check','')}<span>${esc(x)}</span></li>`).join('')}</ul>`:''}<p>${esc(t('match_onglets.compte_texte','Gratuit avec un compte, sans carte bancaire.'))}</p>`
-    +`<a class="btn-b" href="${esc(lien('inscription.html?next='+r))}"${suivi('match_avis_unlock')}>${esc(t('tarifs.cta_free','Créer un compte gratuit'))}</a><a class="mt-login" href="${esc(lien('connexion.html?next='+r))}">${esc(t('match_v4.free_login','J’ai déjà un compte'))}</a></section>`;
+function blocAcces(raw,a,offert,ancre){
+  // Le modele n'a retenu aucun pari : on le dit, on ne le vend pas.
+  const sans=etatAnalyse(publicCopy(raw))==='none';
+  const L=[[!sans&&!a('pari_montre'),t('match_onglets.g_pari','Notre pari, sa chance et pourquoi')],
+    [a('sim')||a('modele'),t('match_onglets.g_modele','Les buts attendus et les scores les plus probables')],
+    [a('probas'),t('match_onglets.g_probas','Nos chances face aux cotes, pari par pari')],
+    [a('film'),t('match_onglets.g_film','Le film du match, quart d’heure par quart d’heure')],
+    [a('equipes')||a('comparatif'),t('match_onglets.g_equipes','Les deux équipes comparées')],
+    [a('joueurs')||a('buteurs'),t('match_onglets.g_joueurs','Les buteurs probables')]].filter(x=>x[0]);
+  const r=encodeURIComponent(cheminMatch(raw)),s=offert?null:sortieGratuite(raw,listeDuJour);
+  const pied=offert
+    ?`<a class="btn-b" href="${esc(lien('inscription.html?next='+r))}"${suivi('match_avis_unlock')}>${esc(t('tarifs.cta_free','Créer un compte gratuit'))}</a><a class="mt-lien" href="${esc(lien('connexion.html?next='+r))}">${esc(t('match_v4.free_login','J’ai déjà un compte'))}</a>`
+    :`<a class="btn-b" href="${esc(lien('pro.html?formule=pronos&next='+r))}"${suivi('match_gate_unlock')}>${esc(t('match_onglets.cta_pro','Découvrir IASHARK Pro'))}</a>${s?`<a class="mt-lien" href="${esc(s.href)}">${esc(t('match_page.recovery_free_cta','Voir le match gratuit du jour'))}</a>`:''}`;
+  return `<section class="mt-porte gate"${ancre?' id="offreMatch"':''}>${fondFlou()}<div class="mt-bloc"><p class="mt-badge">${lucide('lock','')||cardIcon('lock')}<span>${esc(offert?t('tarifs.free','Gratuit'):'Pro')}</span></p>`
+    +`<h2>${esc(offert?t('match_v4.free_title','Ce match est offert aujourd’hui'):t('match_onglets.g_titre','Ouvre l’analyse de ce match'))}</h2>${offert?`<p class="mt-sous">${esc(t('match_onglets.offert_texte','Inscris-toi et il s’ouvre, sans carte bancaire.'))}</p>`:''}${sans?`<p class="mt-sous">${esc(t('match_page.avis_no_signal','Pas de pari retenu par le modèle sur ce match'))}</p>`:''}`
+    +`<ul>${L.map(x=>`<li>${lucide('check','')}<span>${esc(x[1])}</span></li>`).join('')}</ul>${pied}</div></section>`;
+}
+// Page sans acces : le meme bloc dans chaque onglet (Clement, 26/12/2026) ; Equipes montre d'abord la forme et le classement.
+function sectionsPorte(raw,a,offert,pubs){
+  return [['offre',blocAcces(raw,a,offert,true),null,true],...pubs,
+    ...(pubs.length?[['porte_equipes',blocAcces(raw,a,offert),null,true]]:[]),
+    ...(a('joueurs')||a('buteurs')?[['compte_joueurs',blocAcces(raw,a,offert),null,true]]:[])];
+}
+// Rubriques qui existent vraiment sur ce match : pro_sections (liste publique du calcul) et blocs publics.
+function rubriques(vm){
+  const pub=vm._raw,MS=window.IasharkMatchSections;
+  const la=new Set(Array.isArray(pub.pro_sections)?pub.pro_sections:MS?MS.contenusPro(pub):[]);
+  if(modeleCarte(vm,MS?MS.registre():null))la.add('modele');
+  if(probasCarte(vm))la.add('probas');
+  if(comparatifCarte(vm))la.add('comparatif');
+  return k=>la.has(k);
 }
 function render(raw,o){
   o=o||{};
@@ -1545,8 +1542,7 @@ function render(raw,o){
   // La copie publique est faite AVANT tout calcul : aucune lecture d'un champ du pari.
   const vm=viewModel(o.pariReserve?publicCopy(raw):raw);
   const MS=window.IasharkMatchSections;
-  const secs=o.pariReserve
-    ?[['offre',cartePari(raw),null,true]]
+  const secs=o.pariReserve?[]
     :[['avis',signalCard(vm),t('match_v4.nav_avis','Avis'),false]];
   // Blocs de l'ancienne page qui ne dependent d'aucune section V4.
   const par={
@@ -1591,29 +1587,17 @@ function render(raw,o){
   });
   // Haut de page : chance, pari et cote de CE compte (connu ici : vue complete). Compte gratuit : la ligne Pro.
   const r0=o.pariReserve?null:vm.model.recommendation;
-  const pick=o.pariReserve?pickB({verrou:'pro',ancre:lien('pro.html?formule=pronos&next='+encodeURIComponent(cheminMatch(raw)))}):r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
+  const pick=r0?pickB({chance:n(r0.probability),pari:marcheFr(vm,r0.market),cote:vm.model.recommendedOdds,
     pro:o.verrouPro?ligneProB(cheminMatch(raw),raw.nb_marches,suivi('match_hero_pro')):''}):'';
-  // TROIS NIVEAUX (26/12/2026, Clement : « on peut tout voir quand on n'a pas de compte ») : sans compte, l'affiche, la
-  // forme et le classement ; compte gratuit, tous les chiffres ; abonne, le pari. Un visiteur ne paie jamais deux fois
-  // la meme chose : la page Tarifs dit pareil. (Ces chiffres restent dans les fichiers publics : rangement, pas secret.)
+  // LA REGLE (26/12/2026, Clement) : le match offert du jour s'ouvre avec un compte gratuit ; tous les autres, avec un
+  // abonnement. Sans acces : l'affiche, la forme et le classement. La page Tarifs dit pareil. (Ces chiffres restent dans
+  // les fichiers publics : rangement, pas secret.)
   if(o.pariReserve){
-    const offre=secs.shift();
-    if(o.ctx&&o.ctx.session)secs.splice(Math.min(2,secs.length),0,offre);
-    else{
-      const a=k=>secs.some(x=>x[0]===k),pubs=secs.filter(x=>x[0]==='forme'||x[0]==='classement');
-      const l=[[a('sim')||a('modele'),t('match_onglets.g_modele','Les buts attendus et les scores les plus probables')],[a('probas'),t('match_onglets.g_probas','Nos chances face aux cotes, pari par pari')],
-        [a('film'),t('match_onglets.g_film','Le film du match, quart d’heure par quart d’heure')],[a('equipes')||a('comparatif'),t('match_onglets.g_equipes','Les deux équipes comparées')],[a('joueurs')||a('buteurs'),t('match_onglets.g_joueurs','Les buteurs probables')]].filter(x=>x[0]).map(x=>x[1]);
-      const apercu=MS?MS.apercuFlou({offert:true,contenus:Array.isArray(vm._raw.pro_sections)?vm._raw.pro_sections:MS.contenusPro(vm._raw),pari:false}):'';
-      const eq=a('equipes')||a('comparatif')||a('compos'),jo=a('joueurs')||a('buteurs');
-      secs.length=0;
-      if(l.length)secs.push(['compte',carteCompte(raw,t('match_onglets.g_titre','Ouvre l’analyse de ce match'),l),null,true]);
-      if(apercu)secs.push(['apercu',apercu,null,true]);
-      secs.push(offre,...pubs);
-      if(eq)secs.push(['compte_equipes',carteCompte(raw,t('match_onglets.g_equipes','Les deux équipes comparées')),null,true]);
-      if(jo)secs.push(['compte_joueurs',carteCompte(raw,t('match_onglets.g_joueurs','Les buteurs probables')),null,true]);
-    }
+    const cles=secs.map(x=>x[0]),pubs=secs.filter(x=>x[0]==='forme'||x[0]==='classement');
+    const porte=sectionsPorte(raw,k=>cles.includes(k),false,pubs);
+    secs.length=0;secs.push(...porte);
   }
-  paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick,duel:duelB(vm,false)});
+  paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick});
 }
 
 // « L'echantillon, puis la demande » (decision de Clement du 21/10/2026) : sur le match offert,
@@ -1638,12 +1622,6 @@ function donneesAppel(vm,appel){
 // haut, la duree, un bouton, ce que donne Pro, comment on paie) ; dessous un
 // apercu flou COURT de faux chiffres. Sur ordinateur, le panneau Marches flou a
 // gauche renvoie au meme composant (aucun deuxieme chemin de paiement).
-function enTeteOffre(raw){
-  const etat=etatAnalyse(raw),bande=etat==='ready'?bandeDe(raw):null;
-  if(etat==='ready')return `<span class="avis-ready">${lucide('circle-check','avis-ready-ico')}<span>${esc(t('match_page.avis_ready','Analyse prête'))}</span></span>${bande?' '+bandBadge(bande):''}`;
-  if(etat==='none')return esc(t('match_page.avis_no_signal','Pas de pari retenu par le modèle sur ce match'));
-  return '';
-}
 // Sortie gratuite du cadenas Pro (correction C1 du 27/10/2026) : le match offert DU JOUR, lu dans la
 // liste du jour par lib/free-match.js#offertDuJour (la meme source que l'accueil, jamais ecrit en dur).
 // Sans match offert ce jour, ou s'il s'agit de ce match : rien. listeDuJour : la liste lue au demarrage.
@@ -1659,89 +1637,34 @@ function sortieGratuite(raw,list){
     return {href:lien('match.html?id='+m.id),match:tf('match_page.sig_match_line','{home} – {away}',{home:h,away:a})};
   }catch(e){return null;}
 }
-// TEST A/B « PAGE OUVERTE » (25/11/2026, decision de Clement). Groupe A : le mur actuel (offre +
-// apercu flou). Groupe B : sous l'offre, les blocs PUBLICS du match (forme, classement, comparatif,
-// compositions), lus dans la copie publique (publicCopy) : aucun champ premium, l'Avis, le pari,
-// les buteurs et les marches restent sous cadenas. Un groupe par navigateur, tire au hasard une
-// seule fois (localStorage iashark_ab_page), jamais pour qui refuse les cookies (groupe A, rien
-// d'ecrit). ?ab=A ou ?ab=B force le groupe (controles). funnel-track.js ajoute ab_page a chaque
-// mesure ; PostHog recoit la meme propriete.
-function groupeAB(){
-  try{
-    if(localStorage.getItem('iashark_cookie_consent')==='refused')return 'A';
-    const force=(new URLSearchParams(location.search).get('ab')||'').toUpperCase();
-    let g=force==='A'||force==='B'?force:localStorage.getItem('iashark_ab_page');
-    if(g!=='A'&&g!=='B')g=Math.random()<0.5?'A':'B';
-    localStorage.setItem('iashark_ab_page',g);
-    try{if(window.posthog&&window.posthog.register)window.posthog.register({ab_page_match:g});}catch(e){}
-    return g;
-  }catch(e){return 'A';}
-}
 function blocsPublics(vm){
-  return [['forme',formeCarte(vm)],['classement',classementCarte(vm)],['comparatif',comparatifCarte(vm)],['compos',compoCarte(vm)]]
-    .filter(x=>x[1]).map(x=>[x[0],x[1],null,false]);
+  return [['forme',formeCarte(vm)],['classement',classementCarte(vm)]].filter(x=>x[1]).map(x=>[x[0],x[1],null,false]);
 }
 function renderProWall(raw,ctx){
+  // Ancien fichier sans chiffres publics : le meme bloc que les autres matchs payants, sur la copie publique.
   const vm=viewModel(publicCopy(raw));
-  const pub=vm._raw;
-  const MS=window.IasharkMatchSections;
-  // Repli sans module : un lien vers l'abonnement (jamais une page vide).
-  const repli=cartePari(raw);
-  // 12/11/2026 (Clement : « trop de trucs qui servent a rien ») : plus de bouton bookmaker ni de banniere ici.
-  // 06/12/2026 (Clement) : le « Pro offert » contre une inscription chez Lolly Bet est retire ; l'essai Pro reste seul.
-  const secs=[];
-  secs.push(['offre',`${repli}`,null,true]);
-  // Bouton du site de paris (Lolly Bet depuis le 11/11) discret SOUS l'offre Pro (09/11/2026, Clement) : le visiteur qui ne prend pas Pro
-  // peut voir les cotes du match chez 1win (en direct apres le coup d'envoi). Aucun pari devoile.
-  // Apercu HONNETE (controle UX du 04/10/2026, tour 2) : seulement ce que Pro aura sur CE match
-  // (pro_sections, liste publique du calcul quotidien), de faux chiffres constants.
-  const contenus=Array.isArray(pub.pro_sections)?pub.pro_sections:[];
-  if(groupeAB()==='B')secs.push(...blocsPublics(vm));
-  if(MS){const ap=MS.apercuFlou({contenus,pari:etatAnalyse(pub)==='ready'});if(ap)secs.push(['apercu',ap,null,true]);}
-  // Panneau flou (ordinateur) : un cadenas et la ligne « Ce que tu debloques », SANS bouton :
-  // le seul bouton de la page est celui du composant de paiement (controle UX du 04/10).
-  // En francais seulement (controle de l'avocat du diable du 04/10, point 4), et seulement si
-  // ce match a un panneau pour Pro (nb_marches).
-  paint(vm,secs,{sansStats:true,pick:pickB({verrou:'pro'}),duel:duelB(vm,true),panneau:MS&&estFr()&&n(pub.nb_marches)>0?{html:MS.panneauFlou(pub.nb_marches,''),flou:true,fab:false}:null});
+  paint(vm,sectionsPorte(raw,rubriques(vm),false,blocsPublics(vm)),{});
 }
 // MATCH OFFERT, SANS COMPTE : meme dessin que le composant de paiement, un seul
 // bouton « Creer mon compte gratuit » (retour sur ce match), lien discret
 // « J'ai deja un compte ». Aucun panneau Marches (un seul bouton par page).
 function renderAuthWall(raw,appel){
   const vm=viewModel(publicCopy(raw));
-  const MS=window.IasharkMatchSections;
-  const retour=encodeURIComponent(cheminMatch(raw));
-  const sous=enTeteOffre(vm._raw);
+  // Le pari, sa cote et sa chance si le serveur les donne (match-data) ; sinon le bloc les annonce.
   const donnees=appel?donneesAppel(vm,appel):null;
-  const pari=!!donnees;
-  const titre=pari?t('match_v4.appel_title','Pourquoi ce pari ?'):t('match_v4.free_title','Ce match est offert aujourd’hui');
-  const texte=pari?t('match_v4.appel_sub','Ton compte gratuit ouvre l’analyse complète de ce match : le pourquoi, le film du match et le Petit combiné du soir. Sans carte bancaire.'):t('match_v4.free_sub','Crée ton compte gratuit pour ouvrir l’analyse de ce match. Sans carte bancaire.');
-  // Le bouton principal est dans l'en-tete (proposition B, 30/11/2026) : un seul « Debloquer » par vue.
-  const libelleBouton=pari?t('match_v4.appel_cta','Ouvrir l’analyse gratuite'):t('match_hero.cta_unlock','Débloquer mon pari gratuit');
-  const pick=pickB({chance:donnees?donnees.p:null,pari:donnees?donnees.pari:null,cote:donnees?donnees.cote:null,verrou:donnees?null:'compte',
-    cta:boutonDebloquer(lien('inscription.html?next='+retour),suivi('match_avis_unlock'),libelleBouton),
-    pro:ligneProB(cheminMatch(raw),raw.nb_marches,suivi('match_appel_pro'))});
-  const carte=`<section class="op op--vitrine gate" aria-labelledby="opCompteT">
-    <div class="op-head"><span class="op-lock" aria-hidden="true">${lucide('lock','')}</span><h2 class="op-title" id="opCompteT">${esc(titre)}</h2>${sous&&!pari?`<div class="op-sub">${sous}</div>`:''}<p class="op-from">${esc(texte)}</p></div>
-    <a class="op-alt op-login" href="${esc(lien('connexion.html?next='+retour))}">${esc(t('match_v4.free_login','J’ai déjà un compte'))}</a>
-  </section>`;
-  const secs=[['offre',carte,null,true]];
-  if(groupeAB()==='B')secs.push(...blocsPublics(vm));
-  // Apercu de ce que voit un COMPTE GRATUIT sur ce match : toutes les sections sauf le panneau
-  // Marches (decision de Clement du 04/10/2026), donc la liste publique pro_sections (ce qui existe
-  // vraiment sur ce match, aucun chiffre) ; repli : ce que montre la copie publique. Faux chiffres
-  // constants.
-  if(MS){const pub=vm._raw,contenus=Array.isArray(pub.pro_sections)?pub.pro_sections:MS.contenusPro(pub);const ap=MS.apercuFlou({offert:true,contenus,pari:etatAnalyse(pub)==='ready'});if(ap)secs.push(['apercu',ap,null,true]);}
-  paint(vm,secs,{sansStats:true,pick,duel:duelB(vm,true)});
+  const pick=donnees?pickB({chance:donnees.p,pari:donnees.pari,cote:donnees.cote}):'';
+  // Pari deja affiche en haut : le bloc ne l'annonce pas une deuxieme fois.
+  const la=rubriques(vm);
+  paint(vm,sectionsPorte(raw,k=>k==='pari_montre'?!!pick:la(k),true,blocsPublics(vm)),{pick});
   // INSCRIPTION SUR LA PAGE (25/11/2026, decision de Clement) : le bouton « Debloquer » (dans l'en-tete depuis
   // le 30/11/2026) ouvre le formulaire a sa place (lib/inscription-rapide.js) ; la moitie des visiteurs partait
   // au changement de page. Module absent ou pas encore charge : le lien vers inscription.html reste.
   ajouterLigneLollyVisiteur(raw,'offre');
-  const boutonCompte=root.querySelector('[data-track="match_avis_unlock"]');
-  if(boutonCompte){
+  const boutons=[...root.querySelectorAll('[data-track="match_avis_unlock"]')];
+  if(boutons.length){
     besoin('IasharkInscriptionRapide','/lib/inscription-rapide.js').then(IR=>{
       if(!IR)return;
-      boutonCompte.addEventListener('click',ev=>{if(IR.ouvrir(boutonCompte))ev.preventDefault();});
+      boutons.forEach(boutonCompte=>boutonCompte.addEventListener('click',ev=>{if(IR.ouvrir(boutonCompte))ev.preventDefault();}));
     });
   }
 }

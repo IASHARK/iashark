@@ -65,7 +65,7 @@ test("page match : bouton 1win aussi sur les matchs fermes et en direct, rien ap
   const mur = src.slice(src.indexOf("function renderProWall(raw,ctx)"), src.indexOf("function renderAuthWall"));
   // 12/11/2026 (Clement) : plus de bouton bookmaker sous le cadenas. 25/11/2026 : l'essai Pro d'abord, le Pro offert (Lolly Bet) juste dessous.
   assert.ok(mur.indexOf("boutonParieurHtml(") === -1);
-  assert.ok(mur.indexOf("['offre',") !== -1);
+  assert.ok(mur.indexOf("sectionsPorte(") !== -1);
   assert.equal(mur.indexOf("['prooffert',"), -1, "06/12/2026 : plus de carte Pro offert sous le cadenas");
   assert.match(src, /remplirBoutonsParieur\(root,vm\._raw\)/);
   assert.match(src, /if\(moment==='fini'\)return;/);

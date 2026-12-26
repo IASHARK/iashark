@@ -333,12 +333,10 @@ test("apercu flou : titre du match offert ; match bloque : panneau flou sans deu
   assert.doesNotMatch(flou, /mu-shimmer|<a /);
   assert.match(flou, /Ce que tu débloques : les 54 marchés de ce match/);
   const mp = require("fs").readFileSync(require("path").join(__dirname, "..", "match-page.js"), "utf8");
-  assert.match(mp, /panneauFlou\(pub\.nb_marches,''\)/, "match bloque : aucun bouton dans le panneau flou");
   assert.doesNotMatch(mp, /icone:'arrow-up',cls:'mk-cta'/);
   // Panneau flou seulement si ce match a un panneau pour Pro (nb_marches) : jamais « tous les
   // marches de ce match » quand Pro n'en aura pas (controle UX du 04/10, tour 2).
   assert.match(mp, /o\.verrouPro&&estFr\(\)&&n\(raw\.nb_marches\)>0/);
-  assert.match(mp, /MS&&estFr\(\)&&n\(pub\.nb_marches\)>0\?\{html:MS\.panneauFlou/);
 });
 
 // Decision de Clement du 02/11/2026 : memes combines qu'en France, dans la langue du visiteur.

@@ -58,7 +58,6 @@
       + '<div class="haut__actions">'
       +   '<span id="langSwitchSlot"></span>'
       +   '<span id="authHeaderSlot"><a class="btn-login" href="' + lienSite('connexion.html', prefix + '/connexion.html') + '" data-sh-text="haut.login">Connexion</a></span>'
-      +   '<a class="haut__start" href="' + lienSite('inscription.html', prefix + '/inscription.html') + '" data-sh-text="haut.start">Commencer</a>'
       + '</div></div>';
     return header;
   }

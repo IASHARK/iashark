@@ -107,12 +107,11 @@ header.haut{position:sticky;top:0;z-index:120;box-sizing:border-box;width:auto;m
 .haut__nav a[aria-current="page"]{color:#20d5ef}
 .haut__repere{position:absolute;z-index:0;top:3px;bottom:3px;left:0;width:0;border-radius:8px;background:rgba(255,255,255,.1);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.25,.5,1),width .35s cubic-bezier(.3,1.25,.5,1),opacity .18s ease}
 .haut :is(a,button):focus-visible{outline:2px solid #20d5ef;outline-offset:2px}
-:is(.haut,header.site-header) .btn-login,.haut__start{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;max-width:44vw;height:44px;min-height:44px;margin:0;padding:0 16px;border:1px solid transparent;border-radius:11px;background:#20d5ef;color:#060b12;font:600 14px/1 Inter,"DM Sans",system-ui,sans-serif;letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;transition:filter .15s ease,background-color .15s ease,transform .12s ease}
-:is(.haut,header.site-header) .btn-login:hover,.haut__start:hover{background:#20d5ef;color:#060b12;filter:brightness(1.1);text-decoration:none}
-:is(.haut,header.site-header) .btn-login:active,.haut__start:active{transform:scale(.97)}
+:is(.haut,header.site-header) .btn-login{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;max-width:44vw;height:44px;min-height:44px;margin:0;padding:0 16px;border:1px solid transparent;border-radius:11px;background:#20d5ef;color:#060b12;font:600 14px/1 Inter,"DM Sans",system-ui,sans-serif;letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;transition:filter .15s ease,background-color .15s ease,transform .12s ease}
+:is(.haut,header.site-header) .btn-login:hover{background:#20d5ef;color:#060b12;filter:brightness(1.1);text-decoration:none}
+:is(.haut,header.site-header) .btn-login:active{transform:scale(.97)}
 :is(.haut,header.site-header) .btn-login--compte{border-color:rgba(255,255,255,.2);background:transparent;color:#f4f7fb;overflow:hidden}
 :is(.haut,header.site-header) .btn-login--compte:hover{background:rgba(255,255,255,.05);color:#f4f7fb;filter:none}
-.haut__start{display:none}
 :is(.haut,header.site-header) .lang-switch-btn{min-height:44px;padding:0 10px;gap:6px;border:0;border-radius:11px;background:transparent;color:#c9d4e0;font:600 14px/1 Inter,"DM Sans",system-ui,sans-serif;letter-spacing:0}
 :is(.haut,header.site-header) .lang-switch-btn:hover{background:rgba(255,255,255,.05);color:#f4f7fb}
 :is(.haut,header.site-header) .lang-switch-btn::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--globe) center/contain no-repeat;mask:var(--globe) center/contain no-repeat}
@@ -123,9 +122,6 @@ header.haut{position:sticky;top:0;z-index:120;box-sizing:border-box;width:auto;m
   .haut__in{padding:0 32px}
   .haut__logo img{height:31px}
   .haut__nav{display:flex}
-  :is(.haut,header.site-header) .btn-login{border-color:rgba(255,255,255,.2);background:transparent;color:#f4f7fb}
-  :is(.haut,header.site-header) .btn-login:hover{background:rgba(255,255,255,.05);color:#f4f7fb;filter:none}
-  html:not(.ias-connecte) .haut__start{display:inline-flex}
   /* Les liens du haut remplacent la barre du bas sur ordinateur, seulement s'ils sont la. */
   html.haut-liens .site-bottom-nav{display:none}
   html.haut-liens body{padding-bottom:0!important}
@@ -133,7 +129,7 @@ header.haut{position:sticky;top:0;z-index:120;box-sizing:border-box;width:auto;m
   html.haut-liens :is(#ias-tg,#iasharkPaysBande.ip-nav,.ias-lang-hint--nav){bottom:24px!important}
   html.haut-liens #ias-chat-bulle{bottom:90px!important}
 }
-@media(prefers-reduced-motion:reduce){.haut__repere,:is(.haut,header.site-header) .btn-login,.haut__start{transition:none}}
+@media(prefers-reduced-motion:reduce){.haut__repere,:is(.haut,header.site-header) .btn-login{transition:none}}
 /* Index des championnats en pied de page (scripts/seo-common.js#footerNavHtml, styles en
    ligne) : soulignement discret, plein au survol, focus clavier visible. Meme reglage que
    l'accueil (26/10/2026), cette fois sur toutes les pages. */

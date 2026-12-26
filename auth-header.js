@@ -11,7 +11,7 @@
   var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzdmpyYXFpdHhvdXdpYWJlY2FpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3ODcwMjMsImV4cCI6MjA4ODM2MzAyM30.Eh3qk4tATM40hoYxdErAllLEo1y8KNt4BSCET_fAgT8';
 
   var FALLBACK_T = {
-    login_btn:'CONNEXION', quick_login_title:'CONNEXION RAPIDE', email_placeholder:'ton@email.com',
+    login_btn:'Connexion', quick_login_title:'CONNEXION RAPIDE', email_placeholder:'ton@email.com',
     password_placeholder:'Mot de passe', submit_login:'SE CONNECTER →', submit_login_loading:'CONNEXION...',
     no_account_label:'Pas de compte ?', signup_link:'Inscription', fill_both_fields:'Remplis les deux champs.',
     too_many_attempts:'Trop de tentatives.', generic_login_error:'Erreur de connexion',
@@ -59,6 +59,8 @@
         // "undefined".
         T = {};
         Object.keys(FALLBACK_T).forEach(function(k){ T[k] = distant[k] || FALLBACK_T[k]; });
+        // Libelle du haut de page (« Connexion », plus en majuscules, 26/12/2026).
+        if(d && d.haut && d.haut.login) T.login_btn = d.haut.login;
         return T;
       })
       .catch(function(){ T = FALLBACK_T; return T; });
@@ -96,7 +98,7 @@
   }
 
   function loggedInHtml(identity, plan, role){
-    return '<a href="'+lien('compte.html')+'" class="btn-login">'+chipLabel(identity, plan, role)+'</a>';
+    return '<a href="'+lien('compte.html')+'" class="btn-login btn-login--compte">'+chipLabel(identity, plan, role)+'</a>';
   }
 
   var POPOVER_CSS = '.iashark-login-pop{position:fixed;top:60px;right:16px;z-index:300;background:#0d1520;'
@@ -224,6 +226,7 @@
       var sb = getSb();
       var sessRes = await sb.auth.getSession();
       var session = sessRes.data && sessRes.data.session;
+      document.documentElement.classList.toggle('ias-connecte', !!session);
       if(!session){ el.innerHTML = loggedOutHtml(); return; }
       var ures = await sb.from('users').select('plan,role').eq('id', session.user.id).maybeSingle();
       var plan = ures.data && ures.data.plan ? ures.data.plan : 'free';

@@ -462,7 +462,7 @@ main a:focus-visible,main button:focus-visible,main summary:focus-visible,
 /* Bandeau des chiffres (3 colonnes) et composant de paiement (#acces, 600 px au plus) : regles
    ecrites ici, pas en classes Tailwind non compilees (controle UX du 04/10, tour 2). */
 .kpi-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.acces-in{max-width:600px}
+.acces-in{max-width:1040px}
 /* Passe « impeccable » (21/10/2026) : listes a filets au lieu de cartes
    identiques, pied de page lisible (12 px, plus de chasse fixe a 8 px), bloc
    « Aujourd'hui » aligne sur la liste des matchs. */
@@ -526,19 +526,21 @@ section[aria-labelledby="seo-intro-title"] ul a:hover{text-decoration-color:curr
 </head>
 <body>
 
-<header class="hdr">
-  <a href="/pt/" class="brand-logo" aria-label="IASHARK, início" data-i18n-attr="aria-label:site_header.aria_home"><img src="/assets/iashark-logo.png" alt="IASHARK"></a>
-  <nav class="desktop-nav" aria-label="Navegação principal" data-i18n-attr="aria-label:home_app.aria_main_nav">
-    <a href="#decisions">Jogos</a>
-    <a href="/pt/a-propos.html">Método</a>
-    <a href="/en/blog/">Guias</a>
+<header class="haut"><div class="haut__in">
+  <a href="/pt/" class="haut__logo" aria-label="IASHARK, início" data-i18n-attr="aria-label:site_header.aria_home"><img src="/assets/iashark-logo.png" alt="IASHARK"></a>
+  <nav class="haut__nav" aria-label="Navegação principal" data-i18n-attr="aria-label:geo.nav.aria_label">
+    <a href="#decisions" data-i18n="haut.matches">Jogos</a>
+    <a href="/pt/combines.html" data-i18n="haut.combos">Múltiplas</a>
+    <a href="/resultats.html" data-i18n="haut.results">Resultados</a>
+    <a href="#assistant" data-i18n="haut.chat">Chat</a>
+    <a href="/pt/pro.html" data-i18n="haut.pricing">Preços</a>
   </nav>
-  <div class="header-actions">
+  <div class="haut__actions">
     <span id="langSwitchSlot"></span>
-    <span id="authHeaderSlot"><a href="/pt/connexion.html" class="btn-login">ENTRAR</a></span>
-    <a href="#decisions" class="btn-start">Começar</a>
+    <span id="authHeaderSlot"><a href="/pt/connexion.html" class="btn-login" data-i18n="haut.login">Entrar</a></span>
+    <a href="/pt/inscription.html" class="haut__start" data-i18n="haut.start">Começar</a>
   </div>
-</header>
+</div></header>
 <!-- Bandeau des vrais resultats (lib/bandeau-preuves.js, 26/10/2026) : la bande seule, les 40 derniers paris simples dans l'ordre, gagnes en vert, perdus en rouge. Hauteur de 44 px reservee par la balise style (pas de saut de page). -->
 <style>#bandeauPreuves{box-sizing:border-box;height:44px;overflow:hidden}</style><div id="bandeauPreuves" class="bp" role="region" aria-label="Últimos resultados" data-i18n-attr="aria-label:bandeau_preuves.region" style="background:#0a1420;border-bottom:1px solid rgba(141,179,211,.14)"></div>
 

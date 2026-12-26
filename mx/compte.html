@@ -38,12 +38,19 @@
 </head>
 <body class="min-h-[100dvh] bg-page text-ink antialiased">
 
-<header class="border-b border-hairline">
-  <div class="mx-auto flex h-14 w-full max-w-[1180px] items-center gap-4 px-4 sm:px-6">
-    <a href="/mx/" aria-label="IASHARK, inicio" data-i18n-attr="aria-label:site_header.aria_home"><img src="/assets/iashark-logo.png" alt="IASHARK" class="h-7 w-auto object-contain"></a>
-    <a href="/mx/" class="ml-auto text-[13px] text-soft transition hover:text-ink" data-i18n="compte_page.back_to_site">Regresar al sitio</a>
+<header class="haut"><div class="haut__in">
+  <a href="/mx/" class="haut__logo" aria-label="IASHARK, inicio" data-i18n-attr="aria-label:site_header.aria_home"><img src="/assets/iashark-logo.png" alt="IASHARK"></a>
+  <nav class="haut__nav" aria-label="Navegación principal" data-i18n-attr="aria-label:geo.nav.aria_label">
+    <a href="/mx/" data-i18n="haut.matches">Partidos</a>
+    <a href="/mx/combines.html" data-i18n="haut.combos">Parlays</a>
+    <a href="/resultats.html" data-i18n="haut.results">Resultados</a>
+    <a href="#assistant" data-i18n="haut.chat">Chat</a>
+    <a href="/mx/pro.html" data-i18n="haut.pricing">Precios</a>
+  </nav>
+  <div class="haut__actions">
+    <a href="/mx/" class="btn-login btn-login--compte" data-i18n="compte_page.back_to_site">Regresar al sitio</a>
   </div>
-</header>
+</div></header>
 
 <!-- Etat d'attente : la page ne montre JAMAIS un plan avant de le connaitre.
      Afficher "Gratuit" puis basculer sur "Pro" apres chargement serait un

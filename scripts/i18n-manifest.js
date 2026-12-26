@@ -240,11 +240,6 @@ var PAGES = [
     replacements: [
       // (22/09/2026) Regle du JSON-LD Organization retiree : l'accueil racine porte
       // desormais le @graph commun, remplace par homeJsonLd() dans chaque version.
-      {find: 'class="btn-login">CONNEXION<', build: function(d){ return 'class="btn-login">' + d.cta.login + '<'; }},
-      {find: '<a href="#decisions">Matchs</a>', build: function(d,l){ return '<a href="#decisions">' + HOME_V2[l].matches + '</a>'; }},
-      {find: '<a href="/a-propos.html">Méthode</a>', build: function(d,l){ return '<a href="/a-propos.html">' + HOME_V2[l].method + '</a>'; }},
-      {find: '<a href="/blog.html">Guides</a>', build: function(d,l){ return '<a href="/blog.html">' + HOME_V2[l].guides + '</a>'; }},
-      {find: '<a href="#decisions" class="btn-start">Commencer</a>', build: function(d,l){ return '<a href="#decisions" class="btn-start">' + HOME_V2[l].start + '</a>'; }},
       // Nombre de competitions (correction C6 du 27/10/2026) : le nombre est dans son propre <span
       // data-nb-competitions> (compte dans config/leagues.json, index.html#nbCompetitions) ; seuls les mots se traduisent.
       {find: "</span> COMPÉTITIONS COUVERTES</p>", build: function(d,l){ return "</span> " + HOME_V3[l].railLbl + "</p>"; }},

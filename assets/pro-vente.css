@@ -56,14 +56,10 @@ html{scrollbar-color:rgba(141,179,211,.32) #060b12}
 .pv-lien:focus-visible{outline:2px solid var(--pv-cyan);outline-offset:3px;border-radius:4px}
 @media (hover:hover) and (pointer:fine){.pv-lien:hover{color:var(--pv-cyan)}}
 
-/* ---------- Grands ecrans : le titre et le Pro offert a gauche, l'abonnement a droite ---------- */
+/* ---------- Grands ecrans (26/12/2026, « tarifs A ») : le titre, le tableau sur toute la largeur, les liens ---------- */
 @media (min-width:960px){
-  .pv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);column-gap:72px;align-items:start;max-width:1040px;padding-top:56px}
-  .pv-acces{display:contents}
-  .pv-hero{grid-column:1;grid-row:1;padding:0 0 26px}
+  .pv{max-width:1000px;padding-top:56px}
+  .pv-hero{padding:0 0 52px;text-align:center}
   .pv-lead{font-size:18px}
-  .po-carte{grid-column:1;grid-row:2}
-  .pv-liens{grid-column:1;grid-row:3;margin-top:26px}
-  .pv .ia-contact-pay{grid-column:1;grid-row:4;margin-left:0;text-align:left}
-  .pv-offre{grid-column:2;grid-row:1 / span 5}
+  .pv-liens{max-width:560px;margin:34px auto 0}
 }

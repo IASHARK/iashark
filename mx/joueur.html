@@ -39,13 +39,21 @@
 </head>
 <body class="bg-page pb-24 text-ink antialiased">
 
-<header class="sticky top-0 z-40 border-b border-hairline bg-page/95 backdrop-blur">
-  <div class="mx-auto flex h-14 w-full max-w-[1240px] items-center gap-4 px-4 sm:px-6">
-    <a href="/mx/" aria-label="IASHARK, inicio" data-i18n-attr="aria-label:site_header.aria_home"><img src="/assets/iashark-logo.png" alt="IASHARK" class="h-7 w-auto object-contain"></a>
-    <span class="lang-switch-slot ml-auto" id="langSwitchSlot"></span>
-    <span id="authHeaderSlot"><a class="rounded-lg border border-hairline px-3 py-1.5 text-[12.5px] font-semibold transition hover:border-cyan/40" href="/mx/connexion.html" data-i18n="match_page.shell_login">Iniciar sesión</a></span>
+<header class="haut"><div class="haut__in">
+  <a href="/mx/" class="haut__logo" aria-label="IASHARK, inicio" data-i18n-attr="aria-label:site_header.aria_home"><img src="/assets/iashark-logo.png" alt="IASHARK"></a>
+  <nav class="haut__nav" aria-label="Navegación principal" data-i18n-attr="aria-label:geo.nav.aria_label">
+    <a href="/mx/" data-i18n="haut.matches">Partidos</a>
+    <a href="/mx/combines.html" data-i18n="haut.combos">Parlays</a>
+    <a href="/resultats.html" data-i18n="haut.results">Resultados</a>
+    <a href="#assistant" data-i18n="haut.chat">Chat</a>
+    <a href="/mx/pro.html" data-i18n="haut.pricing">Precios</a>
+  </nav>
+  <div class="haut__actions">
+    <span id="langSwitchSlot"></span>
+    <span id="authHeaderSlot"><a href="/mx/connexion.html" class="btn-login" data-i18n="haut.login">Iniciar sesión</a></span>
+    <a href="/mx/inscription.html" class="haut__start" data-i18n="haut.start">Empezar</a>
   </div>
-</header>
+</div></header>
 
 <main class="mx-auto w-full max-w-[1240px] px-4 sm:px-6">
 

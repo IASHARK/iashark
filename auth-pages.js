@@ -238,7 +238,7 @@
      paiement par Stripe. Duree lue en LISTE BLANCHE ; un ?next= externe est ignore. */
   function dureeDuRetour(brut) {
     if (!brut || brut.charAt(0) !== '/' || brut.charAt(1) === '/' || /[\\\u0000-\u001f]/.test(brut)) return null;
-    var m = /^\/(?:[a-z]{2}\/)?abonnement\.html\?(?:[^#]*&)?duree=(week|month|year)(?:[&#]|$)/.exec(brut);
+    var m = /^\/(?:[a-z]{2}\/)?abonnement\.html\?(?:[^#]*&)?duree=(week|month|year|pronos)(?:[&#]|$)/.exec(brut);
     return m ? m[1] : null;
   }
   function tf(key, fallback, vars) {
@@ -255,7 +255,7 @@
       var p = o && Array.isArray(o.intervals) ? o.intervals.filter(function (x) { return x && x.interval === duree && x.text; })[0] : null;
       prix = p ? p.text : null;
     } catch (_e) { prix = null; }
-    var NOMS = { week: ['auth.pay_step_week', 'de la semaine'], month: ['auth.pay_step_month', 'du mois'], year: ['auth.pay_step_year', 'de l’année'] };
+    var NOMS = { pronos: ['auth.pay_step_month', 'du mois'], week: ['auth.pay_step_week', 'de la semaine'], month: ['auth.pay_step_month', 'du mois'], year: ['auth.pay_step_year', 'de l’année'] };
     var poser = function () {
       var vars = { duree: t(NOMS[duree][0], NOMS[duree][1]), prix: prix };
       var fixer = function (cle, texte) {

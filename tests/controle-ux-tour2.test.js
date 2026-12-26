@@ -94,7 +94,7 @@ test("tiroir des marches (Flowbite Drawer) : Tab et Maj+Tab restent dans le tiro
 
 test("inscription venue de l'abonnement : etape 1 sur 2, duree en liste blanche, prix de la configuration", () => {
   const js = read("auth-pages.js");
-  assert.match(js, /\/\^\\\/\(\?:\[a-z\]\{2\}\\\/\)\?abonnement\\\.html\\\?\(\?:\[\^#\]\*&\)\?duree=\(week\|month\|year\)\(\?:\[&#\]\|\$\)\/\.exec\(brut\)/);
+  assert.match(js, /\/\^\\\/\(\?:\[a-z\]\{2\}\\\/\)\?abonnement\\\.html\\\?\(\?:\[\^#\]\*&\)\?duree=\(week\|month\|year\|pronos\)\(\?:\[&#\]\|\$\)\/\.exec\(brut\)/);
   assert.match(js, /M\.proOffer\(\)/, "prix lu dans la configuration des marches");
   assert.doesNotMatch(js.slice(js.indexOf("function etapePaiement"), js.indexOf("/* ---------- Connexion")), /\d+,\d\d|199|19,95|6,99/, "aucun prix ecrit en dur");
   assert.match(read("inscription.html"), /<script src="\/lib\/market-config\.js"><\/script>/);

@@ -8,15 +8,16 @@ test("la page Match est un shell léger sans ancien rendu inline",()=>{
   assert.match(html,/id="matchRoot"/);assert.match(html,/match-page\.js/);
   assert.doesNotMatch(html,/function render\(/);assert.doesNotMatch(html,/crit_home\.att===0/);
 });
-test("la page simple expose une seule colonne de sections réelles, sans onglets",()=>{
+test("la page expose des sections réelles, rangées en trois onglets (26/12/2026)",()=>{
   // Page match V4 (04/10/2026, demande de Clement) : l'Avis IASHARK inchange, puis
   // les sections de lib/match-sections.js. 04/10/2026, soir (Clement : « c'etait a rajouter
   // ce qu'il fallait et bien espacer, pas les enlever ») : tous les blocs de l'ancienne page
   // sont remis (fixture revue DELIBEREMENT), sauf « Confrontations directes », retire expres.
   // Les onglets HyperUI vivent DANS les sections (quarts d'heure, scenarios, familles de
-  // marches), jamais pour decouper la page.
+  // marches). 26/12/2026 (Clement : « super mal organise ») : la page elle-meme tient en trois
+  // onglets Analyse / Equipes / Buteurs ; aucun bloc retire.
   const ms=read("lib/match-sections.js");
-  assert.doesNotMatch(js,/data-tab=/);assert.doesNotMatch(js,/role="tablist"/);
+  assert.doesNotMatch(js,/data-tab=/);assert.equal((js.match(/role="tablist"/g)||[]).length,1);assert.match(js,/const ONGLETS=\[\['analyse'/);
   for(const value of ['L’avis IASHARK','Pari recommandé'])assert.match(js,new RegExp(value));
   for(const value of ['Ce match ramené à 10 000 matchs','Le film du match','Qui ouvre le score ?','Les jumeaux du match','Les deux équipes','Buteurs probables','L’arbitre','Marchés'])assert.match(ms,new RegExp(value.replace(/[?]/g,'\\?')));
   for(const retire of ['Confrontations directes','function h2hFold','h2h_title','faq_q_h2h'])assert.ok(!js.includes(retire)&&!ms.includes(retire),retire+" reintroduit");
@@ -85,7 +86,7 @@ test("la page match assemble les sections dans l'ordre demande",()=>{
   dansLOrdre(rendu,["MS.sections(c)","par.modele=[modeleCarte(vm,dit)","par.buteurs=[marchesJoueursCarte(vm,dit)","par.questions=[faqCarte(vm)","ORDRE_PAGE.forEach","paint(vm,secs,{panneau,sticky:o.pariReserve?null:signalSticky(vm),pick,duel:duelB(vm,false)})"],"blocs remis apres les sections (registre rempli)");
   // Match bloque : le composant de paiement juste sous l'en-tete, l'apercu flou dessous.
   // Apercu HONNETE (controle UX du 04/10, tour 2) : seulement ce que le visiteur aura (pro_sections).
-  dansLOrdre(blocDe("function renderProWall(raw,ctx)","function renderAuthWall"),["['offre',","MS.apercuFlou({contenus,pari:","['apercu',ap","IasharkOffrePro.mount(box"],"mur Pro");
+  dansLOrdre(blocDe("function renderProWall(raw,ctx)","function renderAuthWall"),["['offre',","MS.apercuFlou({contenus,pari:","['apercu',ap","paint(vm,secs,{sansStats:true"],"mur Pro");
   // 30/11/2026 (haut de page, proposition B) : le pari offert (servi par match-data) est dans l'en-tete (anneau, pari, cote), puis la demande de compte.
   dansLOrdre(blocDe("function renderAuthWall(raw,appel)","function renderApercu"),["pickB({chance:donnees","['offre',carte","MS.apercuFlou({offert:true,contenus,pari","['apercu',ap","paint(vm,secs,{sansStats:true,pick,duel:duelB(vm,true)})"],"match offert sans compte");
   assert.match(js,/hero\(viewModel\(raw\),\{sansStats:true\}\)/,"apercu de chargement sans stats non plus");
@@ -107,13 +108,15 @@ test("les blocs retires a la demande de l'utilisateur ne reviennent pas",()=>{
 // anciens emplacements (rappel, analyse, FAQ, barre mobile) ont disparu.
 test("vue visiteur : un seul bouton Debloquer par vue, avec son identifiant de suivi",()=>{
   assert.match(js,/const suivi=kind=>` data-track="\$\{kind\}" data-track-kind="\$\{kind\}"`;/);
-  // Match offert sans compte : un bouton « compte gratuit ».
-  assert.equal((js.match(/suivi\('match_avis_unlock'\)/g)||[]).length,1);
+  // Bouton « compte gratuit » : match offert sans compte, et carte « compte » des autres matchs (26/12/2026).
+  assert.equal((js.match(/suivi\('match_avis_unlock'\)/g)||[]).length,2);
+  const carte=blocDe("function cartePari(raw)","function carteCompte");
+  assert.equal((carte.match(/suivi\('match_gate_unlock'\)/g)||[]).length,1);
   // Match bloque : LE composant de paiement porte le suivi et le seul bouton ; le panneau
   // Marches flou de l'ordinateur n'a plus de bouton (controle UX du 04/10 : un deuxieme
   // « Passe Pro ↑ » montait vers un bloc place a droite).
   const mur=blocDe("function renderProWall(raw,ctx)","function renderAuthWall");
-  assert.match(mur,/suivi:'match_gate_unlock'/);
+  assert.match(mur,/cartePari\(raw\)/);
   assert.match(mur,/MS\.panneauFlou\(pub\.nb_marches,''\)/);
   assert.doesNotMatch(mur,/data-mk-scroll|boutonShimmer/);
   for(const k of ["match_recall_unlock","match_analysis_unlock","match_faq_unlock","match_bar_unlock"]){
@@ -419,7 +422,9 @@ test("mur Pro : un seul panneau, apercu factice sans aucune donnee, bouton ambre
   // juste sous l'en-tete, un apercu flou court dessous ; bouton cyan (l'or est
   // reserve a la Selection en or) ; prix lus dans config/markets.json.
   const mur=blocDe("function renderProWall(raw,ctx)","function renderAuthWall");
-  assert.match(mur,/IasharkOffrePro\.mount\(box,\{mode:'vitrine',contexte:'match',next:cheminMatch\(raw\)/);
+  // 26/12/2026 : une carte courte vers la page Tarifs, retour sur ce match.
+  assert.match(mur,/cartePari\(raw\)/);
+  assert.match(blocDe("function cartePari(raw)","function carteCompte"),/pro\.html\?formule=pronos&next='\+encodeURIComponent\(cheminMatch\(raw\)\)/);
   assert.doesNotMatch(js,/\d+[,.]\d\d\s?€|€\s?\d|£|MX\$|\bR\s?\d/,"aucun prix ecrit en dur");
   const auth=blocDe("function renderAuthWall(raw)","function renderApercu");
   assert.doesNotMatch(auth,/IasharkOffrePro|proOffer|IASHARK_MARKET|price/,"le mur du match offert ne lit aucun prix lui-meme (la ligne Pro vient de ligneProB, source des prix)");

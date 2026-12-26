@@ -238,3 +238,11 @@
 .hl-row.sd-live .sd-t::before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#20d5ef;vertical-align:1px;animation:sdPouls 1.6s ease-in-out infinite;}
 @keyframes sdPouls{0%,100%{opacity:1}50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.hl-row.sd-live .sd-t::before{animation:none}}
+
+/* Recherche d'une equipe ou d'un championnat (26/12/2026). 16 px : pas de zoom force sur iPhone. */
+.hl-cherche{position:relative;margin:0 0 14px}
+.hl-cherche svg{position:absolute;left:14px;top:50%;width:19px;height:19px;margin-top:-9.5px;color:#91a0b3;pointer-events:none}
+.hl-cherche input{width:100%;height:48px;padding:0 14px 0 43px;border:1px solid rgba(141,179,211,.2);border-radius:14px;background:#0d1926;color:#f4f7fb;font:500 16px/1.2 inherit;font-family:inherit;text-overflow:ellipsis;-webkit-appearance:none;appearance:none}
+.hl-cherche input::placeholder{color:#91a0b3;opacity:1}
+.hl-cherche input:focus-visible{outline:2px solid #20d5ef;outline-offset:1px}
+.hl-trouve{margin-bottom:20px}

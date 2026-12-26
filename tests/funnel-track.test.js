@@ -561,7 +561,7 @@ test("gate_view : sans IntersectionObserver ou sans panneau, rien n'est envoye e
   // match bloque, carte « compte gratuit » du match offert) et par le bloc
   // « Aujourd'hui » de l'accueil sont bien ceux observes (.gate, .hs-gate-card).
   const matchPage = fs.readFileSync(path.join(root, "match-page.js"), "utf8");
-  assert.match(matchPage, /<div id="offreMatch" class="gate">/);
+  assert.match(matchPage, /<section class="mt-carte gate" id="offreMatch"/);
   assert.match(matchPage, /<section class="op op--vitrine gate" aria-labelledby="opCompteT">/);
   assert.match(fs.readFileSync(path.join(root, "lib/aujourdhui.js"), "utf8"), /'<div class="aj-unlock hs-gate-card">/);
 });

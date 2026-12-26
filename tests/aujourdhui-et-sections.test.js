@@ -34,7 +34,7 @@ const X5 = { type: "x5", statut: "publie", verrou: null, nb_matchs: 3, cote_tota
 const OR = { statut: "publie", verrou: null, nb_paris: 3, paris: [1, 2, 3].map((r) => Object.assign({ rang: r }, jambe(r, "Equipe" + r, "Autre" + r, "18:00", "Pari " + r, 1.41, "PMU", 70 - r))) };
 const BUT = { statut: "publie", verrou: null, joueur: "J. David", joueur_id: 1, equipe: "Lille", adversaire: "Lens", fixture_id: 1, coup_envoi: JOUR + " 15:00", chance: 35, etat: "a_venir" };
 
-test("Aujourd'hui, sans compte : en-tete vrai (nombre de matchs, cote totale), contenu FAUX, un seul bouton « compte gratuit »", () => {
+test("Aujourd'hui, sans compte : en-tete vrai (nombre de matchs, cote totale), contenu FAUX, un seul bouton (tarifs) et le compte gratuit en lien", () => {
   // Defense : meme si la reponse contenait les jambes, un bloc verrouille ne les montre pas.
   const fuite = Object.assign({}, X5, { verrou: "compte" });
   const rep = { version: 1, jour: JOUR, niveau: "anonyme", tickets: [fuite, Object.assign({}, X5, { type: "x10", verrou: "compte", nb_matchs: 6, cote_totale: 10.18 })],
@@ -46,21 +46,22 @@ test("Aujourd'hui, sans compte : en-tete vrai (nombre de matchs, cote totale), c
   assert.match(h, /aria-hidden="true" inert/);
   assert.equal((h.match(/class="aj-unlock hs-gate-card"/g) || []).length, 1, "un seul bloc de deverrouillage");
   assert.equal((h.match(/class="mu-shimmer aj-cta"/g) || []).length, 1, "un seul bouton");
-  assert.match(h, /Ce que tu débloques : le buteur du jour, gratuitement\./);
-  assert.match(h, /Le petit combiné, le grand combiné et la Sélection en or : dans Pro\./);
+  assert.match(h, /Ce que tu débloques : le petit combiné, le grand combiné et la Sélection en or\./);
+  assert.match(h, /Gratuit avec un compte : le buteur du jour/);
   assert.match(h, /href="\/inscription\.html\?next=/);
+  assert.match(h, /href="\/pro\.html\?formule=month&amp;next=/);
   assert.doesNotMatch(h, INTERDITS);
   for (const l of AJ.FAUX_LIGNES) for (const x of l) assert.doesNotMatch(x, /\d/, "faux contenu sans chiffre : " + x);
 });
 
-test("Aujourd'hui, compte gratuit : buteur complet ; x5 (Pro seul depuis le 04/11/2026), x10 et Selection en or flous, bouton « Passe Pro »", () => {
+test("Aujourd'hui, compte gratuit : buteur complet ; x5 (Pro seul depuis le 04/11/2026), x10 et Selection en or flous, bouton « Voir les tarifs »", () => {
   const rep = { version: 1, jour: JOUR, niveau: "gratuit", tickets: [{ type: "x5", statut: "publie", verrou: "pro", nb_matchs: 3, cote_totale: 4.62 }, { type: "x10", statut: "publie", verrou: "pro", nb_matchs: 6, cote_totale: 10.18 }],
     selection_or: { statut: "publie", verrou: "pro", nb_paris: 3 }, buteur_du_jour: BUT };
   const h = AJ.html(rep, {});
   assert.doesNotMatch(h, /Lens – Lille/);
   assert.match(h, /data-mu-gauge="35"/, "jauge Magic UI du buteur");
   assert.match(h, /Ce que tu débloques : le petit combiné, le grand combiné et la Sélection en or\./);
-  assert.match(h, /href="\/abonnement\.html\?duree=month&amp;next=/);
+  assert.match(h, /href="\/pro\.html\?formule=month&amp;next=/);
   assert.equal((h.match(/class="mu-shimmer aj-cta"/g) || []).length, 1);
   assert.doesNotMatch(h, INTERDITS);
 });

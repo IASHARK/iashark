@@ -83,7 +83,8 @@ test("la redirection apres connexion refuse toute destination externe", () => {
   const bloc = authJs.slice(authJs.indexOf("function destination"), authJs.indexOf("function destination") + 500);
   assert.match(bloc, /charAt\(0\) !== '\/'/);
   assert.match(bloc, /charAt\(1\) === '\/'/);
-  assert.match(bloc, /indexOf\('\\\\'\)/);
+  // Antislash, tabulation et retour a la ligne refuses (« /<tab>/site.com » est lu « //site.com »).
+  assert.ok(bloc.includes("/[\\\\\\u0000-\\u001f]/.test(brut)"));
 });
 
 test("le bouton de soumission est desactive pendant l'appel, pas de double envoi", () => {

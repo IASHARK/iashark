@@ -160,6 +160,17 @@
 .op-tab td.is-on .lucide-minus{color:rgba(6,11,18,.5)}
 .op--tableau .op-tab-cta{max-width:448px;margin:32px auto 0}
 .op--tableau .op-cta{--radius:16px;min-height:52px;padding:0 20px;font:700 16px/1.2 Inter,"DM Sans",system-ui,sans-serif}
+/* Un bouton par formule (26/12/2026) : cyan plein pour la formule mise en avant, contour pour l'autre. */
+.op-tab-duo{display:grid;gap:22px;max-width:920px;margin:44px auto 0}
+.op-tab-f{display:grid;gap:10px;align-content:space-between}
+.op-tab-f p{margin:0;color:#a3b1c2;font-size:14.5px;line-height:1.45}
+.op-tab-f p b{color:#f4f7fb}
+.op-tab-prendre{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 14px;border-radius:16px;box-shadow:inset 0 0 0 1.5px rgba(32,213,239,.6);color:#f4f7fb;font-weight:700;font-size:15.5px;line-height:1.25;text-align:center;text-decoration:none;transition:background-color .2s ease,color .2s ease}
+.op-tab-f.is-on .op-tab-prendre{background:var(--op-cyan);box-shadow:none;color:#060b12}
+.op-tab-prendre:focus-visible{outline:2px solid #f4f7fb;outline-offset:3px}
+.op-tab-libre{margin:14px 0 0;text-align:center}
+.op-tab-libre a{display:inline-flex;align-items:center;min-height:44px;color:#f4f7fb;font-size:15px;text-underline-offset:4px;text-decoration:underline}
+@media (min-width:760px){.op-tab-duo{grid-template-columns:1fr 1fr}}
 .op-tab-note{margin:12px auto 0;max-width:62ch;color:#a3b1c2;font-size:12.5px;line-height:1.5;text-align:center;text-wrap:balance}
 @media (min-width:960px){
   .op-tab-titre{margin-bottom:56px;font-size:52px}

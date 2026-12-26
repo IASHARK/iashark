@@ -744,7 +744,7 @@
   // absolue ni un //hote, sinon la page devient une redirection ouverte.
   function retourApresConnexion() {
     var brut = new URLSearchParams(location.search).get('next') || '';
-    var interne = function (p) { return p && p.charAt(0) === '/' && p.charAt(1) !== '/' && p.indexOf('\\') === -1; };
+    var interne = function (p) { return p && p.charAt(0) === '/' && p.charAt(1) !== '/' && !/[\\\u0000-\u001f]/.test(p); };
     if (interne(brut)) return brut;
     try {
       var ref = document.referrer ? new URL(document.referrer) : null;
@@ -775,7 +775,7 @@
       // (create-checkout-session/trial.ts), donc ni « 0 € aujourd'hui » ni date d'essai (avocat du diable, 27/10/2026).
       window.IasharkOffrePro.mount($('offreCompte'), { mode: 'paiement', contexte: 'general', connecte: true, sansEssai: !!abo });
     }
-    if ($('aujourdhui') && window.IasharkAujourdhui) window.IasharkAujourdhui.mount($('aujourdhui'), {});
+    if ($('aujourdhui') && window.IasharkAujourdhui) window.IasharkAujourdhui.mount($('aujourdhui'), { abonne: !!ctx.isPro });
     if ($('activation')) monterActivation($('activation'));
     if ($('souscrire')) {
       // Seules les durees payables sont affichees (19/09/2026) : « meme acces

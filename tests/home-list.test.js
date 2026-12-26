@@ -135,7 +135,7 @@ test("accueil : plus aucune requete vers results/<jour>.json (onglet « Hier » 
   assert.ok(src.indexOf("day_yesterday") === -1 || !/var DAY_NAMES=\[[^\]]*day_yesterday/.test(src), "« Hier » absent des onglets");
 });
 
-test("accueil simplifie : ni banniere, ni recherche, ni filtres, ni bloc « Mes compétitions » separe", () => {
+test("accueil simplifie : ni banniere, ni filtres, ni bloc « Mes compétitions » separe", () => {
   const src = fs.readFileSync(path.join(root, "home-list.js"), "utf8");
   assert.doesNotMatch(src, /hl-banner|hl-search|hl-chip|data-hl-filter|home_banner_ready|hl-block"|fav_title|all_title/);
   const html = HL.renderDayBody([base(), base({ id: 2, league_key: "el", league: "Europa League" })], ctx({ upsellAfter: 3 }), helpers());
@@ -332,8 +332,8 @@ test("lien d'une ligne : vraie page indexable de la version (page_dirs), sinon m
   assert.match(HL.renderMatchRow(m, ctx(), H("gb"), 0), /href="\/gb\/match\.html\?id=1570383"/);
   assert.match(HL.renderMatchRow(m, ctx(), H("fr"), 0), /href="\/fr\/match\.html\?id=1570383"/);
   assert.match(HL.renderMatchRow(m, ctx(), H("mx"), 0), /href="\/mx\/match\.html\?id=1570383"/);
-  // Ligne verrouillee avec lockedHref « abonnement » : toujours la page d'abonnement.
-  assert.match(HL.renderMatchRow(m, ctx({ lockedHref: "abonnement" }), H("gb"), 0), /href="\/gb\/abonnement\.html"/);
+  // Ligne verrouillee avec lockedHref « abonnement » : toujours la page Tarifs (26/12/2026).
+  assert.match(HL.renderMatchRow(m, ctx({ lockedHref: "abonnement" }), H("gb"), 0), /href="\/gb\/pro\.html"/);
   // Sans I18N (Node) et sans versionDir injecte : repli sur match.html?id=.
   assert.equal(HL.matchHref(m, { lien: (p) => "/za/" + p }), "/za/match.html?id=1570383");
 });
@@ -370,4 +370,15 @@ test("match sans pari (17/11/2026) : dans la liste, ligne normale sans zone de p
   assert.equal(HL.sansPari({ id: 3, no_signal: true, no_signal_reason: "FIXTURE_NOT_UPCOMING" }), false);
   assert.equal(HL.sansPari({ id: 4, has_signal: true, no_signal: false }), false);
   assert.equal(HL.sansPari({ id: 5, past: true, no_signal: true, no_signal_reason: "AUCUN_MARCHE_AVEC_COTE_REELLE" }), false);
+});
+
+test("recherche : equipe ou championnat, sans accents, tous les jours affiches, aucun champ payant", () => {
+  const H = Object.assign(helpers(), { matchDay: (m) => m.jour, compareMatches: (a, b) => a.id - b.id });
+  const l = [base({ id: 1, jour: "a" }), base({ id: 2, jour: "b" })];
+  l[1].home = { n: "Beşiktaş" };
+  const days = [{ day: "a", rel: 1 }, { day: "b", rel: 1 }];
+  const html = HL.renderSearch(l, days, "besiktas", ctx(), H);
+  assert.equal((html.match(/class="hl-item/g) || []).length, 1);
+  assert.match(html, /Beşiktaş/);
+  assert.match(HL.renderSearch(l, days, "zzz", ctx(), H), /Aucun match trouvé/);
 });

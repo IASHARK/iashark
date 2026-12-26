@@ -69,7 +69,7 @@ function icones(){
   try{return (typeof module==='object'&&module.exports&&typeof require==='function')?require('./lib/icones.js'):null;}catch(e){return null;}
 }
 function ico(nom,cls){var I=icones();return I?I.svg(nom,cls||''):'';}
-var ICON={
+var ICON={loupe:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>',
   get star(){return ico('star','hl-ico');},
   get chev(){return ico('chevron-down','hl-chev');},
   get lock(){return ico('lock','hl-lock-ico');},
@@ -361,7 +361,7 @@ function renderMatchRow(m,ctx,H,index){
   // Rien si le match n'a pas encore ete regle.
   var verdict=m&&m.verdict==='win'?' hl-win':m&&m.verdict==='loss'?' hl-loss':'';
   var cls='hl-row hl-grid is-'+a.state+(a.free?' is-free':'')+(cd?' cd-'+cd.kind:'')+verdict;
-  var href=(a.state==='locked'&&ctx.lockedHref==='abonnement')?H.lien('abonnement.html'):H.lien('match.html?id='+encodeURIComponent(m.id));
+  var href=(a.state==='locked'&&ctx.lockedHref==='abonnement')?H.lien('pro.html'):H.lien('match.html?id='+encodeURIComponent(m.id));
 
   // Indicateurs PUBLICS reels uniquement.
   var tags=[];
@@ -506,6 +506,25 @@ function renderDayBody(all,ctx,H){
   return html+'</div>';
 }
 
+/* ---------- Recherche ---------- */
+// Sans accents ni majuscules : « besiktas » trouve « Beşiktaş ».
+function normal(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ı/g,'i').replace(/ø/g,'o').replace(/ł/g,'l').replace(/\s+/g,' ').trim();}
+function correspond(m,q){
+  var foin=normal([m.home&&m.home.n,m.away&&m.away.n,m.league,m.country].filter(Boolean).join(' '));
+  return q.split(' ').every(function(mot){return foin.indexOf(mot)!==-1;});
+}
+function renderSearch(matches,days,q,ctx,H){
+  var html='',idx=0;
+  (days||[]).forEach(function(d){
+    if(d.yesterday)return;
+    var l=(matches||[]).filter(function(m){return H.matchDay(m)===d.day&&correspond(m,q);}).sort(H.compareMatches);
+    if(!l.length)return;
+    html+='<section class="hl-trouve"><h3 class="hl-block-title"><span>'+esc(dayName(d))+'</span> <span class="hl-mine-n">'+l.length+'</span></h3><ul class="hl-rows">'
+      +l.map(function(m){return renderMatchRow(m,ctx,H,idx++);}).join('')+'</ul></section>';
+  });
+  return html||'<div class="hl-empty">'+ICON.cal+'<h3>'+esc(t('home_list.search_none','Aucun match trouvé'))+'</h3><p>'+esc(t('home_list.search_none_text','Essaie un autre nom d’équipe ou de championnat.'))+'</p></div>';
+}
+
 /* ---------- Composant ---------- */
 function mount(rootEl,options){
   options=options||{};
@@ -517,15 +536,16 @@ function mount(rootEl,options){
   try{collapsed=JSON.parse(root.sessionStorage.getItem(DEFAULTS.collapsedKey)||'{}')||{};}catch(e){collapsed={};}
   var ctx={isPro:!!options.isPro,hasAccount:!!options.hasAccount,freeMatchId:null,lockedHref:options.lockedHref||DEFAULTS.lockedHref,
     favorites:favorites,favMatches:favMatches,collapsed:collapsed,nowTs:Date.now()};
-  var state={status:'loading',matches:[],days:[],day:null,clock:H.localClock(),onRetry:null,veille:[],veilleJour:null};
+  var state={q:'',status:'loading',matches:[],days:[],day:null,clock:H.localClock(),onRetry:null,veille:[],veilleJour:null};
 
   rootEl.classList.add('hl');
   rootEl.innerHTML='<div class="hl-head"><h2 class="hl-title" id="hlTitle">'+esc(t('home_list.title','Matchs du jour'))+'</h2>'
     +'<p class="hl-sub">'+esc(t('home_list.subtitle','Heures dans ton fuseau · touche l’étoile pour suivre une compétition ou un match'))+'</p></div>'
     +'<div class="hl-dates" data-hl-dates></div>'
+    +'<div class="hl-cherche" role="search">'+ICON.loupe+'<input type="search" data-hl-q autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="'+esc(t('home_list.search','Chercher une équipe ou un championnat'))+'" placeholder="'+esc(t('home_list.search','Chercher une équipe ou un championnat'))+'"></div>'
     +'<p class="sr-only" role="status" aria-live="polite" data-hl-live></p>'
     +'<div id="hl-body" class="hl-body" role="tabpanel" data-hl-body></div>';
-  var $dates=rootEl.querySelector('[data-hl-dates]'),$body=rootEl.querySelector('[data-hl-body]'),$live=rootEl.querySelector('[data-hl-live]');
+  var $dates=rootEl.querySelector('[data-hl-dates]'),$body=rootEl.querySelector('[data-hl-body]'),$live=rootEl.querySelector('[data-hl-live]'),$q=rootEl.querySelector('[data-hl-q]');
 
   function announce(msg){$live.textContent='';setTimeout(function(){$live.textContent=msg;},30);}
   function hierJour(){return addDays(state.clock.day,-1);}
@@ -584,6 +604,12 @@ function mount(rootEl,options){
       return;
     }
     ctx.nowTs=Date.now();
+    if(state.q){
+      // Recherche (26/12/2026, demande de Clement) : dans TOUS les jours affiches, meme ligne et memes droits que la liste.
+      $body.classList.remove('hl-enter');
+      $body.innerHTML=renderSearch(state.matches,state.days,state.q,ctx,H);
+      return;
+    }
     var all=dayMatches();
     if(!all.length){
       $body.innerHTML='<div class="hl-empty">'+ICON.cal+'<h3>'+esc(t('home_list.empty_title','Aucun match analysé ce jour'))+'</h3>'
@@ -598,9 +624,10 @@ function mount(rootEl,options){
   function renderAll(animate){renderDates();renderBody(animate);}
 
   function selectDay(day,focus){
-    if(!day||day===state.day)return;
+    if(!day||(day===state.day&&!state.q))return;
     var d=state.days.filter(function(x){return x.day===day;})[0];
     if(!d||!d.count)return;
+    if(state.q){state.q='';$q.value='';}
     state.day=day;
     $dates.querySelectorAll('.hl-day').forEach(function(b){
       var on=b.getAttribute('data-hl-day')===day;
@@ -620,6 +647,13 @@ function mount(rootEl,options){
   }
   function pop(el,added){if(el){el.focus({preventScroll:false});if(added&&!reducedMotion())el.classList.add('is-pop');}}
 
+  $q.addEventListener('input',function(){
+    var q=normal($q.value);
+    if(q===state.q)return;
+    state.q=q;
+    renderBody(false);
+    if(q&&state.status==='ready')announce(countLabel($body.querySelectorAll('.hl-item').length));
+  });
   rootEl.addEventListener('click',function(e){
     var el=e.target.closest('button');
     if(!el||!rootEl.contains(el))return;
@@ -728,7 +762,7 @@ function mount(rootEl,options){
 }
 
 return {mount:mount,veilleListe:veilleListe,veilleAppel:veilleAppel,renderDateStrip:renderDateStrip,groupByLeague:groupByLeague,renderLeagueBlock:renderLeagueBlock,renderMatchRow:renderMatchRow,
-  renderMine:renderMine,renderDayBody:renderDayBody,matchStarHtml:matchStarHtml,
+  renderMine:renderMine,renderSearch:renderSearch,renderDayBody:renderDayBody,matchStarHtml:matchStarHtml,
   analysisFor:analysisFor,hasSignal:hasSignal,sansPari:sansPari,buildDays:buildDays,countdown:countdown,matchStatus:matchStatus,derbyName:derbyName,
   probBandOf:probBandOf,PROB_BANDS:PROB_BANDS,defaultHelpers:defaultHelpers,
   staticMatchPath:staticMatchPath,matchHref:matchHref};

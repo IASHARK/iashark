@@ -27,7 +27,7 @@
   // garde en sessionStorage pour checkout-succes / checkout-annule. Jamais
   // envoye au serveur, jamais un chemin externe.
   var RETOUR_KEY='iashark.checkout.return';
-  function cheminInterne(p){return typeof p==='string'&&p.charAt(0)==='/'&&p.charAt(1)!=='/'&&p.indexOf('\\')===-1;}
+  function cheminInterne(p){return typeof p==='string'&&p.charAt(0)==='/'&&p.charAt(1)!=='/'&&!/[\\\u0000-\u001f]/.test(p);}
   function cheminRetour(){
     var next=params.get('next')||'';
     if(cheminInterne(next))return next;

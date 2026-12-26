@@ -144,7 +144,7 @@
      redirection ouverte utilisable pour du hameconnage. */
   function destination() {
     var brut = new URLSearchParams(location.search).get('next') || '';
-    if (!brut || brut.charAt(0) !== '/' || brut.charAt(1) === '/' || brut.indexOf('\\') !== -1) return localHref('compte.html');
+    if (!brut || brut.charAt(0) !== '/' || brut.charAt(1) === '/' || /[\\\u0000-\u001f]/.test(brut)) return localHref('compte.html');
     return brut;
   }
 
@@ -155,7 +155,7 @@
      « Mon compte » au lieu de revenir sur son match. */
   function propagerNext() {
     var brut = new URLSearchParams(location.search).get('next') || '';
-    if (!brut || brut.charAt(0) !== '/' || brut.charAt(1) === '/' || brut.indexOf('\\') !== -1) return;
+    if (!brut || brut.charAt(0) !== '/' || brut.charAt(1) === '/' || /[\\\u0000-\u001f]/.test(brut)) return;
     var liens = document.querySelectorAll('a[href*="inscription.html"], a[href*="connexion.html"]');
     var avecNext = function (u) { return u.indexOf('next=') !== -1 ? u : u + (u.indexOf('?') === -1 ? '?' : '&') + 'next=' + encodeURIComponent(brut); };
     for (var i = 0; i < liens.length; i++) {
@@ -237,7 +237,7 @@
      et son prix (config/markets.json via lib/market-config.js, jamais ecrit ici), puis le
      paiement par Stripe. Duree lue en LISTE BLANCHE ; un ?next= externe est ignore. */
   function dureeDuRetour(brut) {
-    if (!brut || brut.charAt(0) !== '/' || brut.charAt(1) === '/' || brut.indexOf('\\') !== -1) return null;
+    if (!brut || brut.charAt(0) !== '/' || brut.charAt(1) === '/' || /[\\\u0000-\u001f]/.test(brut)) return null;
     var m = /^\/(?:[a-z]{2}\/)?abonnement\.html\?(?:[^#]*&)?duree=(week|month|year)(?:[&#]|$)/.exec(brut);
     return m ? m[1] : null;
   }

@@ -97,9 +97,11 @@ test("page d'abonnement : une colonne, le composant de paiement unique, ni table
   // Accueil et page Pro (26/12/2026, « tarifs A ») : tableau Gratuit / Pronos / Pronos + Combinés.
   const tab = OP.html({ mode: "vitrine", contexte: "general", plans, choisi: "month", jours: 0, connecte: false, uid: "a" });
   const inclus = (iv) => [...tab.matchAll(new RegExp('<td data-iv="' + iv + '"[\\s\\S]*?<\\/td>', "g"))].map((m) => (/>Inclus</.test(m[0]) ? 1 : 0)).join("");
-  assert.deepEqual([inclus("free"), inclus("pronos"), inclus("month")], ["110000", "111100", "111111"], "ce que donne chaque formule");
+  assert.deepEqual([inclus("free"), inclus("pronos"), inclus("month")], ["11100000", "11111000", "11111111"], "ce que donne chaque formule");
   assert.equal((tab.match(/aria-pressed="true"/g) || []).length, 1, "une formule choisie");
-  assert.equal((tab.match(/class="mu-shimmer op-cta"/g) || []).length, 1, "un seul gros bouton");
+  // 26/12/2026 (Clement : « on peut pas choisir prono simple ? ») : un bouton par formule.
+  assert.equal((tab.match(/class="[^"]*op-tab-prendre/g) || []).length, 2, "un bouton par formule");
+  assert.match(tab, /Choisir Pronos ·/);
   assert.match(tab, /Choisir Pronos \+ Combinés/);
   assert.match(tab, /Résiliable à tout moment/);
   assert.doesNotMatch(tab, /jours gratuits|essai|garanti|gagn/i);

@@ -541,9 +541,11 @@ section[aria-labelledby="seo-intro-title"] ul a:hover{text-decoration-color:curr
     <a href="/mx/inscription.html" class="haut__start" data-i18n="haut.start">Empezar</a>
   </div>
 </div></header>
+<!-- Bande des derniers paris regles, gagnes et perdus (lib/bandeau-preuves.js) : tout en haut (Clement, 26/12/2026), 44 px reserves. -->
+<style>#bandeauPreuves{box-sizing:border-box;height:44px;overflow:hidden}</style><div id="bandeauPreuves" class="bp" role="region" aria-label="Últimos resultados" data-i18n-attr="aria-label:bandeau_preuves.region" style="background:#0a1420"></div>
 <main>
 <!-- ACCUEIL (refonte du 26/12/2026) : la promesse et le match offert, la liste, les combines, la methode en trois
-     etapes, les resultats, les avis, et SEULEMENT ENSUITE les formules. Le visiteur voit le contenu avant le prix. -->
+     etapes, les avis, et SEULEMENT ENSUITE les formules. Le visiteur voit le contenu avant le prix. -->
 <section class="hero-stade a-hero" id="heroStade">
   <div class="hero-stade-bg" aria-hidden="true">
     <picture class="hero-stade-layer" data-depth="0.30"><source media="(orientation: portrait)" srcset="/assets/hero/stade-nuit-portrait.webp"><img src="/assets/hero/stade-nuit.webp" alt="" fetchpriority="high" decoding="async"></picture>
@@ -554,6 +556,7 @@ section[aria-labelledby="seo-intro-title"] ul a:hover{text-decoration-color:curr
     <div class="hero-stade-title lg:col-span-7">
       <h1 class="a-h1 m-0 text-ink"><span class="sr-only">IASHARK. </span>El fútbol, en probabilidades</h1>
       <p class="mb-0 mt-4 max-w-[34em] text-[16px] leading-relaxed text-[#c9d4e0] sm:text-[18px]" data-i18n="refonte.hero_sub">Las probabilidades de cada partido, calculadas cada día. Un análisis completo es gratis con una cuenta gratuita, sin tarjeta.</p>
+      <p class="preuve-hier preuve-hier--hero mt-4" data-preuve-hier hidden></p>
       <div class="mt-6 hidden flex-wrap gap-3 lg:flex">
         <a href="#decisions" class="a-btn" data-i18n="refonte.hero_cta">Ver los partidos de hoy</a>
         <a href="/mx/exemple-analyse.html" class="a-btn a-btn--doux">Ver un ejemplo de análisis</a>
@@ -594,13 +597,6 @@ section[aria-labelledby="seo-intro-title"] ul a:hover{text-decoration-color:curr
       <li class="flex items-start gap-4 rounded-[22px] bg-panel p-5 md:flex-col md:gap-5 md:p-7"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-chart-column h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v16a2 2 0 0 0 2 2h16"/> <path d="M18 17V9"/> <path d="M13 17V5"/> <path d="M8 17v-3"/></svg></span><div><h3 class="m-0 text-[17px] font-bold leading-snug text-ink">El modelo calcula</h3><p class="mt-1.5 text-[15px] leading-relaxed text-soft">Goles esperados y probabilidad de cada marcador y después de cada mercado. La probabilidad viene de nuestro cálculo del partido: últimos partidos de cada equipo, rival del día, árbitro.</p></div></li>
       <li class="flex items-start gap-4 rounded-[22px] bg-panel p-5 md:flex-col md:gap-5 md:p-7"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-cyan/10 text-cyan"><svg class="lucide lucide-target h-6 w-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/> <circle cx="12" cy="12" r="6"/> <circle cx="12" cy="12" r="2"/></svg></span><div><h3 class="m-0 text-[17px] font-bold leading-snug text-ink">Recibes la señal</h3><p class="mt-1.5 text-[15px] leading-relaxed text-soft">Una ficha clara: la apuesta, su probabilidad, de dónde viene y su fiabilidad.</p></div></li>
   </ol>
-</section>
-
-<!-- Derniers paris regles, gagnes et perdus (lib/bandeau-preuves.js) : 44 px reserves, pas de saut de page. -->
-<section class="pt-16 sm:pt-24">
-  <div class="mx-auto mb-4 flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 sm:px-8"><h2 class="m-0 text-[clamp(26px,3.4vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink" data-i18n="refonte.results_title">Últimos resultados, ganados y perdidos</h2><a href="/resultats.html" class="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-bold text-cyan no-underline hover:underline"><span data-i18n="refonte.results_link">Ver todos los resultados</span><svg class="lucide lucide-arrow-right h-[18px] w-[18px]" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></a></div>
-  <style>#bandeauPreuves{box-sizing:border-box;height:44px;overflow:hidden}</style><div id="bandeauPreuves" class="bp" role="region" aria-label="Últimos resultados" data-i18n-attr="aria-label:bandeau_preuves.region" style="background:#0a1420"></div>
-  <p class="preuve-hier preuve-hier--hero mx-4 mt-4" data-preuve-hier hidden></p>
 </section>
 
 <!-- Avis (lib/avis-clients.js) : rempli au montage, masque tant que le fichier n'est pas lu. -->

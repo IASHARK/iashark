@@ -13,6 +13,19 @@
 <meta property="og:image" content="https://iashark.com/icon-512.png">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="/assets/tailwind.css">
+<script>
+/* Page unique, dans la langue de la version du site consultee (iashark_dir), sinon celle du navigateur, sinon l'anglais.
+   <html lang> est pose AVANT i18n/i18n.js, qui s'en sert pour le haut, le menu et les libelles de paris. */
+(function(){
+  var L={fr:"fr",en:"en",gb:"en",za:"en",es:"es",mx:"es-mx",pt:"pt"},d="";
+  try{d=localStorage.getItem("iashark_dir")||"";}catch(e){}
+  var n=String((navigator.languages&&navigator.languages[0])||navigator.language||"fr").toLowerCase();
+  document.documentElement.lang=(L.hasOwnProperty(d)&&L[d])||(/^es-(?!es)/.test(n)?"es-mx":L[n.slice(0,2)]||"en");
+  // Premiere visite dans une autre langue : le menu mene a la version de cette langue, plus a /fr/.
+  if(!d&&document.documentElement.lang!=="fr")try{localStorage.setItem("iashark_dir",{"es-mx":"mx"}[document.documentElement.lang]||document.documentElement.lang);}catch(e){}
+})();
+</script>
+<script src="/i18n/i18n.js"></script>
 <style>
 /* Mise en page en classes Tailwind ; ici, seulement ce que le script remplit. */
 *{box-sizing:border-box}body{margin:0;color:#f4f7fb}:root{--muted:#a3b3c4}
@@ -94,11 +107,12 @@
    (preuves/bilan-recalibre.json, preuves/empreintes-paris.json,
    preuves/historique-complet.json). Le HTML affiche les valeurs officielles
    de la nomenclature du fondateur en secours sans JS ; le JSON les confirme
-   ou les remplace au chargement. i18n minimal : FR par defaut, EN sinon.
+   ou les remplace au chargement. Langues : fr, en, es, es-mx, pt (choisie en tete de page).
    Une donnee absente reste visible comme telle (« — »), elle n'est jamais devinee. */
 (function () {
   "use strict";
-  var fr = !/^en/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "fr");
+  var LG = document.documentElement.lang, fr = LG === "fr";
+  var TAG = { fr: "fr-FR", en: "en-GB", es: "es-ES", "es-mx": "es-MX", pt: "pt-PT" }[LG] || "en-GB";
   var T = fr ? {
     tag: "Résultats publiés", h1: "Résultats du modèle IASHARK",
     intro: 'Chaque analyse est <b>publiée avant le coup d\'envoi</b>, avec sa probabilité et la cote du marché, puis réglée par le score officiel. Ce que vous voyez ici sont des <b>comptes passés, horodatés et scellés</b> : une méthode, pas une garantie de résultat futur.',
@@ -166,17 +180,69 @@
     sumChaine: "How the chain is computed", thC: ["Day", "Bets that day", "Published salt", "Hash (truncated)"],
     genese: "genesis (first link)", liens: ["Sealed record (JSON)", "Report (JSON)", "Full methodology"],
     note18: "Statistical information, not a guarantee of results. A method, not a profit promise: no future result is guaranteed. Gamble responsibly — 18+ only.",
-    vide: "Data unavailable at the moment.", erreurs: "prev. hash"
+    vide: "Data unavailable at the moment.", erreurs: "prev. hash",
+    filtrer: "Filter",
+    methode: "Report: {n} picks settled since 22 July 2026, each published before kick-off with its probability and the market odds, then settled by the official score. Fixed 1-unit stake. Win rate = picks won / picks settled = {g} / {n} = {wr}. ROI is calculated with the actual odds recorded at the time of publication. Postponed or cancelled matches are counted as void and are not part of these {n} picks. No per-market detail is published until the full archive is large enough: one overall report, calculated the same way everywhere. 18+, nothing guarantees a future result.",
+    explication: "SHA-256 hash of the picks published each day, chained to the previous one. A pick altered afterwards or a removed link breaks the chain. Each day's salt is revealed two days later: empreinte_paris = SHA-256(salt + line break + canonical JSON of the day's picks, sorted by fixture_id, fields fixture_id, home, away, prediction, cote, model_probability, market, moteur, moteur_version, published_at, kickoff_at)."
   } ;
+  // Espagnol (Espagne, Mexique) et portugais : les textes affiches ; le reste retombe sur l'anglais.
+  var ES = {
+    h1: "Resultados del modelo IASHARK", maj: "balance del {date}",
+    hero: { wrL: "Acierto", roiL: "ROI, apuesta fija de 1 unidad", pubL: "Apuestas resueltas", ligL: "Ligas cubiertas" },
+    h2Depuis: "Desde el 22 de julio de 2026",
+    pDepuis: "Reparto de las {n} apuestas resueltas, publicadas antes del inicio del partido y resueltas con los marcadores oficiales. Los partidos aplazados o cancelados cuentan como nulos y no entran en este total.",
+    repWinL: "Ganadas", repLossL: "Perdidas",
+    h2AntiTriche: "Por qué estas apuestas no se pueden manipular",
+    pAntiTriche: "Desde el 3 de octubre de 2026, cada jornada de apuestas publicadas queda sellada.",
+    at: [
+      { t: "Publicada antes del partido", p: "Cada apuesta se publica <b>antes</b> del inicio del partido, con su <b>hora de publicación registrada</b>. Una apuesta que aparece después del partido no puede entrar en el historial." },
+      { t: "Huella SHA-256 encadenada", p: "Cada jornada de apuestas publicadas se sella con una <b>huella SHA-256 encadenada a la del día anterior</b>: modificar o quitar una apuesta rompe <b>todos los eslabones siguientes</b>. Cualquiera puede comprobarlo." },
+      { t: "Marcadores oficiales, nulos incluidos", p: "Los resultados vienen de los <b>marcadores oficiales</b>. Los partidos aplazados o cancelados cuentan como <b>nulos</b>, nunca se borran ni se sustituyen por otras apuestas." },
+      { t: "Historial sellado y público", p: "El historial sellado es <b>público</b>: el archivo <b>preuves/empreintes-paris.json</b> indica, día a día, el número de apuestas, la sal y la huella. El enlace está al final de esta página." }
+    ],
+    h2Methode: "Metodología", h2Chaine: "Cadena SHA-256: apuestas publicadas, selladas día a día",
+    chaineIntro: "Cada jornada de apuestas publicadas se sella con una huella SHA-256 que contiene la huella del día anterior: modificar una apuesta pasada rompe todos los eslabones siguientes. Hay {n} días sellados desde el {d}; la tabla muestra los 14 últimos. Solo las apuestas resueltas entran en el balance de arriba.",
+    sumChaine: "Cómo se calcula la cadena", thC: ["Día", "Apuestas del día", "Sal publicada", "Huella (recortada)"],
+    liens: ["Historial sellado (JSON)", "Balance (JSON)", "Metodología completa"],
+    note18: "Información estadística, no una garantía de resultado. Un método, no una promesa de ganancias: ningún resultado futuro está garantizado. Juega con responsabilidad: solo para mayores de 18 años.",
+    vide: "Dato no disponible por el momento.", filtrer: "Filtrar",
+    methode: "Balance: {n} apuestas resueltas desde el 22 de julio de 2026, cada una publicada antes del inicio del partido con su probabilidad y la cuota del mercado, y resuelta con el marcador oficial. Apuesta fija de 1 unidad. Porcentaje de acierto = apuestas ganadas / apuestas resueltas = {g} / {n} = {wr}. El ROI se calcula con las cuotas reales registradas en el momento de la publicación. Los partidos aplazados o cancelados cuentan como nulos y no entran en estas {n} apuestas. No se publica ningún detalle por mercado hasta que el archivo completo sea suficiente: un único balance global, calculado igual en todas partes. 18+, nada garantiza un resultado futuro.",
+    explication: "Huella SHA-256 de las apuestas publicadas cada día, encadenada a la anterior. Una apuesta modificada después o un eslabón retirado rompe la cadena. La sal de cada día se revela dos días más tarde: empreinte_paris = SHA-256(sal + salto de línea + JSON canónico de las apuestas del día, ordenadas por fixture_id, campos fixture_id, home, away, prediction, cote, model_probability, market, moteur, moteur_version, published_at, kickoff_at)."
+  };
+  var PT = {
+    h1: "Resultados do modelo IASHARK", maj: "balanço de {date}",
+    hero: { wrL: "Acerto", roiL: "ROI, aposta fixa de 1 unidade", pubL: "Apostas resolvidas", ligL: "Ligas cobertas" },
+    h2Depuis: "Desde 22 de julho de 2026",
+    pDepuis: "Repartição das {n} apostas resolvidas, publicadas antes do início do jogo e resolvidas com os resultados oficiais. Os jogos adiados ou cancelados contam como nulos e não entram neste total.",
+    repWinL: "Ganhas", repLossL: "Perdidas",
+    h2AntiTriche: "Porque é que estas apostas não podem ser manipuladas",
+    pAntiTriche: "Desde 3 de outubro de 2026, cada dia de apostas publicadas é selado.",
+    at: [
+      { t: "Publicada antes do jogo", p: "Cada aposta é publicada <b>antes</b> do início do jogo, com a sua <b>hora de publicação registada</b>. Uma aposta que apareça depois do jogo não pode entrar no histórico." },
+      { t: "Impressão SHA-256 encadeada", p: "Cada dia de apostas publicadas é selado com uma <b>impressão SHA-256 encadeada à do dia anterior</b>: alterar ou retirar uma aposta quebra <b>todos os elos seguintes</b>. Qualquer pessoa pode verificar." },
+      { t: "Resultados oficiais, nulos incluídos", p: "Os resultados vêm dos <b>marcadores oficiais</b>. Os jogos adiados ou cancelados contam como <b>nulos</b>, nunca são apagados nem substituídos por outras apostas." },
+      { t: "Histórico selado e público", p: "O histórico selado é <b>público</b>: o ficheiro <b>preuves/empreintes-paris.json</b> indica, dia a dia, o número de apostas, o sal e a impressão. A ligação está no fim desta página." }
+    ],
+    h2Methode: "Metodologia", h2Chaine: "Cadeia SHA-256: apostas publicadas, seladas dia a dia",
+    chaineIntro: "Cada dia de apostas publicadas é selado com uma impressão SHA-256 que contém a impressão do dia anterior: alterar uma aposta passada quebra todos os elos seguintes. Há {n} dias selados desde {d}; a tabela mostra os 14 últimos. Só as apostas resolvidas entram no balanço acima.",
+    sumChaine: "Como é calculada a cadeia", thC: ["Dia", "Apostas do dia", "Sal publicado", "Impressão (cortada)"],
+    liens: ["Histórico selado (JSON)", "Balanço (JSON)", "Metodologia completa"],
+    note18: "Informação estatística, não uma garantia de resultado. Um método, não uma promessa de ganhos: nenhum resultado futuro é garantido. Joga com responsabilidade: só para maiores de 18 anos.",
+    vide: "Dado indisponível de momento.", filtrer: "Filtrar",
+    methode: "Balanço: {n} apostas resolvidas desde 22 de julho de 2026, cada uma publicada antes do início do jogo com a sua probabilidade e a odd do mercado, e resolvida com o resultado oficial. Aposta fixa de 1 unidade. Taxa de acerto = apostas ganhas / apostas resolvidas = {g} / {n} = {wr}. O ROI é calculado com as odds reais registadas no momento da publicação. Os jogos adiados ou cancelados contam como nulos e não entram nestas {n} apostas. Nenhum detalhe por mercado é publicado enquanto o arquivo completo não for suficiente: um único balanço global, calculado da mesma forma em todo o lado. 18+, nada garante um resultado futuro.",
+    explication: "Impressão SHA-256 das apostas publicadas em cada dia, encadeada à anterior. Uma aposta alterada depois ou um elo retirado quebra a cadeia. O sal de cada dia é revelado dois dias mais tarde: empreinte_paris = SHA-256(sal + quebra de linha + JSON canónico das apostas do dia, ordenadas por fixture_id, campos fixture_id, home, away, prediction, cote, model_probability, market, moteur, moteur_version, published_at, kickoff_at)."
+  };
+  var X = /^es/.test(LG) ? ES : LG === "pt" ? PT : null;
+  for (var cle in X || {}) T[cle] = LG === "es-mx" && typeof X[cle] === "string" ? X[cle].replace("la cuota del", "el momio del").replace("las cuotas reales registradas", "los momios reales registrados") : X[cle];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function txt(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
   function html(id, v) { var el = document.getElementById(id); if (el) el.innerHTML = v; }
   function pct(v, dec, signe) {
     var n = Number(v); if (!isFinite(n)) return "—";
-    var s = n.toLocaleString(fr ? "fr-FR" : "en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    var s = n.toLocaleString(TAG, { minimumFractionDigits: dec, maximumFractionDigits: dec });
     return (signe && n > 0 ? "+" : "") + s + "\u202f%";
   }
-  function entier(v) { var n = Number(v); return isFinite(n) ? n.toLocaleString(fr ? "fr-FR" : "en-GB") : "—"; }
+  function entier(v) { var n = Number(v); return isFinite(n) ? n.toLocaleString(TAG) : "—"; }
   function lu(v) { return v == null || v === "" ? "—" : v; }
 
   txt("pageTag", T.tag);
@@ -205,8 +271,8 @@
   var L = document.querySelectorAll(".liens a");
   for (var li = 0; li < L.length && li < T.liens.length; li++) L[li].textContent = T.liens[li];
   if (!fr) {
-    document.documentElement.lang = "en";
-    document.title = "IASHARK model results — 77.4% win rate on 3,704 settled picks";
+    document.title = X ? T.h1 : "IASHARK model results — 77.4% win rate on 3,704 settled picks";
+    document.getElementById("filtres").setAttribute("aria-label", T.filtrer);
   }
 
   function lire(url) {
@@ -252,8 +318,9 @@
       if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * n / pj.regles_suivis)) + "%";
     });
     var gen = b.genere_le ? new Date(b.genere_le) : null;
-    txt("maj", gen && isFinite(gen.getTime()) ? T.maj.replace("{date}", gen.toLocaleDateString(fr ? "fr-FR" : "en-GB", { day: "2-digit", month: "long", year: "numeric" })) : "");
-    txt("pMethode", b.methode || T.vide);
+    txt("maj", gen && isFinite(gen.getTime()) ? T.maj.replace("{date}", gen.toLocaleDateString(TAG, { day: "2-digit", month: "long", year: "numeric" })) : "");
+    txt("pMethode", fr ? b.methode || T.vide : pj.regles_suivis == null ? T.vide
+      : T.methode.replace(/\{n\}/g, entier(pj.regles_suivis)).replace("{g}", entier(pj.wins)).replace("{wr}", pct(g.winrate, 1)));
     var rows = (Array.isArray(b.par_marche) ? b.par_marche : []).map(function (m) {
       var nom = T.marches[m.key] || String(m.key || "—");
       var wr = pct(m.winrate, 1), roi = pct(m.roi, 1, true);
@@ -267,14 +334,26 @@
   // et perdus ensemble ; rien n'est retire. Fichier absent : la section reste cachee.
   var L10 = fr ? { f: ["Tous", "Gagnés", "Perdus"], c: "Les {n} derniers : {g} gagnés, {p} perdus", r: { win: "Gagné", loss: "Perdu" }, plus: "Voir les paris précédents", cote: "Cote", h: "Derniers paris réglés" }
     : { f: ["All", "Won", "Lost"], c: "Last {n}: {g} won, {p} lost", r: { win: "Won", loss: "Lost" }, plus: "Show earlier picks", cote: "Odds", h: "Latest settled picks" };
+  if (/^es/.test(LG)) L10 = { f: ["Todas", "Ganadas", "Perdidas"], c: "Las {n} últimas: {g} ganadas, {p} perdidas", r: { win: "Ganada", loss: "Perdida" }, plus: "Ver las apuestas anteriores", cote: LG === "es" ? "Cuota" : "Momio", h: "Últimas apuestas resueltas" };
+  if (LG === "pt") L10 = { f: ["Todas", "Ganhas", "Perdidas"], c: "As {n} últimas: {g} ganhas, {p} perdidas", r: { win: "Ganha", loss: "Perdida" }, plus: "Ver as apostas anteriores", cote: "Odd", h: "Últimas apostas resolvidas" };
   document.addEventListener("DOMContentLoaded", function () {
-    lire("/preuves/bandeau.json").then(function (d) {
+    // Le dictionnaire d'abord : haut, menu et libelles de paris dans la langue de la page.
+    var I = window.I18N, pret = I && I.init ? I.init() : Promise.resolve();
+    if (I && I.href) document.getElementById("lienMethode").setAttribute("href", I.href("methodologie.html"));
+    // Selecteur de langue : la page est unique, on la recharge dans la langue choisie.
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[data-dir]");
+      if (!a) return;
+      e.preventDefault(); if (I) I.rememberChoice(a.getAttribute("data-dir")); location.reload();
+    });
+    Promise.all([lire("/preuves/bandeau.json"), pret]).then(function (q) {
+      var d = q[0];
       var B = window.IasharkMarketLabels, tous = ((d && d.simples && d.simples.items) || []).filter(function (x) { return x.r === "win" || x.r === "loss"; });
       if (!B || !tous.length) return;
       var filtre = 0, max = 12, zone = document.getElementById("filtres"), plus = document.getElementById("voirPlus");
       var g = tous.filter(function (x) { return x.r === "win"; }).length;
       var logo = function (id) { return Number(id) > 0 ? '<img src="https://media.api-sports.io/football/teams/' + Number(id) + '.png" alt="" width="20" height="20" loading="lazy" decoding="async">' : "<i></i>"; };
-      var jour = function (k) { var j = new Date(k).toLocaleDateString(fr ? "fr-FR" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }); return j.charAt(0).toUpperCase() + j.slice(1); };
+      var jour = function (k) { var j = new Date(k).toLocaleDateString(TAG, { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }); return j.charAt(0).toUpperCase() + j.slice(1); };
       var libelle = function (B, x) {
         var eq = { home: x.h, away: x.a }, a = null;
         try { a = x.m && B.marketIdLabel(x.m, eq); if (!a || a === x.m) a = x.p && B.marketLabel(x.p, eq); } catch (e) {}
@@ -285,7 +364,7 @@
         l.slice(0, max).forEach(function (x) {
           var j = jour(x.k), sc = String(x.s || "").split("-");
           if (j !== vu) { h += (vu ? "</ul>" : "") + '<h3 class="pj">' + esc(j) + '</h3><ul class="pl">'; vu = j; }
-          h += '<li class="pr"><div class="pe">' + logo(x.hi) + "<span>" + esc(x.h) + '</span></div><span class="ps">' + esc(sc.length === 2 ? sc[0] : "") + '</span><div class="pe">' + logo(x.ai) + "<span>" + esc(x.a) + '</span></div><span class="ps">' + esc(sc.length === 2 ? sc[1] : "") + '</span><div class="pp"><b>' + esc(libelle(B, x)) + "</b> <span>" + L10.cote + " " + esc(Number(x.c).toLocaleString(fr ? "fr-FR" : "en-GB", { minimumFractionDigits: 2 })) + '</span></div><span class="px ' + x.r + '">' + L10.r[x.r] + "</span></li>";
+          h += '<li class="pr"><div class="pe">' + logo(x.hi) + "<span>" + esc(x.h) + '</span></div><span class="ps">' + esc(sc.length === 2 ? sc[0] : "") + '</span><div class="pe">' + logo(x.ai) + "<span>" + esc(x.a) + '</span></div><span class="ps">' + esc(sc.length === 2 ? sc[1] : "") + '</span><div class="pp"><b>' + esc(libelle(B, x)) + "</b> <span>" + L10.cote + " " + esc(Number(x.c).toLocaleString(TAG, { minimumFractionDigits: 2 })) + '</span></div><span class="px ' + x.r + '">' + L10.r[x.r] + "</span></li>";
         });
         html("derniers", h + "</ul>"); plus.hidden = l.length <= max;
         for (var i = 0; i < 3; i++) zone.children[i].setAttribute("aria-pressed", String(i === filtre));
@@ -303,7 +382,7 @@
   function tronquer(s, n) { s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n) + "…" : s; }
   lire("/preuves/empreintes-paris.json").then(function (c) {
     if (!c || !Array.isArray(c.chaine)) { html("tbChaine", '<tr><td class="empty" colspan="4">' + esc(T.vide) + "</td></tr>"); return; }
-    txt("pChaineExplication", c.explication || "");
+    txt("pChaineExplication", fr ? c.explication || "" : T.explication);
     var parJour = {};
     c.chaine.forEach(function (m) { if (m && m.jour) parJour[m.jour] = m; });
     var jours = Object.keys(parJour).sort();

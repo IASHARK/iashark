@@ -43,9 +43,9 @@ html body :is(.op-cta,.mu-shimmer)::before,html body :is(.op-cta,.mu-shimmer)::a
 html body :is(.haut,header.site-header) .btn-login{border-radius:9999px}
 
 /* ---------- Cartes : surface pleine, sans trait ni halo ---------- */
-html body :is(.x-card,.op,.signal-card,.hl-league,.hl-offer-rows,.hl-mine-rows,.duel-b,.tq,.xn-carte,.xl-grille,.mt-course,.bt-c,.acv-match,.panel,.fxc,.rs,.cc,.h2h,.team,.duel,.next,.keyfig,.calc,.toc,.match-recovery){border-color:transparent;background-color:var(--t-carte);box-shadow:none}
+html body :is(.x-card,.op,.signal-card,.duel-b,.tq,.xn-carte,.xl-grille,.mt-course,.bt-c,.acv-match,.panel,.fxc,.rs,.cc,.h2h,.team,.duel,.next,.keyfig,.calc,.toc,.match-recovery){border-color:transparent;background-color:var(--t-carte);box-shadow:none}
 html body .op:has(>.op-tab-zone){background-color:transparent}
-html body :is(.x-card,.op,.hl-league,.hl-offer-rows,.hl-mine-rows,.panel,.tq,.xn-carte,.mt-course){border-radius:22px}
+html body :is(.x-card,.op,.panel,.tq,.xn-carte,.mt-course){border-radius:22px}
 
 /* ---------- Haut et barre du bas ---------- */
 html body header.haut{border-bottom-color:transparent;background:rgba(6,11,18,.86)}
@@ -107,25 +107,8 @@ html .hl-league-logo{width:34px;height:34px;border-radius:11px;box-shadow:none}
 html .hl-league-logo img{width:24px;height:24px}
 html .hl-league-name{font-size:16px;letter-spacing:-.015em}
 html :is(.hl-league-country,.hl-league-stats){font-size:13px}
-html .hl-grid{grid-template-columns:44px minmax(0,1fr) auto;column-gap:10px}
-html .hl-row{min-height:72px;padding:10px 16px 10px 14px;border-top-color:var(--t-trait)}
-html .hl-time{padding-top:2px;font-size:14px}
-html .hl-teams{gap:7px}
-html .hl-team{gap:10px;font-size:15.5px;font-weight:600;line-height:20px}
-html .hl-logo{width:20px;height:20px}
-html .hl-tag{height:20px;padding:0 9px;border-radius:9999px;font-size:11.5px}
-html .hl-meta{height:20px;margin-top:7px}
-html .hl-row .hu-badge.hl-probadge{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:9999px;background:rgba(160,190,220,.09);box-shadow:none}
-html .hl-row .hu-badge.hl-probadge .hl-lock-ico{width:15px;height:15px;color:var(--t-doux)}
-html .hl-row:hover .hu-badge.hl-probadge .hl-lock-ico{color:#20d5ef}
-html :is(.hl-none-t,.hl-ready){font-size:12.5px}
-html .hl-none-s{display:none}
 html .hl-band-note{font-size:13.5px}
-html .hl-freepill{height:30px;padding:0 13px;border:0;background:#20d5ef;color:#060b12;font-size:12.5px}
-html .hl-row.is-gated :is(.hl-ready,.hl-tag-free){display:none}
 html .hl-league-l1{align-items:center}
-html .hl-row.is-free{background:rgba(32,213,239,.07);box-shadow:none}
-@media(max-width:374px){html .hl-team{font-size:14.5px}}
 
 /* ---------- Tarifs ---------- */
 html body .op-title{font-family:var(--t-titre);letter-spacing:-.035em;text-transform:none}
@@ -161,8 +144,6 @@ html body .topbar .btn-login{border-radius:9999px;border-color:var(--t-trait)}
   html .haut .haut__actions{gap:4px}
   html .haut :is(.btn-login,.account-chip){padding-left:13px;padding-right:13px;font-size:13px}
   html .hl-league-country{display:none}
-  html .hl-freepill{padding:0 10px;font-size:11.5px}
-  html .hl-grid{grid-template-columns:40px minmax(0,1fr) auto;column-gap:6px}
   .a-offert{padding:16px}
   .a-offert .a-btn{font-size:15px;padding-left:12px;padding-right:12px}
 }

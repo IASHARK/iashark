@@ -367,8 +367,8 @@ function renderMatchRow(m,ctx,H,index){
   var tags=[];
   if(a.free)tags.push('<span class="hl-tag hl-tag-free">'+esc(t('home_list.free_chip','Offert'))+'</span>');
   if(derby)tags.push('<span class="hl-tag hl-tag-derby" title="'+esc(derby)+'">'+esc(t('home_list.derby_chip','Derby'))+'</span>');
-  // 26/12/2026 : l'heure est deja a gauche ; seuls « en cours », « termine », « reporte » et « commence bientot » se lisent ici.
-  if(cd&&cd.kind!=='in')tags.push('<span class="hl-tag hl-tag-time is-'+cd.kind+'" data-hl-ts="'+(isFinite(ts)?ts:'')+'"'+(cd.estimated?' title="'+esc(t('home_list.status_estimated','Statut estimé d’après l’heure du coup d’envoi'))+'"':'')+'>'+esc(cd.text)+'</span>');
+  if(cd)tags.push('<span class="hl-tag hl-tag-time is-'+cd.kind+'" data-hl-ts="'+(isFinite(ts)?ts:'')+'"'+(cd.estimated?' title="'+esc(t('home_list.status_estimated','Statut estimé d’après l’heure du coup d’envoi'))+'"':'')+'>'+esc(cd.text)+'</span>');
+  if(q)tags.push('<span class="hl-tag hl-tag-q is-'+q.level+'"><i aria-hidden="true"></i>'+esc(q.text)+'</span>');
   // 04/10/2026 : plus de pastille « N simulations ». L'ancien « 5 000 simulations »
   // ecrit en dur etait faux (le moteur v3 ne tire aucune simulation), et le
   // mathematicien interdit d'annoncer des tirages (verdicts du 04/10, d1). Le
@@ -382,9 +382,9 @@ function renderMatchRow(m,ctx,H,index){
     // (cadenas Lucide + « Débloquer avec Pro ») : plus de pilule ambree ni de fausses barres
     // dessinees (controle UX du 04/10 : l'or est reserve a la Selection en or).
     zone='<span class="hl-zone">'
-      
+      +(a.band?'<span class="hl-zone-top">'+bandHtml(a.band)+'</span>':'')
       +'<span class="hu-badge hl-probadge" aria-hidden="true">'+ICON.lock
-      +'</span></span>';
+      +'<span>'+esc(t('home_list.unlock','Débloquer avec Pro'))+'</span></span></span>';
   }else if(a.state==='open'){
     zone='<span class="hl-zone">'
       +(a.prob!=null
@@ -430,7 +430,7 @@ function renderMatchRow(m,ctx,H,index){
   return '<li class="hl-item'+(star?' has-star':'')+'">'+ouvrante
     +'<span class="hl-time"><span class="hl-kick">'+esc(heure)+'</span><span class="sd-t" data-sd-t hidden></span></span>'
     +'<span class="hl-teams">'+teamHtml(home,H,direct?'h':'')+teamHtml(away,H,direct?'a':'')+'</span>'
-    +(tags.length?'<span class="hl-meta">'+tags.join('')+'</span>':'')
+    +'<span class="hl-meta">'+tags.join('')+'</span>'
     +zone+fermante+star+'</li>';
 }
 

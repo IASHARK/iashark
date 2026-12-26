@@ -66,6 +66,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
     <!-- Match d'origine (abonnement-page.js#memoriserRetour) : c'est l'analyse que
          l'acheteur voulait lire ; on l'y ramene des que l'acces Pro est confirme. -->
     <a href="/fr/" id="ctaMatch" class="cta" hidden data-i18n="checkout_pages.success_cta_match">VOIR L'ANALYSE DU MATCH →</a>
+    <a href="/fr/connexion.html" data-href="connexion.html" id="ctaConnexion" class="cta" hidden data-i18n="checkout_pages.success_cta_login">SE CONNECTER →</a>
     <a href="/fr/compte.html" data-href="compte.html" id="ctaAccount" class="cta" data-i18n="checkout_pages.success_cta_account">ALLER À MON COMPTE →</a>
   </div>
 </div>
@@ -144,11 +145,18 @@ async function syncAccess(){
   }catch(e){}
 }
 
+// Paiement direct sans compte : le compte se cree cote serveur et le mot de passe se choisit par
+// e-mail. Aucune session n'est ouverte ici (l'adresse tapee chez Stripe n'est pas verifiee).
+function afficherConnexion(){
+  document.getElementById('ctaAccount').classList.add('secondary');
+  document.getElementById('ctaConnexion').hidden=false;
+}
+
 async function pollAccess(attempt){
   var statusEl = document.getElementById('statusTxt');
   try{
     var res = sb ? await avecDelai(sb.auth.getSession(),4000,null) : null;
-    if(!res || !res.data || !res.data.session){ statusEl.textContent = t('checkout_pages.success_login_needed','Connecte-toi pour voir ton nouvel accès.'); return; }
+    if(!res || !res.data || !res.data.session){ statusEl.textContent = t('checkout_pages.success_guest_login','Paiement reçu. Ouvre l’e-mail qu’on t’envoie pour choisir ton mot de passe et accéder à ton Pro. Pas d’e-mail ? Connecte-toi avec l’adresse utilisée pour payer.'); afficherConnexion(); return; }
     var ures = await avecDelai(sb.from('users').select('plan').eq('id', res.data.session.user.id).maybeSingle(),5000,null);
     if(ures && ures.data && ures.data.plan==='pro'){
       statusEl.textContent = t('checkout_pages.success_active','Accès Pro activé ✓');

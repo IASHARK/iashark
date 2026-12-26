@@ -1,6 +1,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
 import { validateConsent } from "./consent.ts";
+import { metaDirect, optionsDirect } from "./direct.ts";
 import { availability, priceMatches, resolvePriceId } from "./pricing.ts";
 import { isLiveStatus, needsPaymentFix, TRIAL_INTERVALS, trialDays } from "./trial.ts";
 import { normalizeCode } from "../_shared/affiliation.ts";
@@ -30,6 +31,7 @@ import { normalizeCode } from "../_shared/affiliation.ts";
 
 const SUPA_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPA_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const PAYMENT_PROVIDER = Deno.env.get("PAYMENT_PROVIDER") || "disabled";
 const STRIPE_SECRET_KEY = Deno.env.get("STRIPE_SECRET_KEY");
 const SITE_URL = Deno.env.get("SITE_URL") || "https://iashark.com";
@@ -144,6 +146,8 @@ Deno.serve(async (req: Request) => {
   let requestedMode: unknown = undefined;
   let requestedPromo: unknown = undefined;
   let requestedRef: unknown = undefined;
+  let direct = false;
+  let requestedVersion: unknown = undefined;
   try {
     const body = await req.clone().json();
     requestedMarket = body?.market;
@@ -151,6 +155,8 @@ Deno.serve(async (req: Request) => {
     requestedMode = body?.mode;
     requestedPromo = body?.promo;
     requestedRef = body?.ref;
+    direct = body?.direct === true;
+    requestedVersion = body?.terms_version;
     requestedDir = body?.dir;
     requestedConsent = body?.consent;
     requestedLocale = body?.consent?.locale || body?.locale || body?.dir;
@@ -184,13 +190,17 @@ Deno.serve(async (req: Request) => {
   const STRIPE_PRICE_ID_RESOLVED = resolution.priceId;
   const usedMarket = resolution.usedMarket;
   const usedInterval = resolution.interval;
+  const prixAttendu = { currency: resolution.currency, unitAmount: resolution.unitAmount, interval: usedInterval };
 
   // Consentement avant paiement (consent.ts) : acceptation des CGV, et pour
   // les marches fr/gb/za la demande expresse d'execution immediate (regime
   // deduit du marche RESOLU cote serveur, jamais d'un champ du navigateur).
   // Sans lui, aucune session Stripe n'est creee. Verifie avant tout appel
   // reseau (auth, Stripe).
-  const consent = validateConsent(requestedConsent, usedMarket, new Date().toISOString());
+  // Paiement direct : la case est affichee et exigee par Stripe (direct.ts), pas par notre page.
+  const consent = direct
+    ? { ok: true as const, metadata: metaDirect(usedMarket, requestedDir, requestedVersion, new Date().toISOString()) }
+    : validateConsent(requestedConsent, usedMarket, new Date().toISOString());
   if (!consent.ok) {
     console.log(`[create-checkout-session] marche="${usedMarket}" consentement incomplet (${consent.missing.join(",")}) - refus consent_required.`);
     return new Response(JSON.stringify({ ok: false, code: consent.code, missing: consent.missing, message: msg(MESSAGES, "consent_required", pickLocale(req, requestedLocale)) }), {
@@ -198,6 +208,8 @@ Deno.serve(async (req: Request) => {
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });
   }
+
+  const consentMeta = consent.metadata;
 
   // Authentification reelle du JWT (pas de confiance dans un id envoye par
   // le corps de la requete) - meme pattern que les autres fonctions Edge du
@@ -213,13 +225,31 @@ Deno.serve(async (req: Request) => {
     global: { headers: { Authorization: authHeader } },
   });
   const { data: userData, error: userError } = await supabaseAuth.auth.getUser();
-  if (userError || !userData.user) {
+  // Paiement direct sans compte : Stripe demande l'e-mail, stripe-webhook cree le compte une fois paye.
+  // Seulement avec la cle publique du site : une session expiree est refusee, jamais prise pour un visiteur.
+  const invite = direct && authHeader === "Bearer " + SUPA_ANON_KEY;
+  if (!invite && (userError || !userData.user)) {
     return new Response(JSON.stringify({ error: "unauthorized" }), {
       status: 401,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });
   }
   const user = userData.user;
+  if (invite || !user) {
+    // Sans compte, chacun peut appeler cette fonction : 20 ouvertures par 10 minutes et par adresse IP,
+    // 300 en tout (une adresse IP peut etre inventee). Au-dela, le site reprend le chemin avec compte.
+    if (SERVICE_KEY) {
+      const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+      const admin = createClient(SUPA_URL, SERVICE_KEY);
+      const { data: permis } = await admin.rpc("check_rate_limit", { p_key: "checkout_ip_" + ip, p_limit: 20, p_window_seconds: 600 });
+      const { data: total } = permis === false ? { data: false } : await admin.rpc("check_rate_limit", { p_key: "checkout_invites", p_limit: 300, p_window_seconds: 600 });
+      if (permis === false || total === false) {
+        return new Response(JSON.stringify({ ok: false, code: "rate_limited" }), { status: 429, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
+      }
+    }
+    const code = normalizeCode(requestedRef);
+    return await creerSession(null, "", code ? { affiliate_code: code } : {});
+  }
 
   // Aucun second abonnement : un compte deja abonne (quelle que soit la
   // duree, essai et impaye compris) change de duree dans le portail client,
@@ -282,13 +312,16 @@ Deno.serve(async (req: Request) => {
     console.error("[create-checkout-session] lecture du parrainage impossible :", (e as Error).message);
   }
 
+  return await creerSession(user, mapping?.stripe_customer_id || "", affiliateMeta);
+
+  async function creerSession(user: { id: string; email?: string } | null, clientStripe: string, affiliateMeta: Record<string, string>): Promise<Response> {
   try {
     const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
     // Prix affiche == prix facture : le Price configure doit correspondre
     // exactement a config/markets.json (devise, duree x1, montant TTC).
     const price = await stripe.prices.retrieve(STRIPE_PRICE_ID_RESOLVED);
-    if (!priceMatches(price, { currency: resolution.currency, unitAmount: resolution.unitAmount, interval: usedInterval })) {
-      console.error(`[create-checkout-session] Price Stripe incoherent pour ${usedMarket}/${usedInterval} : attendu ${resolution.unitAmount} ${resolution.currency}/${usedInterval}, recu ${price.unit_amount} ${price.currency}/${price.recurring?.interval}x${price.recurring?.interval_count} actif=${price.active} tax=${price.tax_behavior} - refus.`);
+    if (!priceMatches(price, prixAttendu)) {
+      console.error(`[create-checkout-session] Price Stripe incoherent pour ${usedMarket}/${usedInterval} : attendu ${prixAttendu.unitAmount} ${prixAttendu.currency}/${usedInterval}, recu ${price.unit_amount} ${price.currency}/${price.recurring?.interval}x${price.recurring?.interval_count} actif=${price.active} tax=${price.tax_behavior} - refus.`);
       return new Response(JSON.stringify({ ok: true, processed: false, market: usedMarket, interval: usedInterval, reason: "price_mismatch" }), {
         status: 200,
         headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
@@ -308,24 +341,25 @@ Deno.serve(async (req: Request) => {
     const baseSession = {
       mode: "subscription" as const,
       line_items: [{ price: STRIPE_PRICE_ID_RESOLVED, quantity: 1 }],
-      client_reference_id: user.id,
+      ...(user ? { client_reference_id: user.id } : {}),
       // Carte seulement (Apple Pay et Google Pay restent proposes) : sans
       // « Link », Stripe n'envoie plus de code par SMS au numero enregistre
       // chez Link pour cette adresse e-mail (client bloque le 29/10/2026 par
       // un code envoye a un numero qui n'etait pas le sien).
       payment_method_types: ["card" as const],
-      ...(mapping?.stripe_customer_id ? { customer: mapping.stripe_customer_id } : { customer_email: user.email }),
+      ...(clientStripe ? { customer: clientStripe } : user ? { customer_email: user.email } : {}),
+      ...(direct ? optionsDirect(usedMarket, requestedDir, SITE_URL) : {}),
       success_url: returnBase + "/checkout-succes.html?session_id={CHECKOUT_SESSION_ID}",
       cancel_url: returnBase + "/checkout-annule.html",
       // Trace durable du consentement (CGV, execution immediate, version des
       // CGV, langue, repertoire, horodatages client et serveur) sur la session
       // ET sur l'abonnement Stripe, qui survit a la session.
-      metadata: { market: usedMarket, plan: "pro", iashark_plan: usedInterval === "pronos" ? "pronos" : "combines", interval: usedInterval, ...consent.metadata },
-      subscription_data: { metadata: { market: usedMarket, plan: "pro", iashark_plan: usedInterval === "pronos" ? "pronos" : "combines", interval: usedInterval, ...consent.metadata } },
+      metadata: { market: usedMarket, plan: "pro", iashark_plan: usedInterval === "pronos" ? "pronos" : "combines", interval: usedInterval, ...consentMeta },
+      subscription_data: { metadata: { market: usedMarket, plan: "pro", iashark_plan: usedInterval === "pronos" ? "pronos" : "combines", interval: usedInterval, ...consentMeta } },
     };
     // Programme de partenaires : l'affilie (trace) sur la session ET sur l'abonnement.
-    Object.assign(baseSession.metadata, affiliateMeta);
-    Object.assign(baseSession.subscription_data.metadata, affiliateMeta);
+    Object.assign(baseSession.metadata, affiliateMeta, user ? {} : { invite: "1" });
+    Object.assign(baseSession.subscription_data.metadata, affiliateMeta, user ? {} : { invite: "1" });
     // Codes promo (campagne email du 25/09/2026), formule au mois uniquement :
     // les reductions en montant fixe ne doivent jamais rendre une semaine
     // gratuite. Par defaut, champ « code promo » sur la page Stripe. Si la page
@@ -364,6 +398,7 @@ Deno.serve(async (req: Request) => {
       status: 500,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });
+  }
   }
 });
 

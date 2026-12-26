@@ -3,6 +3,7 @@ import Stripe from "npm:stripe@17";
 // Programme de partenaires (03/10/2026) : empreinte de carte (essai coupe si
 // la carte a deja servi), commission de 40 % a chaque facture payee, reprise
 // sur remboursement ou contestation. Jamais bloquant pour l'abonnement.
+import { autreActif, estDoublon, motDePasseHasard, peutCreerCompte } from "../_shared/acces-invite.ts";
 import { recordCardAndGuardTrial, recordCommission, reverseCommission } from "./affiliation-hooks.ts";
 
 // Webhook de paiement — MASTER V2.1 §3.2/§23. DÉSACTIVÉ PAR DÉFAUT via
@@ -290,13 +291,21 @@ Deno.serve(async (req: Request) => {
 
   // Resout user_id <-> stripe_customer_id, en creant le mapping au passage
   // s'il n'existe pas encore (voir bugs n°1 et n°2 en tete de fichier).
-  async function resolveUserId(customerId: string): Promise<string | null> {
+  async function resolveUserId(customerId: string, sub?: Stripe.Subscription, deleted = false): Promise<string | null> {
     const { data: mapping } = await supabase
       .from("billing_customers")
       .select("user_id")
       .eq("stripe_customer_id", customerId)
       .maybeSingle();
     if (mapping) return mapping.user_id;
+    // Abonnement deja enregistre dont le client Stripe a ete remplace depuis : son compte est connu.
+    if (sub) {
+      const { data: connu } = await supabase.from("subscriptions").select("user_id").eq("stripe_subscription_id", sub.id).maybeSingle();
+      if (connu) return connu.user_id;
+    }
+    // Paiement direct sans compte : tant que rien n'est paye, aucun compte n'est touche.
+    const invite = sub?.metadata?.invite === "1";
+    if (invite && (deleted || !ACTIVE_LIKE_STATUSES.has(sub!.status))) return null;
 
     const customer = await stripe.customers.retrieve(customerId);
     const email = !customer.deleted ? customer.email : null;
@@ -305,13 +314,103 @@ Deno.serve(async (req: Request) => {
       return null;
     }
 
-    const userId = await findUserIdByEmail(email);
+    let userId = await findUserIdByEmail(email);
+    if (!userId && sub && peutCreerCompte(sub, deleted, Date.now())) userId = await creerCompteInvite(email, customerId, sub.metadata || {});
     if (!userId) return null;
-    await supabase.from("billing_customers").upsert(
-      { user_id: userId, stripe_customer_id: customerId },
-      { onConflict: "user_id" },
-    );
+    const { data: lien } = await supabase.from("billing_customers").select("stripe_customer_id").eq("user_id", userId).maybeSingle();
+    if (sub && invite) {
+      const lignes = await abonnements(userId);
+      if (estDoublon(sub, lignes, Date.now())) {
+        await rembourserDoublon(sub, userId);
+        return null;
+      }
+      if (!lien && !lignes.length) await securiserCompte(userId, customerId, sub.metadata?.consent_dir || "");
+      // Ancien abonnement impaye remplace par celui-ci : arrete, sinon Stripe le preleverait encore.
+      for (const l of lignes) {
+        if (l.stripe_subscription_id === sub.id || (l.status !== "past_due" && l.status !== "unpaid")) continue;
+        const ancien = await stripe.subscriptions.retrieve(l.stripe_subscription_id);
+        if (ancien.status === "past_due" || ancien.status === "unpaid") await stripe.subscriptions.cancel(ancien.id);
+      }
+    }
+    // Un client Stripe deja relie n'est remplace que par celui d'un abonnement en cours : un ancien
+    // evenement ne doit pas reprendre la place.
+    if (!lien || (sub && !deleted && ACTIVE_LIKE_STATUSES.has(sub.status))) {
+      await supabase.from("billing_customers").upsert(
+        { user_id: userId, stripe_customer_id: customerId },
+        { onConflict: "user_id" },
+      );
+    }
     return userId;
+  }
+
+  async function abonnements(userId: string) {
+    const { data, error } = await supabase.from("subscriptions").select("stripe_subscription_id,status,current_period_end").eq("user_id", userId);
+    if (error) throw new Error("lecture subscriptions: " + error.message);
+    return data || [];
+  }
+
+  // Deja abonne, mais a paye sans se connecter : on rend l'argent du second abonnement et on l'arrete.
+  // Le premier reste intact. Rembourser AVANT d'arreter : en cas d'erreur, Stripe renvoie l'evenement.
+  async function rembourserDoublon(sub: Stripe.Subscription, userId: string): Promise<void> {
+    const complet = await stripe.subscriptions.retrieve(sub.id, { expand: ["latest_invoice.payments"] });
+    if (complet.status === "canceled") return;
+    const facture = complet.latest_invoice as unknown as { amount_paid?: number; payments?: { data?: { payment?: { payment_intent?: string | { id: string } } }[] } } | null;
+    const pi = facture?.payments?.data?.map((p) => p.payment?.payment_intent).find(Boolean);
+    if (facture?.amount_paid) {
+      if (!pi) throw new Error("doublon " + sub.id + " : paiement a rembourser introuvable");
+      try {
+        await stripe.refunds.create({ payment_intent: typeof pi === "string" ? pi : pi.id, reason: "duplicate" }, { idempotencyKey: "doublon-" + sub.id });
+      } catch (e) {
+        // Deja rembourse (essai precedent, ou a la main) : il reste a arreter l'abonnement.
+        if ((e as { code?: string }).code !== "charge_already_refunded") throw e;
+      }
+    }
+    await stripe.subscriptions.cancel(sub.id);
+    console.log("[stripe-webhook] doublon " + sub.id + " rembourse et arrete.");
+    try {
+      await supabase.rpc("admin_alerte_creer", { p_type: "doublon", p_titre: "Double paiement remboursé", p_texte: "Un abonné a payé une deuxième fois sans se connecter. Le second paiement est remboursé et arrêté.", p_url: "/admin.html", p_meta: { uid: userId, sub: sub.id } });
+    } catch (_e) { /* alerte jamais bloquante */ }
+  }
+
+  // Compte gratuit qui existait deja. Le site n'exige pas de confirmer son adresse a l'inscription :
+  // quelqu'un d'autre a pu l'inscrire avec SON mot de passe pour recevoir l'abonnement. On change donc
+  // le mot de passe (Supabase ferme aussi les sessions) et le client choisit le sien par e-mail.
+  // Une seule fois par client Stripe ; un compte qui a deja paye n'est jamais touche.
+  async function securiserCompte(userId: string, customerId: string, dir: string): Promise<void> {
+    const { data } = await supabase.auth.admin.getUserById(userId);
+    if (!data?.user?.email || data.user.app_metadata?.cree_par_client_stripe === customerId) return;
+    const { error } = await supabase.auth.admin.updateUserById(userId, {
+      password: motDePasseHasard(), email_confirm: true, app_metadata: { cree_par_client_stripe: customerId },
+    });
+    if (error) throw new Error("compte a securiser: " + error.message);
+    await envoyerChoixMotDePasse(data.user.email, dir);
+  }
+
+  async function envoyerChoixMotDePasse(adresse: string, dir: string): Promise<void> {
+    try {
+      const base = Deno.env.get("SITE_URL") || "https://iashark.com";
+      const d = ["fr", "en", "es", "de", "it", "pt", "gb", "za", "mx"].includes(dir) ? "/" + dir : "";
+      // E-mail existant du site « choisir un mot de passe » : jamais bloquant.
+      const { error } = await supabase.auth.resetPasswordForEmail(adresse, { redirectTo: base + d + "/reinitialiser-mot-de-passe.html" });
+      if (error) throw error;
+    } catch (e) {
+      console.error("[stripe-webhook] e-mail de mot de passe non envoye :", (e as Error).message);
+    }
+  }
+
+  // Paiement direct sans compte (26/12/2026) : le compte est cree ici, une fois l'argent recu.
+  async function creerCompteInvite(email: string, customerId: string, meta: Record<string, string>): Promise<string | null> {
+    const adresse = email.trim().toLowerCase();
+    const { data, error } = await supabase.auth.admin.createUser({
+      email: adresse, email_confirm: true, password: motDePasseHasard(),
+      app_metadata: { cree_par_client_stripe: customerId },
+      // Parrainage : le declencheur affiliate_on_signup lit referred_by et verifie le partenaire.
+      user_metadata: { iashark_locale: meta.consent_locale || "fr", iashark_market: meta.consent_dir || "fr", iashark_marketing_opt_in: "false", ...(meta.affiliate_code ? { referred_by: meta.affiliate_code } : {}) },
+    });
+    // Deux evenements Stripe en meme temps : l'autre vient de creer le compte.
+    if (error || !data?.user) return await findUserIdByEmail(adresse);
+    await envoyerChoixMotDePasse(adresse, meta.consent_dir || "");
+    return data.user.id;
   }
 
   // Lookup email -> auth uid. public.users est alimentee par le trigger
@@ -323,9 +422,13 @@ Deno.serve(async (req: Request) => {
     const { data: profile } = await supabase
       .from("users")
       .select("id")
-      .ilike("email", normalized)
+      .ilike("email", normalized.replace(/[\\%_]/g, "\\$&"))
       .maybeSingle();
-    if (profile) return profile.id;
+    // public.users.email a pu etre modifiee par son proprietaire : seule l'adresse de connexion fait foi.
+    if (profile) {
+      const { data: compte } = await supabase.auth.admin.getUserById(profile.id);
+      if (compte?.user?.email?.toLowerCase() === normalized) return profile.id;
+    }
 
     // Pagination explicite : listUsers() sans arguments ne renvoie que les
     // 50 premiers comptes (bug n°2).
@@ -341,9 +444,15 @@ Deno.serve(async (req: Request) => {
   }
 
   // Renvoie l'id du compte IASHARK (pour les crochets du programme de partenaires).
-  async function applySubscription(sub: Stripe.Subscription, deleted: boolean): Promise<string> {
+  async function applySubscription(sub: Stripe.Subscription, deleted: boolean): Promise<string | null> {
     const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-    const userId = await resolveUserId(customerId);
+    const userId = await resolveUserId(customerId, sub, deleted);
+    // Paiement direct pas encore paye (ou compte supprime depuis) : rien a attribuer, l'evenement suivant s'en charge.
+    if (!userId && sub.metadata?.invite === "1") {
+      if (!peutCreerCompte(sub, deleted, Date.now())) return null;
+      // Double paiement rembourse par resolveUserId : rien a attribuer.
+      if ((await stripe.subscriptions.retrieve(sub.id)).status === "canceled") return null;
+    }
     if (!userId) {
       // On NE renvoie PAS un succes : un paiement encaisse dont on ne sait
       // pas encore a quel compte l'attribuer doit etre re-essaye par Stripe
@@ -367,6 +476,8 @@ Deno.serve(async (req: Request) => {
     // users.plan reflete l'etat reel de l'abonnement - jamais mis a jour
     // par le client (voir compte.html, aucune ecriture directe).
     const newPlan = !unpaidAfterTrial(sub, status) && grantsProAccess(status, periodEnd, billing.billing_interval) ? "pro" : "free";
+    // L'arret d'un ancien abonnement ne coupe jamais l'acces donne par un autre, encore en cours.
+    if (newPlan === "free" && autreActif(await abonnements(userId), sub.id, Date.now())) return userId;
     const { data: updated, error: planError } = await supabase
       .from("users")
       .update({ plan: newPlan, pronos_seulement: newPlan === "pro" && pronosSeulement(sub) })
@@ -394,11 +505,13 @@ Deno.serve(async (req: Request) => {
         const session = event.data.object as Stripe.Checkout.Session;
         const userId = session.client_reference_id;
         const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
-        if (!userId || !customerId) {
+        const invite = session.metadata?.invite === "1";
+        if (!customerId || (!userId && !invite)) {
           console.error("[stripe-webhook] checkout.session.completed sans client_reference_id/customer - impossible d'associer un utilisateur IASHARK.");
           break;
         }
-        await supabase.from("billing_customers").upsert({ user_id: userId, stripe_customer_id: customerId }, { onConflict: "user_id" });
+        // Paiement direct sans compte : applySubscription retrouve ou cree le compte par l'e-mail.
+        if (userId) await supabase.from("billing_customers").upsert({ user_id: userId, stripe_customer_id: customerId }, { onConflict: "user_id" });
         // Repli : si l'evenement d'abonnement est deja arrive/reparti avant
         // que ce mapping existe (bug n°1), on rattrape ici en recuperant
         // directement l'abonnement associe a la session.
@@ -406,6 +519,7 @@ Deno.serve(async (req: Request) => {
         if (subscriptionId) {
           const sub = await stripe.subscriptions.retrieve(subscriptionId);
           const uid = await applySubscription(sub, false);
+          if (!uid) break;
           // Empreinte de la carte : essai coupe si elle a deja servi (programme de partenaires, faille de l'essai).
           await recordCardAndGuardTrial(hooks, sub, uid);
           // Checkout reussi : confirmation d'achat, dans la langue du compte
@@ -421,7 +535,7 @@ Deno.serve(async (req: Request) => {
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
         const uid = await applySubscription(sub, event.type === "customer.subscription.deleted");
-        if (event.type !== "customer.subscription.deleted") await recordCardAndGuardTrial(hooks, sub, uid);
+        if (uid && event.type !== "customer.subscription.deleted") await recordCardAndGuardTrial(hooks, sub, uid);
         break;
       }
       case "invoice.paid":
@@ -444,7 +558,7 @@ Deno.serve(async (req: Request) => {
         const uid = await applySubscription(sub, false);
         // Programme de partenaires : facture PAYEE = commission de 40 % du HT
         // encaisse (0 pendant l'essai), 'pending' 30 jours. Unique par facture.
-        if (event.type !== "invoice.payment_failed") await recordCommission(hooks, invoice, sub, uid);
+        if (uid && event.type !== "invoice.payment_failed") await recordCommission(hooks, invoice, sub, uid);
         break;
       }
       case "charge.refunded":

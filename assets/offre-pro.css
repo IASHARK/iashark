@@ -133,44 +133,34 @@
 .op-tab-titre{margin:0 0 30px;color:#f4f7fb;font:400 29px/1.14 Anton,"Bebas Neue",Impact,sans-serif;letter-spacing:0;text-align:center;text-transform:uppercase;text-wrap:balance}
 .op-tab-titre span{color:var(--op-cyan)}
 .op-tab-boite{position:relative;--w:21.5%;--n:3}
-.op-tab-col{position:absolute;top:-10px;bottom:-10px;left:calc(100% - var(--w)*(var(--n) - var(--i)));width:var(--w);border-radius:20px;background:linear-gradient(180deg,#5fe6f8,#16bcd8);box-shadow:0 20px 60px rgba(32,213,239,.35);transition:left .5s cubic-bezier(.3,1.35,.5,1)}
-.op-tab-col .mu-beam{--border-beam-width:2px}
-.op-tab-col .mu-beam-i{--size:120px;--color-from:#fff;--color-to:#fff}
+.op-tab-col{position:absolute;top:-10px;bottom:-10px;left:calc(100% - var(--w)*(var(--n) - var(--i)));width:var(--w);border-radius:18px;background:rgba(32,213,239,.07);box-shadow:inset 0 0 0 1.5px rgba(32,213,239,.55)}
 .op-tab{position:relative;width:100%;margin:0;border:0;border-collapse:collapse;border-spacing:0;table-layout:fixed;text-align:center}
 .op-tab :is(th,td){padding:0;border:0;background:none}
 .op-tab col.op-tab-c{width:var(--w)}
 .op-tab thead th{padding-bottom:6px;font-weight:400;vertical-align:bottom}
-.op-tab-choix{display:block;width:100%;min-height:96px;margin:0;padding:8px 0 6px;border:0;border-radius:16px;background:none;color:#f4f7fb;font:inherit;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .25s ease}
-.op-tab-choix[aria-pressed="true"]{color:#060b12}
+.op-tab-choix{display:block;width:100%;padding:8px 5px 10px;border-radius:16px;color:#f4f7fb;line-height:1.2;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.op-tab thead th{vertical-align:top}
 .op-tab-choix:focus-visible{outline:2px solid #f4f7fb;outline-offset:-3px}
-.op-tab-choix[aria-pressed="true"]:focus-visible{outline-color:#060b12}
+.op-tab-btn{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;border-radius:12px;background:var(--op-cyan);color:#060b12;font-size:13.5px;font-weight:800;line-height:1.15;transition:background-color .2s ease}
+.op-tab-prendre:hover .op-tab-btn{background:#5fe6f8}
+.op-tab-prendre[aria-busy="true"] .op-tab-btn{opacity:.55}
+.op-tab td[data-iv]:not([data-iv="free"]){cursor:pointer}
+.op-tab-msg{min-height:20px;margin:18px 0 0;color:#a3b1c2;font-size:13.5px;text-align:center}
 .op-tab-nom{display:flex;align-items:flex-end;justify-content:center;min-height:32px;font-size:12.5px;font-weight:600;line-height:1.25}
 .op-tab-choix b{display:block;margin-top:6px;font-size:21px;font-weight:700;line-height:1;letter-spacing:-.04em;white-space:nowrap}
 .op-tab--long .op-tab-choix b{font-size:17px}
 @media (max-width:379px){.op-tab .op-tab-nom{font-size:10.5px}}
 .op-tab-choix small{display:block;margin-top:5px;color:#a3b1c2;font-size:12px;line-height:1.2;transition:color .25s ease}
-.op-tab-choix[aria-pressed="true"] small{color:rgba(6,11,18,.78)}
 .op-tab tbody th{height:50px;padding-right:6px;color:#f4f7fb;font-size:13.5px;font-weight:500;line-height:1.3;text-align:left}
 .op-tab-lib{display:flex;align-items:center;gap:12px}
 .op-tab-lib .lucide{display:none;flex:none;width:22px;height:22px;color:var(--op-cyan);stroke-width:1.8}
 .op-tab-l{display:none}
 .op-tab td .lucide{display:block;width:21px;height:21px;margin:0 auto;color:var(--op-cyan);stroke-width:3;transition:color .25s ease}
 .op-tab td .lucide-minus{width:16px;height:16px;color:rgba(255,255,255,.35);stroke-width:2}
-.op-tab td.is-on .lucide{color:#060b12}
-.op-tab td.is-on .lucide-minus{color:rgba(6,11,18,.5)}
 .op--tableau .op-tab-cta{max-width:448px;margin:32px auto 0}
 .op--tableau .op-cta{--radius:16px;min-height:52px;padding:0 20px;font:700 16px/1.2 Inter,"DM Sans",system-ui,sans-serif}
-/* Un bouton par formule (26/12/2026) : cyan plein pour la formule mise en avant, contour pour l'autre. */
-.op-tab-duo{display:grid;gap:22px;max-width:920px;margin:44px auto 0}
-.op-tab-f{display:grid;gap:10px;align-content:space-between}
-.op-tab-f p{margin:0;color:#a3b1c2;font-size:14.5px;line-height:1.45}
-.op-tab-f p b{color:#f4f7fb}
-.op-tab-prendre{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 14px;border-radius:16px;box-shadow:inset 0 0 0 1.5px rgba(32,213,239,.6);color:#f4f7fb;font-weight:700;font-size:15.5px;line-height:1.25;text-align:center;text-decoration:none;transition:background-color .2s ease,color .2s ease}
-.op-tab-f.is-on .op-tab-prendre{background:var(--op-cyan);box-shadow:none;color:#060b12}
-.op-tab-prendre:focus-visible{outline:2px solid #f4f7fb;outline-offset:3px}
 .op-tab-libre{margin:14px 0 0;text-align:center}
 .op-tab-libre a{display:inline-flex;align-items:center;min-height:44px;color:#f4f7fb;font-size:15px;text-underline-offset:4px;text-decoration:underline}
-@media (min-width:760px){.op-tab-duo{grid-template-columns:1fr 1fr}}
 .op-tab-note{margin:12px auto 0;max-width:62ch;color:#a3b1c2;font-size:12.5px;line-height:1.5;text-align:center;text-wrap:balance}
 @media (min-width:960px){
   .op-tab-titre{margin-bottom:56px;font-size:52px}
@@ -181,6 +171,8 @@
   .op-tab-choix b{margin-top:8px;font-size:40px}
   .op-tab--long .op-tab-choix b{font-size:34px}
   .op-tab-choix small{font-size:14px}
+  .op-tab-choix{padding-inline:16px}
+  .op-tab-btn{min-height:48px;margin-top:18px;font-size:16px}
   .op-tab tbody th{height:62px;font-size:17px}
   .op-tab-lib .lucide{display:block}
   .op-tab-s{display:none}
@@ -188,5 +180,5 @@
   .op--tableau .op-tab-cta{margin-top:52px}
   .op-tab-note{margin-top:18px;font-size:14px}
 }
-@media (prefers-reduced-motion:reduce){.op-tab-col,.op-tab-choix,.op-tab td .lucide{transition:none}}
+@media (prefers-reduced-motion:reduce){.op-tab-btn,.op-tab td .lucide{transition:none}}
 @media (min-width:1160px){.op.op--tableau{overflow-x:visible}}

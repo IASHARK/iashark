@@ -147,7 +147,7 @@ test("offre-pro : tableau sur l'accueil, deux cartes au cadenas (Pronos, Pronos 
   for (const k of MARKET_KEYS) {
     const offer = lib.proOffer(MARKETS[k].prices, MARKETS[k].currency, MARKETS[k].intlLocale, MARKETS[k].checkoutOpen);
     const tab = OP.html({ mode: "vitrine", contexte: "general", plans: offer.intervals, choisi: "month", jours: 0, connecte: false, uid: "t" });
-    assert.equal((tab.match(/class="op-tab-choix"/g) || []).length, 3, k + " : gratuit et deux formules");
+    assert.equal((tab.match(/class="op-tab-choix[" ]/g) || []).length, 3, k + " : gratuit et deux formules");
     assert.ok(offer.intervals.every((x) => tab.includes(x.text)), k + " : les deux prix dans le tableau");
     assert.doesNotMatch(tab, /essai|jours gratuits|semaine|\/ an|Garantie|rembours/i, k);
     const html = OP.html({ mode: "vitrine", contexte: "match", plans: offer.intervals, choisi: "month", jours: 0, connecte: false, uid: "t" });

@@ -9,7 +9,7 @@ on:
       fonction:
         description: "Fonction a mettre en ligne"
         type: choice
-        options: [match-data, create-checkout-session]
+        options: [match-data, create-checkout-session, stripe-webhook]
         default: match-data
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: '22'
       - name: Tests de la fonction
-        run: node --test tests/match-data-offert.test.js tests/match-data-repli-offert.test.js
+        run: node --test tests/match-data-offert.test.js tests/match-data-repli-offert.test.js tests/paiement-direct.test.js
       - name: Mise en ligne
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

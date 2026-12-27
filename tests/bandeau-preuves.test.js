@@ -85,12 +85,13 @@ test("affichage : la bande seule (aucune ligne de texte), cote sur chaque ligne,
   const d = B.construireBandeau({ simples, tickets: [], jambes: [], matchs: [], maintenant: MAINTENANT, genereLe: "2026-10-26T10:33:33.000Z" });
   const h = B.html(d);
   assert.equal(h.tete, undefined, "plus de ligne de texte au-dessus de la bande");
-  assert.doesNotMatch(h.rail, /depuis le|Défilé|derniers paris simples|mis à jour/, "ni compte ni titre dans la bande");
+  assert.doesNotMatch(h.rail, /depuis le|Défilé|mis à jour/, "pas de titre dans la bande");
   assert.equal((h.rail.match(/class="bp-c">1,50</g) || []).length, 3, "la cote sur chaque ligne");
   assert.equal((h.rail.match(/bp-it bp-win/g) || []).length, 2);
   assert.equal((h.rail.match(/bp-it bp-loss/g) || []).length, 1);
-  // Ordre du defile (30/11/2026) : chronologique (plus recent d'abord), gagnes non remontes ; rien de retire.
-  assert.deepEqual([...h.rail.matchAll(/bp-it bp-(win|loss)/g)].map((m) => m[1]), ["win", "loss", "win"]);
+  // Ordre du defile (27/12/2026) : gagnes d'abord, avec la date sur chaque pari ; rien de retire.
+  assert.equal((h.rail.match(/class="bp-d">25\/10</g) || []).length, 3, "la date sur chaque pari");
+  assert.deepEqual([...h.rail.matchAll(/bp-it bp-(win|loss)/g)].map((m) => m[1]), ["win", "win", "loss"]);
   // Code de la consommation L121-2 a L121-4 : aucun argument de gain, aucune promesse, aucun taux presente comme tel.
   const tout = h.rail + h.aria;
   assert.doesNotMatch(tout, /mise|gains?\b|garanti|€|esp[ée]rance|taux|r[ée]ussite|%|rentab|profit|b[ée]n[ée]fice/i);
@@ -98,6 +99,15 @@ test("affichage : la bande seule (aucune ligne de texte), cote sur chaque ligne,
   assert.equal(B.html({ simples: { n: 0, items: [] }, compte: { depuis: "2026-10-04", gagnes: 0, perdus: 0 } }), null, "sans pari regle : rien (bandeau replie)");
   // Le fichier publie garde son compte (historique), meme s'il n'est plus affiche.
   assert.deepEqual([d.compte.gagnes, d.compte.perdus], [2, 1]);
+});
+
+test("ordre du defile : 4 G, 1 P, 3 G, 2 P, puis 3 G 1 P ; perdus restants a la fin ; rien de retire", () => {
+  const faire = (g, p, a) => [].concat(Array.from({ length: p }, (_, i) => ({ id: "P" + i, p: true })), Array.from({ length: a }, (_, i) => ({ id: "A" + i })), Array.from({ length: g }, (_, i) => ({ id: "G" + i, g: true })));
+  const forme = (l) => B.ordreDefile(l).map((x) => x.id[0]).join("");
+  assert.equal(forme(faire(13, 8, 1)), "GGGGPGGGPPGGGPGGGAPPPP");
+  assert.equal(forme(faire(0, 2, 0)), "PP");
+  assert.equal(forme(faire(5, 0, 0)), "GGGGG");
+  for (const l of [faire(27, 13, 6), faire(1, 30, 2)]) assert.deepEqual(B.ordreDefile(l).map((x) => x.id).sort(), l.map((x) => x.id).sort());
 });
 
 test("affichage : style de la bande (44 px, defile regulier, pause au survol et au toucher, sans animation si demande)", () => {
@@ -292,11 +302,3 @@ test("ticket publie apres (ou a) son premier coup d'envoi, ou sans heures : jama
   assert.match(wf, /tickets_du_jour\?select=jour,type,contenu,meta,publie_a,premier_coup_envoi&type=in\.\(x5,x10,or\)/);
 });
 
-// Ordre du defile (30/11/2026, audit conversion) : chronologique, jamais « gagnes d'abord » ; rien n'est retire.
-test("defile : ordre chronologique conserve, gagnes et perdus melanges tels quels", () => {
-  const it = (k, g) => ({ k: k, g: g });
-  const items = [it("10", false), it("09", false), it("08", true), it("07", false), it("06", true), it("05", true), it("04", true), it("03", true), it("02", true), it("01", false)];
-  const o = B.ordreDefile(items).map((i) => i.k + (i.g ? "G" : "P"));
-  assert.deepEqual(o, ["10P", "09P", "08G", "07P", "06G", "05G", "04G", "03G", "02G", "01P"]);
-  assert.equal(B.ordreDefile([it("1", false), it("2", true)]).map((i) => i.k).join(), "1,2", "un perdu recent reste en tete");
-});

@@ -1,10 +1,10 @@
 {
  "version": 1,
- "genere_le": "2026-12-26T07:04:45.517Z",
- "jour": "2026-12-26",
+ "genere_le": "2026-12-27T06:54:35.622Z",
+ "jour": "2026-12-27",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-26. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-27. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
@@ -19,10 +19,21 @@
      "c": 1.91,
      "r": "gagne",
      "cc": 1.91
+    },
+    {
+     "j": "2026-12-26",
+     "f": 1563350,
+     "h": "Charlton",
+     "a": "Southampton",
+     "m": "total-shots-over-28_5",
+     "p": "Plus de 28,5 tirs",
+     "c": 1.73,
+     "r": "gagne",
+     "cc": 3.3
     }
    ],
-   "gagnes": 1,
-   "cote": 1.91,
+   "gagnes": 2,
+   "cote": 3.3,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -746,10 +757,21 @@
      "c": 1.91,
      "r": "gagne",
      "cc": 1.91
+    },
+    {
+     "j": "2026-12-26",
+     "f": 1563350,
+     "h": "Charlton",
+     "a": "Southampton",
+     "m": "total-shots-over-28_5",
+     "p": "Plus de 28,5 tirs",
+     "c": 1.73,
+     "r": "gagne",
+     "cc": 3.3
     }
    ],
    "bilan": {
-    "gagnes": 39,
+    "gagnes": 40,
     "perdus": 23,
     "annules": 1,
     "non_regles": 1,
@@ -758,31 +780,19 @@
   },
   {
    "rang": 2,
-   "paliers": [
-    {
-     "j": "2026-12-23",
-     "f": 1643083,
-     "h": "Hatta SC",
-     "a": "Dubai United",
-     "m": "away-team-under-15",
-     "p": "Dubai United : moins de 1,5 but",
-     "c": 1.83,
-     "r": "gagne",
-     "cc": 1.83
-    }
-   ],
-   "gagnes": 1,
-   "cote": 1.83,
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-22",
-    "n": 2,
-    "h": "Sporting CP",
-    "a": "Estoril",
-    "p": "Moins de 3,5 buts",
-    "k": 1.83
+    "j": "2026-12-26",
+    "n": 1,
+    "h": "Leicester",
+    "a": "AFC Wimbledon",
+    "p": "Leicester : moins de 2,5 buts",
+    "k": 1.8
    },
    "objectifs": [
     {
@@ -1475,11 +1485,22 @@
      "c": 1.83,
      "r": "gagne",
      "cc": 1.83
+    },
+    {
+     "j": "2026-12-26",
+     "f": 1564479,
+     "h": "Leicester",
+     "a": "AFC Wimbledon",
+     "m": "home-team-under-25",
+     "p": "Leicester : moins de 2,5 buts",
+     "c": 1.8,
+     "r": "perdu",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 36,
-    "perdus": 24,
+    "perdus": 25,
     "annules": 0,
     "non_regles": 1,
     "objectifs": 3
@@ -1487,53 +1508,19 @@
   },
   {
    "rang": 3,
-   "paliers": [
-    {
-     "j": "2026-12-18",
-     "f": 1575257,
-     "h": "Bayern München",
-     "a": "Werder Bremen",
-     "m": "home-team-under-25",
-     "p": "Bayern Munich : moins de 2,5 buts",
-     "c": 2,
-     "r": "gagne",
-     "cc": 2
-    },
-    {
-     "j": "2026-12-19",
-     "f": 1570072,
-     "h": "Burgos",
-     "a": "Girona",
-     "m": "over-25",
-     "p": "Plus de 2,5 buts",
-     "c": 2.05,
-     "r": "gagne",
-     "cc": 4.1
-    },
-    {
-     "j": "2026-12-20",
-     "f": 1593392,
-     "h": "Panathinaikos",
-     "a": "Iraklis 1908",
-     "m": "away-team-over-05",
-     "p": "Iraklis 1908 : plus de 0,5 but",
-     "c": 2,
-     "r": "gagne",
-     "cc": 8.2
-    }
-   ],
-   "gagnes": 3,
-   "cote": 8.2,
+   "paliers": [],
+   "gagnes": 0,
+   "cote": null,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-17",
-    "n": 1,
-    "h": "Atalanta",
-    "a": "Mjallby AIF",
-    "p": "Atalanta : moins de 2,5 buts",
-    "k": 2.1
+    "j": "2026-12-26",
+    "n": 3,
+    "h": "Moghreb Tetouan",
+    "a": "FAR Rabat",
+    "p": "Moghreb Tetouan : plus de 0,5 but",
+    "k": 2
    },
    "objectifs": [
     {
@@ -2055,11 +2042,22 @@
      "c": 2,
      "r": "gagne",
      "cc": 8.2
+    },
+    {
+     "j": "2026-12-26",
+     "f": 1657504,
+     "h": "Moghreb Tetouan",
+     "a": "FAR Rabat",
+     "m": "home-team-over-05",
+     "p": "Moghreb Tetouan : plus de 0,5 but",
+     "c": 2,
+     "r": "perdu",
+     "cc": null
     }
    ],
    "bilan": {
     "gagnes": 26,
-    "perdus": 19,
+    "perdus": 20,
     "annules": 1,
     "non_regles": 0,
     "objectifs": 2

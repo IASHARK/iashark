@@ -1,26 +1,38 @@
 {
  "version": 1,
- "genere_le": "2026-12-31T07:43:49.432Z",
- "jour": "2026-12-31",
+ "genere_le": "2027-01-02T07:34:50.432Z",
+ "jour": "2027-01-02",
  "debut": "2026-10-06",
  "objectif": 10,
- "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2026-12-31. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
+ "regle": "Montante n = pari classe n de la Selection en or de chaque jour (table tickets_du_jour, type or, publiee avant son premier coup d'envoi), depuis le 2026-10-06, jours avant le 2027-01-02. Pari regle par lib/bandeau-preuves.js#creerRegleur (archive, meme marche, sinon score final), sinon par un calcul precedent, sinon par les faits du match chez API-Sports (score reglementaire, score a la pause, buts sans contre son camp, minutes jouees). Gagne : palier suivant, cote cumulee = produit des cotes gagnees (au centime, moitie vers le haut). Perdu : retour au palier 1. Annule (match reporte, annule ou abandonne ; buteur qui n'a pas joue) : ne compte pas. Un jour sans Selection en or ne casse pas la serie. Cote 10 atteinte : objectif annonce, retour au palier 1. Pas de resultat : en attente ; aucune donnee 72 h apres la fin du match : non regle, retour au palier 1 (jamais compte gagne). historique : tous les paris depuis le debut, cc = cote cumulee apres le pari.",
  "montantes": [
   {
    "rang": 1,
-   "paliers": [],
-   "gagnes": 0,
-   "cote": null,
+   "paliers": [
+    {
+     "j": "2027-01-01",
+     "f": 1563371,
+     "h": "Birmingham",
+     "a": "Portsmouth",
+     "m": "total-shots-on-target-over-7_5",
+     "p": "Plus de 7,5 tirs cadrés",
+     "c": 1.91,
+     "r": "gagne",
+     "cc": 1.91
+    }
+   ],
+   "gagnes": 1,
+   "cote": 1.91,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
     "t": "perdu",
-    "j": "2026-12-30",
+    "j": "2026-12-31",
     "n": 0,
-    "h": "Hapoel Ramat Gan",
-    "a": "Hapoel Tel Aviv",
-    "p": "Hapoel Ramat Gan : plus de 0,5 but",
-    "k": 1.73
+    "h": "Al Kholood",
+    "a": "Al-Hazm",
+    "p": "Al Kholood : plus de 1,5 but",
+    "k": 1.83
    },
    "objectifs": [
     {
@@ -789,11 +801,33 @@
      "c": 1.73,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2026-12-31",
+     "f": 1603121,
+     "h": "Al Kholood",
+     "a": "Al-Hazm",
+     "m": "home-team-over-15",
+     "p": "Al Kholood : plus de 1,5 but",
+     "c": 1.83,
+     "r": "perdu",
+     "cc": null
+    },
+    {
+     "j": "2027-01-01",
+     "f": 1563371,
+     "h": "Birmingham",
+     "a": "Portsmouth",
+     "m": "total-shots-on-target-over-7_5",
+     "p": "Plus de 7,5 tirs cadrés",
+     "c": 1.91,
+     "r": "gagne",
+     "cc": 1.91
     }
    ],
    "bilan": {
-    "gagnes": 41,
-    "perdus": 26,
+    "gagnes": 42,
+    "perdus": 27,
     "annules": 1,
     "non_regles": 1,
     "objectifs": 1
@@ -801,9 +835,21 @@
   },
   {
    "rang": 2,
-   "paliers": [],
-   "gagnes": 0,
-   "cote": null,
+   "paliers": [
+    {
+     "j": "2027-01-01",
+     "f": 1563379,
+     "h": "Swansea",
+     "a": "Charlton",
+     "m": "total-shots-on-target-over-8_5",
+     "p": "Plus de 8,5 tirs cadrés",
+     "c": 1.83,
+     "r": "gagne",
+     "cc": 1.83
+    }
+   ],
+   "gagnes": 1,
+   "cote": 1.83,
    "etat": "en_cours",
    "attente": null,
    "dernier": {
@@ -1550,10 +1596,21 @@
      "c": 1.8,
      "r": "perdu",
      "cc": null
+    },
+    {
+     "j": "2027-01-01",
+     "f": 1563379,
+     "h": "Swansea",
+     "a": "Charlton",
+     "m": "total-shots-on-target-over-8_5",
+     "p": "Plus de 8,5 tirs cadrés",
+     "c": 1.83,
+     "r": "gagne",
+     "cc": 1.83
     }
    ],
    "bilan": {
-    "gagnes": 37,
+    "gagnes": 38,
     "perdus": 27,
     "annules": 0,
     "non_regles": 1,
